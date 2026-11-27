@@ -209,18 +209,19 @@
         <button class="hz-cp-mini" id="hz-cp-close" type="button" title="Close" aria-label="Close Haze Copilot">×</button>
       </div>
     </div>
-    <div class="hz-cp-context" id="hz-cp-context" aria-label="Current Haze context"></div>
     <div class="hz-cp-scroll" id="hz-cp-scroll">
-      <div class="hz-cp-overview" id="hz-cp-overview"></div>
       <div class="hz-cp-messages" id="hz-cp-messages" aria-live="polite"></div>
     </div>
     <div class="hz-cp-suggestions" id="hz-cp-suggestions" aria-label="Suggested questions"></div>
     <form class="hz-cp-composer" id="hz-cp-form" autocomplete="off">
       <div class="hz-cp-input-wrap">
-        <textarea class="hz-cp-input" id="hz-cp-input" rows="1" placeholder="Ask anything about your Haze…" aria-label="Ask Haze Copilot"></textarea>
+        <button class="hz-cp-attach" id="hz-cp-attach" type="button" title="Add a file" aria-label="Add a file">+</button>
+        <textarea class="hz-cp-input" id="hz-cp-input" rows="1" placeholder="Ask Haze anything…" aria-label="Ask Haze Copilot"></textarea>
         <button class="hz-cp-send" id="hz-cp-send" type="submit" title="Send" aria-label="Send message">↑</button>
       </div>
-      <p class="hz-cp-foot"><b>Context-aware</b> · sees Haze tabs and settings, never inside proxied sites.</p>
+      <div class="hz-cp-attach-list" id="hz-cp-attach-list" hidden></div>
+      <p class="hz-cp-foot"><b>Context-aware</b> · sees tabs and settings, never inside proxied sites.</p>
+      <input type="file" id="hz-cp-file" multiple hidden accept=".txt,.md,.js,.mjs,.cjs,.ts,.tsx,.jsx,.json,.css,.html,.py,.rb,.go,.rs,.java,.c,.h,.cpp,.cs,.php,.sh,.bat,.yml,.yaml,.xml,.sql,.toml,.ini,.csv" />
     </form>
   </div>
 

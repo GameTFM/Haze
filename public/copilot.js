@@ -193,6 +193,7 @@
   }
 
   function renderChips(ctx) {
+    if (!contextEl) return;
     contextEl.textContent = "";
     const chips = [
       [VIEW_LABELS[ctx.view] || ctx.view, "is-live"],
@@ -266,6 +267,7 @@
   }
 
   function renderOverview() {
+    if (!overviewEl) return;
     const ctx = state.context = collectContext();
     renderChips(ctx);
     const pick = pickFor(ctx);
@@ -286,7 +288,12 @@
       "</div>";
   }
 
+  function syncSuggestions() {
+    if (suggestionsEl) suggestionsEl.hidden = state.messages.length > 0;
+  }
+
   function renderSuggestions() {
+    if (!suggestionsEl) return;
     suggestionsEl.textContent = "";
     for (const [label, question] of SUGGESTIONS) {
       const button = document.createElement("button");
@@ -296,6 +303,7 @@
       button.dataset.question = question;
       suggestionsEl.appendChild(button);
     }
+    syncSuggestions();
   }
 
   function renderMarkdown(value) {
@@ -492,12 +500,12 @@
     return "I can help you choose what to open, plan a focus block, or explain what is in this workspace. " + localPick(ctx);
   }
 
-  function submitQuestion(question) {
-    const text = clean(question, 1800);
+  function submitQuestion(question, shown) {
+    const text = clean(question, 20000);
     if (!text || state.busy) return;
-    if (state.messages.length === 0) renderOverview();
     state.messages.push({ role: "user", content: text });
-    addMessage("user", text);
+    addMessage("user", shown || text);
+    syncSuggestions();
     state.context = collectContext();
     renderChips(state.context);
     const pending = addMessage("assistant", "");
@@ -594,17 +602,32 @@
     state.messages = [];
     messagesEl.textContent = "";
     state.pending = null;
+    attachments = [];
+    renderAttachments();
     renderOverview();
+    syncSuggestions();
     input?.focus();
   });
   form?.addEventListener("submit", (event) => {
     event.preventDefault();
     if (state.busy) return;
-    const question = input.value;
-    if (!question.trim()) return;
+    const question = input.value.trim();
+    const files = attachments.slice();
+    if (!question && !files.length) return;
+    let payload = question;
+    let shown = question;
+    if (files.length) {
+      payload = [question].concat(files.map((f) =>
+        "Attached file: " + f.name + "\n```" + langOf(f.name) + "\n" + f.content + "\n```"
+      )).filter(Boolean).join("\n\n");
+      shown = (question || "Please review the attached " + (files.length > 1 ? "files" : "file") + ".") +
+        files.map((f) => "\nAttached: " + f.name).join("");
+    }
     input.value = "";
     input.style.height = "";
-    submitQuestion(question);
+    attachments = [];
+    renderAttachments();
+    submitQuestion(payload, shown);
   });
   sendBtn?.addEventListener("click", (event) => {
     if (state.busy) {
@@ -621,6 +644,51 @@
   input?.addEventListener("input", () => {
     input.style.height = "auto";
     input.style.height = Math.min(input.scrollHeight, 97) + "px";
+  });
+
+  /* ---------- attachments ---------- */
+  const attachBtn = $("hz-cp-attach"), cpFile = $("hz-cp-file"), attachList = $("hz-cp-attach-list");
+  let attachments = [];
+  const MAX_CP_FILE = 120000;
+  const CP_FILE_EXT = /\.(txt|md|markdown|js|mjs|cjs|ts|tsx|jsx|json|css|html?|py|rb|go|rs|java|c|h|cpp|cs|php|sh|bat|ya?ml|xml|sql|toml|ini|csv)$/i;
+
+  function langOf(name) {
+    const match = String(name).match(/\.([a-z0-9]+)$/i);
+    const ext = (match ? match[1] : "text").toLowerCase();
+    const map = { js: "javascript", ts: "typescript", tsx: "tsx", jsx: "jsx", py: "python", rb: "ruby", rs: "rust", yml: "yaml", md: "markdown", htm: "html", cs: "csharp", sh: "bash" };
+    return map[ext] || ext;
+  }
+
+  function renderAttachments() {
+    if (!attachList) return;
+    attachList.textContent = "";
+    attachList.hidden = attachments.length === 0;
+    attachments.forEach((file, index) => {
+      const chip = document.createElement("span");
+      chip.className = "hz-cp-file";
+      chip.appendChild(document.createTextNode(file.name));
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.setAttribute("aria-label", "Remove " + file.name);
+      remove.textContent = "×";
+      remove.addEventListener("click", () => { attachments.splice(index, 1); renderAttachments(); });
+      chip.appendChild(remove);
+      attachList.appendChild(chip);
+    });
+  }
+
+  attachBtn?.addEventListener("click", () => cpFile?.click());
+  cpFile?.addEventListener("change", () => {
+    Array.prototype.slice.call(cpFile.files || []).forEach((file) => {
+      if (!CP_FILE_EXT.test(file.name) || file.size > MAX_CP_FILE) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        attachments.push({ name: file.name, content: String(reader.result || "") });
+        renderAttachments();
+      };
+      reader.readAsText(file);
+    });
+    cpFile.value = "";
   });
   panel.addEventListener("click", (event) => {
     const ask = event.target.closest("[data-cp-ask]");

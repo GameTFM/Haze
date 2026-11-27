@@ -633,3 +633,150 @@
   .hz-cp-context { padding-left: 12px; padding-right: 12px; }
   .hz-cp-composer { padding-left: 10px; padding-right: 10px; }
 }
+
+/* ==========================================================================
+   Conversation layout — Copilot reads as a chat, not a dashboard
+   ========================================================================== */
+
+.hz-cp-head { padding: 13px 14px 12px; border-bottom: 0; }
+.hz-cp-head-copy small { font-size: 0.58rem; }
+.hz-cp-scroll { padding: 6px 14px 12px; }
+.hz-cp-messages { display: flex; flex-direction: column; gap: 14px; }
+.hz-cp-messages:empty::before {
+  content: "Ask about this workspace — your tabs, settings, or what to do next.";
+  display: block;
+  padding: 18px 2px 8px;
+  color: var(--muted);
+  font-size: 0.7rem;
+  line-height: 1.6;
+}
+
+.hz-cp-msg { gap: 9px; margin: 0; }
+.hz-cp-msg.user { justify-content: flex-end; }
+.hz-cp-msg.user .hz-cp-msg-avatar { display: none; }
+.hz-cp-msg-who { display: none; }
+.hz-cp-msg-body { flex: 0 1 auto; max-width: 84%; padding-top: 0; }
+.hz-cp-msg.user .hz-cp-msg-body { max-width: 82%; }
+
+.hz-cp-msg-avatar {
+  width: 26px;
+  height: 26px;
+  margin-top: 1px;
+  border: 0;
+  color: #fff;
+  font-size: 0.7rem;
+  background: conic-gradient(from 210deg, #6f8cff, #b79bff, #5fe0c0, #6f8cff);
+  box-shadow: 0 0 14px rgba(183, 155, 255, 0.22);
+}
+
+.hz-cp-msg-text {
+  font-size: 0.74rem;
+  line-height: 1.6;
+  color: color-mix(in srgb, var(--text) 92%, var(--muted));
+}
+.hz-cp-msg.assistant .hz-cp-msg-text {
+  padding: 1px 0 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+.hz-cp-msg.user .hz-cp-msg-text {
+  padding: 9px 13px;
+  border: 0;
+  border-radius: 16px 16px 5px 16px;
+  background: #2f6bff;
+  color: #fff;
+}
+.hz-cp-msg.user .hz-cp-msg-text strong { color: #fff; }
+.hz-cp-msg.user .hz-cp-msg-text code {
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+}
+.hz-cp-msg-note { margin-top: 6px; font-size: 0.55rem; }
+
+.hz-cp-suggestions {
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 14px 10px;
+}
+.hz-cp-suggestions[hidden] { display: none; }
+.hz-cp-sugg { border-radius: 999px; font-size: 0.6rem; }
+.hz-cp-sugg:hover { border-color: color-mix(in srgb, #b79bff 45%, var(--border)); }
+
+.hz-cp-composer { padding: 0 12px 11px; }
+.hz-cp-input-wrap {
+  align-items: flex-end;
+  gap: 6px;
+  padding: 6px 6px 6px 6px;
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--bg-elev) 80%, transparent);
+}
+.hz-cp-input { padding: 7px 2px; font-size: 0.74rem; }
+.hz-cp-attach {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--border) 88%, transparent);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 1.02rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+.hz-cp-attach:hover {
+  color: var(--text);
+  border-color: color-mix(in srgb, var(--text) 28%, transparent);
+}
+.hz-cp-send {
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--text);
+  color: var(--bg);
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+.hz-cp-send:hover { background: color-mix(in srgb, var(--text) 86%, var(--bg)); }
+
+.hz-cp-attach-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 4px 0;
+}
+.hz-cp-attach-list[hidden] { display: none; }
+.hz-cp-file {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 5px 4px 9px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--panel) 50%, transparent);
+  color: var(--text);
+  font-size: 0.58rem;
+}
+.hz-cp-file button {
+  border: 0;
+  background: none;
+  padding: 0 2px;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.85rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.hz-cp-file button:hover { color: var(--text); }
+
+.hz-cp-foot { margin: 8px 2px 0; font-size: 0.53rem; }
+
+/* the empty-state line needs a box to live in */
+.hz-cp-messages:empty { display: flex; min-height: 58px; padding-top: 0; }
+.hz-copilot .hz-cp-input:focus,
+.hz-copilot .hz-cp-input:focus-visible { outline: none; box-shadow: none; }
