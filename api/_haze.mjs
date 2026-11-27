@@ -1,4 +1,4 @@
-// Shared helpers for haze serverless APIs (Vercel / Netlify / Cloudflare).
+// Shared helpers for Haze serverless APIs (Vercel / Netlify / Cloudflare).
 // Stateless + Web-standard: no fs, no Node-only crypto (uses WebCrypto so it
 // runs on Node 18+, Vercel, Netlify and Cloudflare Workers alike).
 // The full Node server (server.js) remains the only host that runs the wisp
@@ -8,7 +8,7 @@ export const UA = "haze/1.0";
 // music catalogs (Apple/Deezer) reject datacenter requests carrying an
 // unknown UA — Cloudflare Workers egress is datacenter space, so the
 // catalog fetches pose as a browser. The games mirror accepts anything,
-// so it keeps the honest haze UA.
+// so it keeps the honest Haze UA.
 export const MUSIC_UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36";
 

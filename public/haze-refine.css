@@ -1,0 +1,296 @@
+/* ---------------------------------------------------------------------------
+   Haze — refinement layer
+   Loaded after every other stylesheet. Presentation only: it never changes
+   markup contracts or behaviour, and it reads the active theme's tokens so it
+   works in every palette.
+   --------------------------------------------------------------------------- */
+
+/* ---- foundations ---- */
+
+::selection {
+  background: color-mix(in srgb, var(--text) 26%, transparent);
+  color: var(--text);
+}
+
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--text) 52%, transparent);
+  outline-offset: 2px;
+}
+
+html {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--text) 20%, transparent) transparent;
+}
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--text) 18%, transparent);
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background-clip: content-box;
+}
+*::-webkit-scrollbar-thumb:hover { background-color: color-mix(in srgb, var(--text) 30%, transparent); }
+
+/* ---- hero ---- */
+
+.view-home .home-stage {
+  justify-content: flex-start;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding-top: clamp(52px, 9vh, 108px);
+  padding-bottom: 132px;
+}
+
+.view-home .home-logo {
+  position: relative;
+  gap: 12px;
+  margin: 0 0 6px;
+}
+
+/* a single soft halo instead of stacked shadows */
+.view-home .home-logo::before {
+  content: "";
+  position: absolute;
+  top: -46px;
+  left: 50%;
+  width: 250px;
+  height: 210px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--text) 9%, transparent), transparent 78%);
+  filter: blur(2px);
+  pointer-events: none;
+  z-index: -1;
+}
+
+.view-home .home-logo .home-logo-mark {
+  width: clamp(56px, 6vw, 68px);
+  height: clamp(54px, 5.8vw, 66px);
+  opacity: 0.97;
+}
+
+.view-home .home-logo .logo-word {
+  font-size: clamp(2.35rem, 4.4vw, 3.05rem);
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  line-height: 1;
+}
+
+.view-home .hz-why-link {
+  margin-top: 10px;
+  padding: 6px 13px;
+  gap: 8px;
+  border-radius: 999px;
+  border-color: color-mix(in srgb, var(--border) 70%, transparent);
+  background: color-mix(in srgb, var(--panel) 35%, transparent);
+  color: color-mix(in srgb, var(--text) 52%, transparent);
+  font-size: 0.68rem;
+  letter-spacing: 0.01em;
+  transition: color 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+}
+.view-home .hz-why-link:hover {
+  color: var(--text);
+  border-color: color-mix(in srgb, var(--text) 24%, transparent);
+  background: color-mix(in srgb, var(--panel) 62%, transparent);
+}
+.view-home .hz-why-link .spark { opacity: 0.75; }
+.view-home .hz-why-link .arrow { opacity: 0.45; }
+
+/* ---- search ---- */
+
+.home-stage #sj-form {
+  width: min(560px, 100%);
+  margin: 32px 0 0;
+}
+
+.home-stage #sj-address {
+  height: 54px;
+  padding: 0 84px 0 46px;
+  text-align: left;
+  border-radius: 15px;
+  border: 1px solid color-mix(in srgb, var(--text) 13%, transparent);
+  background: color-mix(in srgb, var(--panel) 90%, transparent);
+  color: var(--text);
+  font-size: 0.92rem;
+  letter-spacing: 0.002em;
+  backdrop-filter: blur(20px) saturate(1.15);
+  -webkit-backdrop-filter: blur(20px) saturate(1.15);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--text) 5%, transparent),
+    0 22px 50px -34px rgba(0, 0, 0, 0.95);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+.home-stage #sj-address::placeholder { color: color-mix(in srgb, var(--text) 38%, transparent); }
+.home-stage #sj-address:hover { border-color: color-mix(in srgb, var(--text) 20%, transparent); }
+.home-stage #sj-address:focus {
+  border-color: color-mix(in srgb, var(--text) 34%, transparent);
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--text) 6%, transparent),
+    0 22px 50px -32px rgba(0, 0, 0, 0.95);
+}
+
+.home-stage .sj-ico { left: 17px; color: color-mix(in srgb, var(--text) 44%, transparent); }
+.home-stage .sj-ico .ic { width: 17px; height: 17px; }
+.home-stage .sj-key { right: 14px; font-size: 0.62rem; padding: 3px 7px; }
+
+/* ---- quick links ---- */
+
+.home-stage .hzb-quick {
+  width: min(560px, 100%);
+  gap: 3px;
+  margin-top: 20px;
+}
+
+.home-stage .hzb-quick-btn {
+  height: 36px;
+  padding: 0 11px;
+  gap: 7px;
+  border-radius: 10px;
+  color: color-mix(in srgb, var(--text) 60%, transparent);
+  font-size: 0.76rem;
+  font-weight: 500;
+  transition: color 0.16s ease, background-color 0.16s ease;
+}
+.home-stage .hzb-quick-btn:hover {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  color: var(--text);
+}
+.home-stage .hzb-quick-ico { width: 16px; height: 16px; }
+
+/* a quiet divider between the sites and Haze's own apps */
+.home-stage .hzb-quick-btn[data-view="games"] {
+  margin-left: 10px;
+  position: relative;
+}
+.home-stage .hzb-quick-btn[data-view="games"]::before {
+  content: "";
+  position: absolute;
+  left: -6px;
+  top: 50%;
+  width: 1px;
+  height: 16px;
+  transform: translateY(-50%);
+  background: color-mix(in srgb, var(--text) 12%, transparent);
+}
+
+/* ---- dashboard ---- */
+
+.hz-dash {
+  width: min(880px, 100%);
+  margin-top: 30px;
+  padding: 14px;
+  border-radius: 18px;
+  border-color: color-mix(in srgb, var(--text) 9%, transparent);
+  background:
+    linear-gradient(160deg, color-mix(in srgb, var(--text) 3%, transparent), transparent 62%),
+    color-mix(in srgb, var(--panel) 66%, transparent);
+  box-shadow: 0 30px 80px -60px rgba(0, 0, 0, 0.9);
+  text-align: left;
+}
+
+.hz-dash-head { padding: 2px 4px 12px; gap: 12px; }
+.hz-dash-kicker {
+  font-size: 0.5rem;
+  letter-spacing: 0.15em;
+  color: color-mix(in srgb, var(--text) 42%, transparent);
+}
+.hz-dash-engine { font-size: 0.6rem; }
+.hz-dash-engine label { white-space: nowrap; }
+.hz-dash-engine select,
+.hz-dash-customize { height: 27px; border-radius: 8px; font-size: 0.6rem; }
+
+.hz-dash-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+
+.hz-dash-block {
+  padding: 11px 12px 12px;
+  border-radius: 12px;
+  border-color: color-mix(in srgb, var(--text) 8%, transparent);
+  background: color-mix(in srgb, var(--panel) 48%, transparent);
+  transition: border-color 0.18s ease, background-color 0.18s ease;
+}
+.hz-dash-block:hover {
+  border-color: color-mix(in srgb, var(--text) 14%, transparent);
+  background: color-mix(in srgb, var(--panel) 62%, transparent);
+}
+
+.hz-dash-block-head {
+  margin-bottom: 8px;
+  font-size: 0.5rem;
+  letter-spacing: 0.1em;
+  color: color-mix(in srgb, var(--text) 46%, transparent);
+}
+.hz-dash-block-head button { font-size: 0.48rem; }
+
+.hz-dash-item {
+  height: 30px;
+  border-radius: 7px;
+  color: color-mix(in srgb, var(--text) 72%, transparent);
+}
+.hz-dash-item:hover {
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+  color: var(--text);
+}
+
+/* ---- dock ---- */
+
+.hz-dock {
+  gap: 4px;
+  padding: 6px;
+  border-radius: 18px;
+}
+.hz-dock-app {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+}
+.hz-dock-app:hover { transform: translateY(-3px); }
+.hz-dock-app.active::after {
+  width: 3px;
+  height: 3px;
+  bottom: 1px;
+  box-shadow: 0 0 7px rgba(255, 255, 255, 0.8);
+}
+
+/* ---- responsive ---- */
+
+@media (max-width: 1180px) {
+  .hz-dash-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 560px) {
+  .hz-dash-head { flex-wrap: wrap; row-gap: 8px; }
+  .hz-dash-kicker { flex: 1 0 100%; }
+  .hz-dash-engine { flex: 1 1 auto; min-width: 0; }
+  .hz-dash-engine select { flex: 1 1 auto; min-width: 0; }
+}
+
+@media (max-width: 720px) {
+  .view-home .home-stage {
+    padding-top: clamp(34px, 6vh, 64px);
+    padding-bottom: 118px;
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+  .view-home .home-logo .home-logo-mark { width: 52px; height: 50px; }
+  .view-home .home-logo .logo-word { font-size: clamp(2.05rem, 8vw, 2.5rem); }
+  .home-stage #sj-address { height: 50px; padding: 0 20px 0 44px; border-radius: 14px; }
+  .home-stage .hzb-quick { gap: 2px; }
+  .home-stage .hzb-quick-btn { height: 34px; padding: 0 9px; font-size: 0.73rem; }
+  .home-stage .hzb-quick-btn[data-view="games"] { margin-left: 0; }
+  .home-stage .hzb-quick-btn[data-view="games"]::before { content: none; }
+  .hz-dash { margin-top: 26px; padding: 11px; border-radius: 16px; }
+  .hz-dash-grid { grid-template-columns: 1fr; gap: 8px; }
+}
+
+/* respect the OS motion preference across the whole shell */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

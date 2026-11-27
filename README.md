@@ -1,4 +1,4 @@
-# haze
+# Haze
 
 Black & white web proxy with a **choice of engine** — **Scramjet v2** (default) or **Ultraviolet**, switchable in Settings → Proxy engine. All files are vendored statically (Scramjet per the [x8rr/scramjet-templates](https://github.com/x8rr/scramjet-templates) layout, Ultraviolet per [titaniumnetwork-dev/Ultraviolet-Static](https://github.com/titaniumnetwork-dev/Ultraviolet-Static)); traffic rides a same-port wisp websocket via the epoxy transport for both engines.
 
@@ -57,8 +57,8 @@ One click — pick a host. Railway, Render, Koyeb, DigitalOcean, Heroku, and Goo
 | Path | Purpose |
 | ---- | ------- |
 | `server.js` | Express static server + wisp websocket endpoint |
-| `public/` | The haze UI (sidebar, themes, games, music, chat, widgets) |
-| `public/games.html` | haze games — searchable library UI (836 games) |
+| `public/` | The Haze UI (sidebar, themes, games, music, chat, widgets) |
+| `public/games.html` | Haze Games — searchable library UI (836 games) |
 | `/games/zones.json` | Catalog passthrough for the gn-math `zones.json` (836 games) |
 | `/games/play/:file` | Game wrapper passthrough — fixes jsDelivr's `text/plain` content-type, filenames validated against the catalog |
 | `/music/search` | Real song search, keyless merge of iTunes Search API + Deezer public catalog |
@@ -75,7 +75,7 @@ One click — pick a host. Railway, Render, Koyeb, DigitalOcean, Heroku, and Goo
 
 ### Browsing & proxy
 
-- **Dual proxy engines** — Scramjet v2 (default) and Ultraviolet, switchable in Settings; switching marks an intentional switch and reloads haze without a worker-claim loop.
+- **Dual proxy engines** — Scramjet v2 (default) and Ultraviolet, switchable in Settings; switching marks an intentional switch and reloads Haze without a worker-claim loop.
 - **Address bar** doubles as a search box; 5 search engines (Brave default, Google, DuckDuckGo, Bing, Startpage) with engine-aware placeholders.
 - **Quick jump** dropdown (Settings → Browsing): YouTube, Discord, Spotify, TikTok, Twitch, Reddit, X, Instagram, Roblox — one click launches it through the proxy.
 - **Sidebar jump list** — the sidebar grows a "jump" section with the big sites (toggleable).
@@ -96,11 +96,11 @@ One click — pick a host. Railway, Render, Koyeb, DigitalOcean, Heroku, and Goo
 ### Apps
 
 - **25,000+ app tiles** (from the bundled `apps.json` catalog — 25,010 unique domains, porn/ad domains pre-filtered): phone home-screen-style wall of squircle icons with the app name always printed under each icon — floating pill nav (logo · favorites-only · reset · search · sort), favorites ★ on hover, floating bottom **page-dot pill** (iOS-style dots with ‹ › arrows, 120 per page, current page persisted).
-- Launching an app opens it **through the haze proxy** (games-style pane with exit button); favorites (★ per tile, favorites-only mode) and **recently opened** (14 chips) are tracked locally. Search filters the whole catalog live; the accent mirrors your haze Settings accent. Also in the command palette, with a "Open a random app" command.
+- Launching an app opens it **through the Haze proxy** (games-style pane with exit button); favorites (★ per tile, favorites-only mode) and **recently opened** (14 chips) are tracked locally. Search filters the whole catalog live; the accent mirrors your Haze Settings accent. Also in the command palette, with a "Open a random app" command.
 
 ### Games
 
-- **836 games** from the gn-math catalog in a **cover-wall layout**: floating pill nav (logo · random · favorites-only · reset · search · sort), rounded cover cards with lowercase name pills overlapping each cover's bottom edge, and a floating bottom **page-picker pill** (36 games per page, 24 pages, current page persisted). Recents + favorites strips, play-count and "last played" badges, favorites-only filter, slide-up player with fullscreen and Esc-to-close. The accent color mirrors your haze Settings accent.
+- **836 games** from the gn-math catalog in a **cover-wall layout**: floating pill nav (logo · random · favorites-only · reset · search · sort), rounded cover cards with lowercase name pills overlapping each cover's bottom edge, and a floating bottom **page-picker pill** (36 games per page, 24 pages, current page persisted). Recents + favorites strips, play-count and "last played" badges, favorites-only filter, slide-up player with fullscreen and Esc-to-close. The accent color mirrors your Haze Settings accent.
 
 ### Chat
 
@@ -126,7 +126,7 @@ One click — pick a host. Railway, Render, Koyeb, DigitalOcean, Heroku, and Goo
 ### Power features
 
 - **Command palette** (Ctrl/Alt+K or the `1–5` view jumps) with **fuzzy matching** — `lqd gls` finds "Toggle liquid glass" — plus commands for navigation, glass/particles/compact toggles, music transport, volume up/down, mute, liked songs, proxy-engine switch, bookmarks, history, export, and panic.
-- **Tab cloak** — 14 presets (Classroom, Docs, Drive, Slides, Sheets, Gmail, Canvas, Khan, Desmos, Clever, Quizlet, IXL, DeltaMath, Wikipedia) + custom title/icon; **Open in about:blank** relaunches haze in a borderless window carrying the cloak; **panic key** (any key you pick, default `` ` ``) instantly redirects to Google Classroom, history-safe and typing-guarded.
+- **Tab cloak** — 14 presets (Classroom, Docs, Drive, Slides, Sheets, Gmail, Canvas, Khan, Desmos, Clever, Quizlet, IXL, DeltaMath, Wikipedia) + custom title/icon; **Open in about:blank** relaunches Haze in a borderless window carrying the cloak; **panic key** (any key you pick, default `` ` ``) instantly redirects to Google Classroom, history-safe and typing-guarded.
 - **Keyboard shortcuts** — `/` focus address, `m` mute, `g` games, `c` chat, `l` like, `←`/`→` seek ±10s, Ctrl/Alt+K palette.
 - **Click-lock** — 1.5s hold to click anything (no accidental clicks).
 - **Alarm** (HH:MM, toggleable, chime), **timer** + Pomodoro chimes, Konami-code **confetti**, tab-title pulse while music plays.
@@ -134,11 +134,11 @@ One click — pick a host. Railway, Render, Koyeb, DigitalOcean, Heroku, and Goo
 
 ## How it works
 
-1. Browser loads `index.html` — the haze home screen (sidebar: Home, haze games, Music, Chat, Settings).
-2. **haze games** embeds `games.html` — a searchable library of **836 games from the gn-math `zones.json` catalog** (covers stream straight from the gn-math cover CDN; wrappers load through `/games/play/:file`, which fixes the content-type jsDelivr breaks). Games run in a slide-up player with fullscreen and Esc-to-close.
+1. Browser loads `index.html` — the Haze home screen (sidebar: Home, Haze Games, Music, Chat, Settings).
+2. **Haze Games** embeds `games.html` — a searchable library of **836 games from the gn-math `zones.json` catalog** (covers stream straight from the gn-math cover CDN; wrappers load through `/games/play/:file`, which fixes the content-type jsDelivr breaks). Games run in a slide-up player with fullscreen and Esc-to-close.
 3. **Music** plays real Spotify audio through Spotify's official embed player (no account, keys, or proxy). Songs play complete — not 30-second clips — through **YouTube's official keyless embed player**: `/music/yt` resolves each "artist — title" to an embeddable video server-side, and the 30s Apple/Deezer preview starts instantly then hands off the moment the full song is rolling. Every result also carries a Spotify deep link. Note: Spotify's catalog is DRM-protected, so this is embed/preview playback — the only client-side way to play real Spotify songs without a paid API integration.
 4. **Chat** is one global room for everyone on the server. Passwords are scrypt-hashed with per-user salts, sessions are HMAC-signed tokens (7-day expiry, kept in `localStorage`), messages persist in `chat-data.json` and refresh by 2s polling. History loads on join; log out any time. Note: this is a small-server room, not E2E-encrypted — anyone with server access can read it.
-5. **Tab cloak** (Settings) disguises the tab as an educational site — 14 presets swap the title + favicon (custom title/icon supported; bare domains auto-route through Google's favicon service). The optional **panic key** instantly redirects to a safe-looking site from anywhere; `location.replace` keeps haze out of back-history, and it's disabled while typing in a text field.
+5. **Tab cloak** (Settings) disguises the tab as an educational site — 14 presets swap the title + favicon (custom title/icon supported; bare domains auto-route through Google's favicon service). The optional **panic key** instantly redirects to a safe-looking site from anywhere; `location.replace` keeps Haze out of back-history, and it's disabled while typing in a text field.
 6. Settings persist locally (`haze-settings`, plus separate keys for wallpaper, bookmarks, history, music favorites/recent/liked) — nothing leaves your device except chat and the API calls listed above.
 7. **Scramjet path:** `index.js` registers root `sw.js` (a thin shim importing `controller.sw.js`), builds the epoxy transport, and constructs the page-side `Controller` (RPC handshake + wasm preload). Navigation goes through `/~/sj/<controller-id>/<frame-id>/…`.
 8. **Ultraviolet path:** `index.js` registers `/uv/sw.js` scoped to `/uv/service/`, points bare-mux's SharedWorker at the epoxy ESM transport (`/epoxy/index.mjs`) with the same wisp URL, and navigates a plain iframe to `/uv/service/<encoded-url>` (xor codec).

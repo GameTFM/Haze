@@ -1,6 +1,6 @@
 {
   "name": "haze",
-  "description": "haze - black & white Scramjet web proxy (Node + wisp websocket)",
+  "description": "Haze - black & white Scramjet proxy browser (Node + wisp websocket)",
   "repository": "https://github.com/GameTFM/Haze",
   "keywords": ["proxy", "scramjet", "ultraviolet", "wisp", "nodejs"],
   "image": "heroku/nodejs",

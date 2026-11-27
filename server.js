@@ -1,4 +1,4 @@
-// haze server - Scramjet v2 (static vendored files) + wisp transport server
+// Haze server - Scramjet v2 (static vendored files) + wisp transport server
 import { createServer } from "node:http";
 import { Readable } from "node:stream";
 import { fileURLToPath } from "url";
@@ -628,7 +628,7 @@ const host = process.env.HOST || "0.0.0.0";
 
 server.listen(port, host, () => {
   console.log("");
-  console.log("  haze is up (scramjet v2, static vendored)");
+  console.log("  Haze is up (scramjet v2, static vendored)");
   console.log(`  local   -> http://localhost:${port}`);
   console.log(`  network -> http://${hostname()}:${port}`);
   console.log("");

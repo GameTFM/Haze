@@ -1,4 +1,4 @@
-# haze deploy guide — every host
+# Haze deploy guide — every host
 
 The UI is fully static (`public/`). The APIs are stateless serverless functions.
 Only the **proxy itself (wisp)** needs a long-lived Node server.
