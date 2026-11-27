@@ -20,6 +20,11 @@ document.body.classList.add("hz-os");
    -------------------------------------------------------------------------- */
 
 function nav(view) {
+  // the shell's view switcher also covers views with no rail item (terminal)
+  if (window.hazeBrowser?.go) {
+    window.hazeBrowser.go(view);
+    return true;
+  }
   const btn = document.querySelector('.nav-item[data-view="' + view + '"]');
   if (btn) btn.click();
   return Boolean(btn);

@@ -4575,8 +4575,11 @@ window.addEventListener("keydown", (event) => {
   if (typing || event.ctrlKey || event.altKey || event.metaKey) return;
   if (event.key === "/") {
     event.preventDefault();
-    address.focus();
-    address.select();
+    // focus the search field of whatever view is open, not only the home one
+    const openView = document.querySelector(".view.active");
+    const field = openView?.querySelector('input[type="search"], input[type="text"], input[type="url"]') || address;
+    field.focus();
+    field.select?.();
   } else if (event.key === "m") {
     toggleMusicMute();
   } else if (event.key === "g") {
@@ -4973,7 +4976,7 @@ function renderCustomShortcuts() {
   const nav = $haze("shortcuts") || document.querySelector(".hzb-quick");
   if (!nav) return;
   nav.querySelectorAll("[data-custom]").forEach((el) => el.remove());
-  for (const bm of loadBookmarks()) {
+  for (const bm of loadBookmarks().filter((b) => b && b.url && b.pinned !== false)) {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "hzb-quick-btn";

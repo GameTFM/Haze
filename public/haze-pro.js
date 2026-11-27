@@ -2700,7 +2700,7 @@
       const key = String(event.key || "").toLowerCase();
       const mod = event.ctrlKey || event.metaKey;
       const typing = event.target?.tagName === "INPUT" || event.target?.tagName === "TEXTAREA" || event.target?.isContentEditable;
-      if (mod && key === "t") {
+      if (mod && !event.shiftKey && key === "t") {
         event.preventDefault();
         b.newTab();
         return;
