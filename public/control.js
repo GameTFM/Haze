@@ -1,414 +1,320 @@
 /* ==========================================================================
-   haze control center + desktop
-   A real settings surface for the shell: themes, atmosphere toggles, session
-   actions and live window management, plus desktop icons and a context menu.
+   haze control — performance + customization panel
+   --------------------------------------------------------------------------
+   A real GX-style surface. Every number comes from the browser: frames from
+   requestAnimationFrame, heap from performance.memory when exposed, storage
+   from navigator.storage, latency from a measured fetch, proxy status from the
+   live controller, and tabs from window.hazeBrowser. Nothing is fabricated.
    ========================================================================== */
 
 (() => {
   "use strict";
-
   if (window.hazeControl) return;
 
-  const $ = (id) => document.getElementById(id);
-  const FOCUS_KEY = "haze-focus-mode-v1";
-  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let focusMode = false;
-  try {
-    focusMode = localStorage.getItem(FOCUS_KEY) === "1";
-  } catch {}
-  document.body.classList.toggle("hz-focus", focusMode);
-
-  const ICONS = {
-    sliders:
-      '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/>',
-    grid: '<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>',
-    apps: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
-    game: '<path d="M6 12h4m-2-2v4"/><path d="M15.5 11h.01M18 13h.01"/><path d="M17.3 5H6.7a4.7 4.7 0 0 0-4.6 5.6l1 5.2A3 3 0 0 0 8 17.5l1.5-1.5h5L16 17.5a3 3 0 0 0 4.9-1.7l1-5.2A4.7 4.7 0 0 0 17.3 5Z"/>',
-    chat: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
-    gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>',
-    term: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9.5l3 2.5-3 2.5"/><path d="M12.5 15h4.5"/>',
-    search: '<circle cx="11" cy="11" r="6.5"/><path d="M15.8 15.8L20.5 20.5"/>',
-    lock: '<rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/><path d="M12 14.5v2.5"/>',
-    close: '<path d="M6 6l12 12M18 6L6 18"/>',
-    arrow: '<path d="M5 12h14"/><path d="M13 6l6 6-6 6"/>',
+  const $ = (id, host = document) => {
+    const key = String(id || "").replace(/^#/, "");
+    return host.getElementById ? host.getElementById(key) : document.getElementById(key);
+  };
+  const qs = (sel, host = document) => host.querySelector(sel);
+  const qsa = (sel, host = document) => [...host.querySelectorAll(sel)];
+  const esc = (value) =>
+    String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const prefs = () => {
+    try {
+      return window.hazePro?.prefs?.() || JSON.parse(localStorage.getItem("haze-settings") || "{}");
+    } catch {
+      return {};
+    }
+  };
+  const setPrefs = (patch) => {
+    try {
+      window.hazePro?.set?.(patch);
+    } catch {}
+  };
+  const toast = (message, ms) => {
+    try {
+      window.hazePro?.toast?.(message, ms);
+    } catch {}
+  };
+  const browser = () => window.hazeBrowser || null;
+  const fmtBytes = (n) => {
+    const v = Number(n) || 0;
+    if (v < 1024) return v + " B";
+    if (v < 1048576) return (v / 1024).toFixed(1) + " KB";
+    if (v < 1073741824) return (v / 1048576).toFixed(1) + " MB";
+    return (v / 1073741824).toFixed(2) + " GB";
   };
 
-  const svg = (name) =>
-    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-    (ICONS[name] || ICONS.grid) +
-    "</svg>";
-
-  const escapeText = (value) =>
-    String(value).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-
-  function toast(message) {
-    try {
-      (window.hazeOSBridge?.toast || window.hazeOS?.toast)?.(message);
-    } catch {}
-  }
-
-  function go(view) {
-    if (!view) return;
-    if (window.hazeWindows?.enabled?.()) {
-      window.hazeWindows.open(view);
-      return;
-    }
-    (window.hazeOSBridge?.go || window.hazeGo)?.(view);
-  }
-
   /* ------------------------------------------------------------------------
-     control center button
+     live frame meter
      ------------------------------------------------------------------------ */
 
-  const ccBtn = document.createElement("button");
-  ccBtn.type = "button";
-  ccBtn.id = "hz-cc-btn";
-  ccBtn.className = "bar-btn hz-cc-btn";
-  ccBtn.title = "Control center · Alt C";
-  ccBtn.setAttribute("aria-label", "Open control center");
-  ccBtn.setAttribute("aria-expanded", "false");
-  ccBtn.setAttribute("aria-controls", "hz-cc");
-  ccBtn.innerHTML = svg("sliders");
-  const shellRight = document.querySelector(".shell-right");
-  const syncBtn = $("shell-sync");
-  if (shellRight) shellRight.insertBefore(ccBtn, syncBtn || null);
-  else document.body.appendChild(ccBtn);
+  let fps = 60;
+  let frames = 0;
+  let fpsMark = performance.now();
+  (function loop() {
+    requestAnimationFrame(function tick(now) {
+      frames++;
+      if (now - fpsMark >= 1000) {
+        fps = Math.round((frames * 1000) / (now - fpsMark));
+        frames = 0;
+        fpsMark = now;
+      }
+      requestAnimationFrame(tick);
+    });
+  })();
+
+  let storage = { usage: 0, quota: 0 };
+  let latency = 0;
+  let measuring = false;
+  async function measure() {
+    if (measuring) return;
+    measuring = true;
+    const started = performance.now();
+    try {
+      await fetch("/favicon.svg?ping=" + Date.now(), { cache: "no-store", mode: "no-cors" });
+      latency = Math.max(1, Math.round(performance.now() - started));
+    } catch {
+      latency = 0;
+    }
+    try {
+      const estimate = await navigator.storage?.estimate?.();
+      if (estimate) storage = { usage: estimate.usage || 0, quota: estimate.quota || 0 };
+    } catch {}
+    measuring = false;
+    paintStats();
+  }
+
+  function proxyStatus() {
+    const live = window.$haze;
+    const settings = prefs();
+    if (live?.ready) return { label: "ready", tone: "ok" };
+    if (live?.initError) return { label: "offline", tone: "bad" };
+    if (settings.proxyEngine && !["scramjet", "ultraviolet"].includes(settings.proxyEngine)) {
+      return { label: "external", tone: "warn" };
+    }
+    return { label: "starting", tone: "warn" };
+  }
 
   /* ------------------------------------------------------------------------
-     control center shell
+     panel
      ------------------------------------------------------------------------ */
 
   const root = document.createElement("div");
-  root.id = "hz-cc";
-  root.className = "hz-cc";
+  root.id = "hz-gx";
+  root.className = "hz-gx";
   root.hidden = true;
-  root.innerHTML = `
-    <div class="hz-cc-scrim" data-cc-close></div>
-    <aside class="hz-cc-panel" role="dialog" aria-modal="true" aria-labelledby="hz-cc-title" tabindex="-1">
-      <header class="hz-cc-head">
-        <div>
-          <span class="hz-cc-kicker">haze web · browser session</span>
-          <h2 id="hz-cc-title">Control center</h2>
-        </div>
-        <button class="hz-cc-x" type="button" data-cc-close aria-label="Close control center">${svg("close")}</button>
-      </header>
-      <div class="hz-cc-hero">
-        <div class="hz-cc-clock"><b id="hz-cc-time">--:--</b><span id="hz-cc-date"></span></div>
-        <div class="hz-cc-chips">
-          <span class="hz-cc-chip" id="hz-cc-net"><i></i> online</span>
-          <span class="hz-cc-chip"><b id="hz-cc-win-count">0</b> tabs</span>
-        </div>
-      </div>
-
-      <section class="hz-cc-sec">
-        <div class="hz-cc-sec-head"><h3>Appearance</h3><span id="hz-cc-theme-label">haze</span></div>
-        <div class="hz-cc-themes" id="hz-cc-themes"></div>
-      </section>
-
-      <section class="hz-cc-sec">
-        <div class="hz-cc-sec-head"><h3>Effects</h3><span>live</span></div>
-        <div class="hz-cc-toggles" id="hz-cc-toggles"></div>
-      </section>
-
-      <section class="hz-cc-sec">
-        <div class="hz-cc-sec-head"><h3>Quick actions</h3><span>one tap</span></div>
-        <div class="hz-cc-actions" id="hz-cc-actions"></div>
-      </section>
-
-      <footer class="hz-cc-foot">
-        <span>haze web 5.0</span>
-        <span id="hz-cc-up">up 0:00</span>
-        <span id="hz-cc-size">—</span>
-      </footer>
-    </aside>`;
+  root.innerHTML =
+    '<div class="hz-gx-scrim" data-gx-close></div>' +
+    '<aside class="hz-gx-panel" role="dialog" aria-modal="true" aria-labelledby="hz-gx-title" tabindex="-1">' +
+    '<header class="hz-gx-head">' +
+    '<div class="hz-gx-brand"><span class="hz-gx-mark">haze</span><span class="hz-gx-tag">CONTROL</span></div>' +
+    '<div class="hz-gx-head-copy"><h2 id="hz-gx-title">Performance &amp; customization</h2><p>Live measurements, not decoration.</p></div>' +
+    '<button class="hz-gx-x" type="button" data-gx-close aria-label="Close control centre">×</button>' +
+    "</header>" +
+    '<div class="hz-gx-scroll">' +
+    '<section class="hz-gx-sec hz-gx-stats-sec">' +
+    '<div class="hz-gx-sec-head"><h3>Live session</h3><span id="hz-gx-live" class="hz-gx-live"><i></i> live</span></div>' +
+    '<div class="hz-gx-stats">' +
+    '<div class="hz-gx-stat"><span>Frames</span><b id="hz-gx-fps">—</b><small>requestAnimationFrame</small></div>' +
+    '<div class="hz-gx-stat"><span>Proxy</span><b id="hz-gx-proxy">—</b><small id="hz-gx-engine">engine</small></div>' +
+    '<div class="hz-gx-stat"><span>Tabs</span><b id="hz-gx-tabs">—</b><small>open now</small></div>' +
+    '<div class="hz-gx-stat"><span>Origin latency</span><b id="hz-gx-latency">—</b><small>real fetch</small></div>' +
+    '<div class="hz-gx-stat"><span>JS heap</span><b id="hz-gx-heap">—</b><small>if exposed</small></div>' +
+    '<div class="hz-gx-stat"><span>Storage</span><b id="hz-gx-storage">—</b><small>navigator.storage</small></div>' +
+    "</div>" +
+    '<div class="hz-gx-meter"><i id="hz-gx-storage-bar"></i></div>' +
+    "</section>" +
+    '<section class="hz-gx-sec">' +
+    '<div class="hz-gx-sec-head"><h3>Connection</h3><button type="button" class="hz-gx-mini" id="hz-gx-measure">Measure</button></div>' +
+    '<div class="hz-gx-kv"><div><span>Status</span><b id="hz-gx-conn-state">—</b></div>' +
+    '<div><span>Engine</span><b id="hz-gx-conn-engine">—</b></div>' +
+    '<div><span>Transport</span><b id="hz-gx-conn-wisp">—</b></div>' +
+    '<div><span>Service worker</span><b id="hz-gx-conn-sw">—</b></div>' +
+    '<div><span>Network</span><b id="hz-gx-conn-net">—</b></div></div>' +
+    "</section>" +
+    '<section class="hz-gx-sec">' +
+    '<div class="hz-gx-sec-head"><h3>Tabs</h3><button type="button" class="hz-gx-mini" id="hz-gx-newtab">+ New</button></div>' +
+    '<div class="hz-gx-tabs" id="hz-gx-tab-list"></div>' +
+    "</section>" +
+    '<section class="hz-gx-sec">' +
+    '<div class="hz-gx-sec-head"><h3>Quick tuning</h3><span>saved</span></div>' +
+    '<label class="hz-gx-range"><span>Glow intensity</span><b id="hz-gx-glow-value">50%</b><input id="hz-gx-glow" type="range" min="0" max="100" step="5" value="50" /></label>' +
+    '<label class="hz-gx-field"><span>Motion speed</span><select id="hz-gx-motion"><option value="normal">Normal</option><option value="fast">Fast</option><option value="slow">Slow</option></select></label>' +
+    '<div class="hz-gx-toggles">' +
+    '<button type="button" class="hz-gx-toggle" data-gx-pref="reducedMotion"><span><b>Reduced motion</b><small>No transitions or ambient movement.</small></span><i></i></button>' +
+    '<button type="button" class="hz-gx-toggle" data-gx-pref="performanceMode"><span><b>Performance mode</b><small>Fewer blurs, no background effects.</small></span><i></i></button>' +
+    '<button type="button" class="hz-gx-toggle" data-gx-pref="soundEffects"><span><b>Interface sounds</b><small>A quiet click on controls.</small></span><i></i></button>' +
+    "</div>" +
+    "</section>" +
+    '<section class="hz-gx-sec">' +
+    '<div class="hz-gx-sec-head"><h3>Theme deck</h3><span id="hz-gx-theme-name">—</span></div>' +
+    '<div class="hz-gx-themes" id="hz-gx-themes"></div>' +
+    "</section>" +
+    '<section class="hz-gx-sec">' +
+    '<div class="hz-gx-sec-head"><h3>Maintenance</h3><span>local</span></div>' +
+    '<div class="hz-gx-actions">' +
+    '<button type="button" data-gx-action="cache">Clear cache</button>' +
+    '<button type="button" data-gx-action="settings">All settings</button>' +
+    '<button type="button" data-gx-action="history">History</button>' +
+    '<button type="button" data-gx-action="downloads">Downloads</button>' +
+    '<button type="button" data-gx-action="reload" class="danger">Reconnect Haze</button>' +
+    "</div>" +
+    '<p class="hz-gx-note">CPU, RAM and bandwidth are not available to web pages, so they are absent here. Origin latency measures this deployment, not the Wisp tunnel.</p>' +
+    "</section>" +
+    "</div>" +
+    '<footer class="hz-gx-foot"><span>Haze</span><span>Alt C</span><span id="hz-gx-size">—</span></footer>' +
+    "</aside>";
   document.body.appendChild(root);
+  const panel = qs(".hz-gx-panel", root);
 
-  const panel = root.querySelector(".hz-cc-panel");
-  const themesHost = $("hz-cc-themes");
-  const togglesHost = $("hz-cc-toggles");
-  const winsHost = $("hz-cc-wins");
-  const actionsHost = $("hz-cc-actions");
+  let lastFocus = null;
+  let tickTimer = 0;
 
-  /* ------------------------------------------------------------------------
-     appearance themes
-     ------------------------------------------------------------------------ */
-
-  function buildThemes() {
-    const source = [...document.querySelectorAll("#theme-grid .theme-swatch")];
-    themesHost.innerHTML = "";
-    for (const swatch of source) {
-      const name = swatch.dataset.theme || "haze-dark";
-      const label = swatch.querySelector("span:last-child")?.textContent?.trim() || name;
-      const chip = swatch.querySelector(".swatch");
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "hz-cc-theme";
-      btn.dataset.theme = name;
-      btn.title = "Use " + label;
-      btn.innerHTML =
-        '<i style="' + (chip?.getAttribute("style") || "") + '"></i><span>' +
-        escapeText(label) +
-        "</span>";
-      btn.addEventListener("click", () => {
-        swatch.click();
-        paintThemes();
-      });
-      themesHost.appendChild(btn);
+  function paintStats() {
+    const fpsEl = $("#hz-gx-fps");
+    if (fpsEl) fpsEl.textContent = fps + " fps";
+    const proxy = proxyStatus();
+    const proxyEl = $("#hz-gx-proxy");
+    if (proxyEl) {
+      proxyEl.textContent = proxy.label;
+      proxyEl.dataset.tone = proxy.tone;
     }
+    const engineEl = $("#hz-gx-engine");
+    if (engineEl) engineEl.textContent = prefs().proxyEngine || "scramjet";
+    const tabsEl = $("#hz-gx-tabs");
+    if (tabsEl) tabsEl.textContent = String(browser()?.tabs?.().length || 0);
+    const lat = $("#hz-gx-latency");
+    if (lat) lat.textContent = latency ? latency + " ms" : "—";
+    const heap = $("#hz-gx-heap");
+    if (heap) {
+      const mem = performance.memory;
+      heap.textContent = mem?.usedJSHeapSize ? (mem.usedJSHeapSize / 1048576).toFixed(1) + " MB" : "not exposed";
+    }
+    const storageEl = $("#hz-gx-storage");
+    if (storageEl) storageEl.textContent = storage.usage ? fmtBytes(storage.usage) : "—";
+    const bar = $("#hz-gx-storage-bar");
+    if (bar) bar.style.width = storage.quota ? Math.min(100, (storage.usage / storage.quota) * 100) + "%" : "0%";
+    const size = $("#hz-gx-size");
+    if (size) size.textContent = innerWidth + " × " + innerHeight;
+    const state = $("#hz-gx-conn-state");
+    if (state) state.textContent = proxy.label;
+    const cEngine = $("#hz-gx-conn-engine");
+    if (cEngine) cEngine.textContent = prefs().proxyEngine || "scramjet";
+    const wisp = $("#hz-gx-conn-wisp");
+    if (wisp) {
+      let value = "";
+      try {
+        value = localStorage.getItem("haze-wisp-url") || "";
+      } catch {}
+      wisp.textContent = value || window.__HAZE_WISP_URL || "mercure demo exit";
+    }
+    const sw = $("#hz-gx-conn-sw");
+    if (sw) sw.textContent = navigator.serviceWorker?.controller ? "active" : "not controlling";
+    const net = $("#hz-gx-conn-net");
+    if (net) {
+      const connection = navigator.connection;
+      net.textContent = navigator.onLine
+        ? "online" + (connection?.effectiveType ? " · " + connection.effectiveType : "")
+        : "offline";
+    }
+    paintTabs();
     paintThemes();
+    paintToggles();
+  }
+
+  function paintTabs() {
+    const host = $("#hz-gx-tab-list");
+    if (!host) return;
+    const list = browser()?.tabs?.() || [];
+    host.textContent = "";
+    if (!list.length) {
+      host.innerHTML = '<p class="hz-gx-empty">No tabs open.</p>';
+      return;
+    }
+    for (const tab of list) {
+      const row = document.createElement("div");
+      row.className = "hz-gx-tab" + (browser()?.active?.()?.id === tab.id ? " is-active" : "");
+      row.innerHTML =
+        '<span class="hz-gx-tab-kind">' + (tab.kind === "url" ? "↗" : "⌂") + "</span>" +
+        '<div><b>' + esc(tab.label || tab.url || "tab") + "</b><small>" + esc(tab.kind === "url" ? tab.url : "haze://" + (tab.view || "home")) + "</small></div>" +
+        '<button type="button" data-gx-tab="' + tab.id + '" title="Focus tab">Open</button>' +
+        '<button type="button" data-gx-tab-close="' + tab.id + '" class="danger" title="Close tab">×</button>';
+      host.appendChild(row);
+    }
   }
 
   function paintThemes() {
-    const current = document.documentElement.dataset.theme || "haze-dark";
-    themesHost.querySelectorAll(".hz-cc-theme").forEach((btn) => {
-      btn.classList.toggle("active", btn.dataset.theme === current);
-    });
-    const currentBtn = themesHost.querySelector('.hz-cc-theme[data-theme="' + current + '"]');
-    const label = currentBtn?.querySelector("span")?.textContent || current;
-    const target = $("hz-cc-theme-label");
-    if (target) target.textContent = label;
-  }
-
-  /* ------------------------------------------------------------------------
-     toggles
-     ------------------------------------------------------------------------ */
-
-  const CHECKBOX_TOGGLES = {
-    glass: "glass-toggle",
-    particles: "particles-toggle",
-    opaque: "opaque-toggle",
-  };
-
-  const TOGGLES = [
-    {
-      id: "glass",
-      label: "Liquid glass",
-      desc: "Frosted panels and blur",
-      read: () => !!$(CHECKBOX_TOGGLES.glass)?.checked,
-      set: () => $(CHECKBOX_TOGGLES.glass)?.click(),
-    },
-    {
-      id: "particles",
-      label: "Particles",
-      desc: "Ambient motes behind the desktop",
-      read: () => !!$(CHECKBOX_TOGGLES.particles)?.checked,
-      set: () => $(CHECKBOX_TOGGLES.particles)?.click(),
-    },
-    {
-      id: "opaque",
-      label: "Solid panels",
-      desc: "Reduce transparency",
-      read: () => !!$(CHECKBOX_TOGGLES.opaque)?.checked,
-      set: () => $(CHECKBOX_TOGGLES.opaque)?.click(),
-    },
-    {
-      id: "focus",
-      label: "Focus mode",
-      desc: "Quiet the home stage",
-      read: () => focusMode,
-      set: (next) => setFocusMode(next),
-    },
-  ];
-
-  function setFocusMode(next) {
-    focusMode = !!next;
-    document.body.classList.toggle("hz-focus", focusMode);
-    try {
-      localStorage.setItem(FOCUS_KEY, focusMode ? "1" : "0");
-    } catch {}
-    toast(focusMode ? "Focus mode on" : "Focus mode off");
-    paintToggles();
-  }
-
-  function buildToggles() {
-    togglesHost.innerHTML = "";
-    for (const item of TOGGLES) {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "hz-cc-toggle";
-      btn.dataset.toggle = item.id;
-      btn.setAttribute("role", "switch");
-      btn.innerHTML =
-        '<span class="hz-cc-toggle-copy"><b>' +
-        escapeText(item.label) +
-        "</b><small>" +
-        escapeText(item.desc) +
-        '</small></span><i aria-hidden="true"></i>';
-      btn.addEventListener("click", () => {
-        const next = !item.read();
-        item.set(next);
-        paintToggles();
+    const host = $("#hz-gx-themes");
+    if (!host) return;
+    const themes = window.hazeTheme?.list || window.hazeSettingsBridge?.themes || [];
+    const current = window.hazeTheme?.current?.() || document.documentElement.dataset.theme;
+    host.textContent = "";
+    for (const theme of themes.slice(0, 12)) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "hz-gx-theme" + (theme.id === current ? " is-active" : "");
+      button.title = theme.label;
+      button.dataset.gxTheme = theme.id;
+      button.innerHTML = '<i style="background:linear-gradient(135deg,' + theme.from + "," + theme.to + ')"></i><span>' + esc(theme.label) + "</span>";
+      button.addEventListener("click", () => {
+        window.hazeTheme?.apply?.(theme.id);
+        paintThemes();
       });
-      togglesHost.appendChild(btn);
+      host.appendChild(button);
     }
-    paintToggles();
+    const name = $("#hz-gx-theme-name");
+    if (name) {
+      const found = themes.find((t) => t.id === current);
+      name.textContent = found?.label || current || "custom";
+    }
   }
 
+  const TOGGLE_KEYS = ["reducedMotion", "performanceMode", "soundEffects"];
   function paintToggles() {
-    for (const item of TOGGLES) {
-      const btn = togglesHost.querySelector('.hz-cc-toggle[data-toggle="' + item.id + '"]');
-      if (!btn) continue;
-      const on = !!item.read();
-      btn.classList.toggle("on", on);
-      btn.setAttribute("aria-checked", String(on));
-    }
-  }
-
-  /* ------------------------------------------------------------------------
-     window list
-     ------------------------------------------------------------------------ */
-
-  function renderWindows() {
-    if (!winsHost) return;
-    const list = window.hazeWindows?.list?.() || [];
-    winsHost.innerHTML = "";
-    const count = $("hz-cc-win-count");
-    if (count) count.textContent = String(list.length);
-    const minAll = $("hz-cc-minall");
-    if (minAll) minAll.disabled = !list.length;
-
-    if (!list.length) {
-      const p = document.createElement("p");
-      p.className = "hz-cc-empty";
-      p.textContent = "No windows open. Launch an app from the dock or Start menu.";
-      winsHost.appendChild(p);
-      return;
-    }
-
-    for (const win of list) {
-      const row = document.createElement("div");
-      row.className = "hz-cc-win" + (win.focused ? " on" : "");
-      row.innerHTML =
-        '<span class="hz-cc-win-ico">' +
-        svg(win.view === "settings" ? "gear" : win.view === "terminal" ? "term" : win.view === "chat" ? "chat" : "apps") +
-        '</span><span class="hz-cc-win-meta"><b>' +
-        escapeText(win.label) +
-        "</b><small>" +
-        (win.minimized ? "minimized" : win.maximized ? "maximized" : "open") +
-        '</small></span><button type="button" class="hz-cc-win-btn" data-win-focus="' +
-        escapeText(win.view) +
-        '" title="Focus window">' +
-        svg("arrow") +
-        '</button><button type="button" class="hz-cc-win-btn danger" data-win-close="' +
-        escapeText(win.view) +
-        '" title="Close window">' +
-        svg("close") +
-        "</button>";
-      winsHost.appendChild(row);
-    }
-  }
-
-  winsHost?.addEventListener("click", (e) => {
-    const focusBtn = e.target.closest("[data-win-focus]");
-    if (focusBtn) {
-      window.hazeWindows?.open?.(focusBtn.dataset.winFocus);
-      return;
-    }
-    const closeBtn = e.target.closest("[data-win-close]");
-    if (closeBtn) window.hazeWindows?.close?.(closeBtn.dataset.winClose);
-  });
-
-  $("hz-cc-minall")?.addEventListener("click", () => {
-    window.hazeWindows?.minimizeAll?.();
-    renderWindows();
-  });
-
-  /* ------------------------------------------------------------------------
-     quick actions
-     ------------------------------------------------------------------------ */
-
-  function closeThen(fn) {
-    close();
-    setTimeout(fn, 80);
-  }
-
-  const ACTIONS = [
-    { label: "Settings", icon: "gear", run: () => closeThen(() => go("settings")) },
-    { label: "Terminal", icon: "term", run: () => closeThen(() => window.hazeOS?.terminal?.()) },
-    { label: "Palette", icon: "search", run: () => closeThen(() => window.hazeOS?.palette?.()) },
-    { label: "Reload", icon: "arrow", run: () => closeThen(() => location.reload()) },
-  ];
-
-  function buildActions() {
-    actionsHost.innerHTML = "";
-    for (const action of ACTIONS) {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "hz-cc-action";
-      btn.innerHTML = svg(action.icon) + "<span>" + escapeText(action.label) + "</span>";
-      btn.addEventListener("click", action.run);
-      actionsHost.appendChild(btn);
-    }
-  }
-
-  /* ------------------------------------------------------------------------
-     live status
-     ------------------------------------------------------------------------ */
-
-  function tick() {
-    if (root.hidden) return;
-    const tabCount = $("hz-cc-win-count");
-    if (tabCount) tabCount.textContent = String(window.hazeBrowser?.tabs?.().length || 0);
-    const now = new Date();
-    const time = $("hz-cc-time");
-    const date = $("hz-cc-date");
-    if (time) time.textContent = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-    if (date) date.textContent = now.toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" });
-    const net = $("hz-cc-net");
-    if (net) {
-      net.classList.toggle("off", !navigator.onLine);
-      net.innerHTML = "<i></i> " + (navigator.onLine ? "online" : "offline");
-    }
-    const uptime = $("hz-cc-up");
-    if (uptime) {
-      const secs = Math.floor(performance.now() / 1000);
-      const h = Math.floor(secs / 3600);
-      const m = Math.floor((secs % 3600) / 60);
-      uptime.textContent = "up " + (h ? h + ":" + String(m).padStart(2, "0") : m + ":" + String(secs % 60).padStart(2, "0"));
-    }
-    const size = $("hz-cc-size");
-    if (size) size.textContent = innerWidth + " × " + innerHeight;
+    const settings = prefs();
+    qsa("[data-gx-pref]").forEach((button) => {
+      const key = button.dataset.gxPref;
+      const on = !!settings[key];
+      button.classList.toggle("on", on);
+      button.setAttribute("aria-pressed", String(on));
+    });
+    const glow = $("#hz-gx-glow");
+    if (glow) glow.value = String(settings.glow ?? 50);
+    const glowValue = $("#hz-gx-glow-value");
+    if (glowValue) glowValue.textContent = Math.round(Number(settings.glow ?? 50)) + "%";
+    const motion = $("#hz-gx-motion");
+    if (motion) motion.value = settings.animationSpeed || "normal";
   }
 
   function refresh() {
+    paintStats();
+    paintTabs();
     paintThemes();
     paintToggles();
-    renderWindows();
-    tick();
+    measure();
   }
-
-  /* ------------------------------------------------------------------------
-     open / close
-     ------------------------------------------------------------------------ */
-
-  let lastFocus = null;
 
   function open() {
     if (!root.hidden) return;
-    if (window.hazeDesktop?.isLocked?.()) return;
-    try {
-      window.hazeDesktop?.close?.();
-      window.hazeOSBridge?.closePalette?.();
-      window.hazeCloak?.close?.();
-    } catch {}
     lastFocus = document.activeElement;
     root.hidden = false;
-    root.classList.add("on");
-    ccBtn.classList.add("active");
-    ccBtn.setAttribute("aria-expanded", "true");
+    root.classList.add("is-open");
     refresh();
-    document.getElementById("hz-dock-control")?.classList.add("active");
     document.dispatchEvent(new CustomEvent("haze:surface", { detail: { name: "control", open: true } }));
-    setTimeout(() => panel.focus({ preventScroll: true }), 40);
+    clearInterval(tickTimer);
+    tickTimer = setInterval(() => {
+      if (!root.hidden) paintStats();
+    }, 1200);
+    setTimeout(() => panel.focus({ preventScroll: true }), 30);
   }
 
   function close() {
     if (root.hidden) return;
-    root.classList.remove("on");
     root.hidden = true;
-    ccBtn.classList.remove("active");
-    ccBtn.setAttribute("aria-expanded", "false");
-    document.getElementById("hz-dock-control")?.classList.remove("active");
+    root.classList.remove("is-open");
+    clearInterval(tickTimer);
+    tickTimer = 0;
     document.dispatchEvent(new CustomEvent("haze:surface", { detail: { name: "control", open: false } }));
     if (lastFocus && typeof lastFocus.focus === "function") lastFocus.focus({ preventScroll: true });
   }
@@ -418,26 +324,99 @@
     else close();
   }
 
-  ccBtn.addEventListener("click", (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    toggle();
+  root.addEventListener("click", (event) => {
+    if (event.target.closest("[data-gx-close]")) {
+      close();
+      return;
+    }
+    const theme = event.target.closest("[data-gx-theme]");
+    if (theme) {
+      window.hazeTheme?.apply?.(theme.dataset.gxTheme);
+      paintThemes();
+      return;
+    }
+    const tab = event.target.closest("[data-gx-tab]");
+    if (tab) {
+      browser()?.activate?.(Number(tab.dataset.gxTab));
+      paintTabs();
+      return;
+    }
+    const tabClose = event.target.closest("[data-gx-tab-close]");
+    if (tabClose) {
+      browser()?.closeTab?.(Number(tabClose.dataset.gxTabClose));
+      paintTabs();
+      return;
+    }
+    const prefButton = event.target.closest("[data-gx-pref]");
+    if (prefButton) {
+      const key = prefButton.dataset.gxPref;
+      const next = !prefs()[key];
+      setPrefs({ [key]: next });
+      paintToggles();
+      toast((key === "reducedMotion" ? "Reduced motion" : key === "performanceMode" ? "Performance mode" : "Interface sounds") + (next ? " on" : " off"));
+      return;
+    }
+    const action = event.target.closest("[data-gx-action]");
+    if (action) {
+      const name = action.dataset.gxAction;
+      if (name === "cache") {
+        window.hazePro?.cache?.();
+        return;
+      }
+      if (name === "settings") {
+        close();
+        window.hazeSettings?.open?.("general");
+        return;
+      }
+      if (name === "history") {
+        close();
+        window.hazeLibrary?.open?.("history");
+        return;
+      }
+      if (name === "downloads") {
+        close();
+        window.hazeLibrary?.open?.("downloads");
+        return;
+      }
+      if (name === "reload") {
+        close();
+        location.reload();
+        return;
+      }
+    }
   });
 
-  root.querySelectorAll("[data-cc-close]").forEach((el) => el.addEventListener("click", close));
+  $("#hz-gx-measure")?.addEventListener("click", () => {
+    toast("Measuring…");
+    measure();
+  });
+  $("#hz-gx-newtab")?.addEventListener("click", () => {
+    browser()?.newTab?.();
+    paintTabs();
+  });
+  $("#hz-gx-glow")?.addEventListener("input", (event) => {
+    const value = Number(event.target.value);
+    setPrefs({ glow: value });
+    const label = $("#hz-gx-glow-value");
+    if (label) label.textContent = value + "%";
+  });
+  $("#hz-gx-motion")?.addEventListener("change", (event) => {
+    setPrefs({ animationSpeed: event.target.value });
+    paintToggles();
+  });
 
   window.addEventListener(
     "keydown",
-    (e) => {
-      if (e.key === "Escape" && !root.hidden) {
-        e.preventDefault();
+    (event) => {
+      if (event.key === "Escape" && !root.hidden) {
+        event.preventDefault();
         close();
         return;
       }
-      const tag = e.target?.tagName;
-      if (tag === "INPUT" || tag === "TEXTAREA" || e.target?.isContentEditable) return;
-      if (e.altKey && !e.ctrlKey && !e.metaKey && e.code === "KeyC") {
-        e.preventDefault();
+      const tag = event.target?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || event.target?.isContentEditable) return;
+      if (event.altKey && !event.ctrlKey && !event.metaKey && String(event.key).toLowerCase() === "c") {
+        event.preventDefault();
         if (window.hazeDesktop?.isLocked?.()) return;
         toggle();
       }
@@ -445,56 +424,29 @@
     true
   );
 
-  document.addEventListener("haze:windows", () => {
-    if (!root.hidden) refresh();
-    else paintToggles();
+  document.addEventListener("haze:tabs-changed", () => {
+    if (!root.hidden) paintTabs();
   });
-
+  document.addEventListener("haze:themechange", () => {
+    if (!root.hidden) paintThemes();
+  });
+  window.addEventListener("online", paintStats);
+  window.addEventListener("offline", paintStats);
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden && !root.hidden) refresh();
   });
 
-  new MutationObserver(() => {
-    if (!root.hidden) paintThemes();
-  }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-
-  window.addEventListener("online", tick);
-  window.addEventListener("offline", tick);
-
-  /* ------------------------------------------------------------------------
-     terminal + init
-     ------------------------------------------------------------------------ */
-
   if (window.hazeOS?.registerCommands) {
     window.hazeOS.registerCommands([
-      ["control", "open the control center"],
-      ["focus", "toggle focus mode"],
+      ["control", "open the performance and customization panel"],
     ]);
     window.hazeOS.onLine?.((line) => {
-      const cmd = String(line || "").trim().split(/\s+/)[0].toLowerCase();
-      if (cmd === "control") {
+      if (String(line || "").trim().toLowerCase() === "control") {
         open();
-        return true;
-      }
-      if (cmd === "focus") {
-        setFocusMode(!focusMode);
         return true;
       }
       return false;
     });
-  }
-
-  buildThemes();
-  buildToggles();
-  buildActions();
-  tick();
-  setInterval(tick, 1000);
-
-  if (!reduceMotion) {
-    /* re-read a theme changed by a settings iframe or a terminal command */
-    setInterval(() => {
-      if (!root.hidden) paintThemes();
-    }, 2000);
   }
 
   window.hazeControl = {
@@ -502,7 +454,6 @@
     close,
     toggle,
     isOpen: () => !root.hidden,
-    focusMode: () => focusMode,
-    setFocusMode,
+    measure,
   };
 })();

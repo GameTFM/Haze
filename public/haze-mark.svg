@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 116" width="120" height="116">
+  <g fill="#000">
+    <!-- left stem: straight left edge, curved cut at the foot -->
+    <path d="M16 96V8h20v66c0 10-8 18-20 22Z" />
+    <!-- right stem: mirrored, slightly higher foot -->
+    <path d="M104 92V8H84v64c0 9 8 16 20 20Z" />
+    <!-- the wave: a ribbon sweeping from the lower left to the upper right -->
+    <path d="M24 86C40 70 56 68 70 60 82 53 88 40 92 18L104 22C99 48 90 62 74 70 58 78 44 84 34 102Z" />
+  </g>
+</svg>

@@ -1,5 +1,32 @@
 "use strict";
 
+/* Some hosts (sandboxed preview iframes, browsers with third-party storage
+   blocked) throw on every storage access. This module used to read storage
+   unguarded at top level, so a single SecurityError killed the whole file
+   before a single click handler was attached — every button looked dead.
+   Bind a safe store up front, and fall back to memory for this session. */
+function hazeSafeStorage(kind) {
+  try {
+    const store = window[kind];
+    const probe = "__haze_probe__";
+    store.setItem(probe, "1");
+    store.removeItem(probe);
+    return store;
+  } catch {
+    const memory = new Map();
+    return {
+      getItem: (key) => (memory.has(String(key)) ? memory.get(String(key)) : null),
+      setItem: (key, value) => { memory.set(String(key), String(value)); },
+      removeItem: (key) => { memory.delete(String(key)); },
+      clear: () => { memory.clear(); },
+      key: (index) => Array.from(memory.keys())[index] ?? null,
+      get length() { return memory.size; },
+    };
+  }
+}
+const localStorage = hazeSafeStorage("localStorage");
+const sessionStorage = hazeSafeStorage("sessionStorage");
+
 /**
  * @type {HTMLFormElement}
  */
@@ -110,22 +137,30 @@ function loadSettings() {
 }
 function saveSettings(patch) {
   const next = { ...loadSettings(), ...patch };
-  localStorage.setItem(STORE_KEY, JSON.stringify(next));
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify(next));
+  } catch {}
 }
 
 /* ---- themes ---- */
 
 const DEFAULT_THEME = "haze-dark";
 const THEMES = [
-  { id: "haze-dark", label: "black", from: "#0d0d0d", to: "#2a2a2a" },
+  { id: "haze-dark", label: "Haze Dark", from: "#0d0d0d", to: "#2a2a2a" },
+  { id: "haze-red", label: "Haze Red", from: "#160608", to: "#ff3b4e" },
+  { id: "haze-purple", label: "Haze Purple", from: "#100620", to: "#a563ff" },
+  { id: "haze-blue", label: "Haze Blue", from: "#04101e", to: "#4a9eff" },
+  { id: "haze-green", label: "Haze Green", from: "#03150d", to: "#34e08a" },
+  { id: "midnight", label: "Haze Midnight", from: "#04070d", to: "#12315e" },
+  { id: "cyberpunk", label: "Haze Cyberpunk", from: "#08040f", to: "#ff2bd6" },
+  { id: "amoled", label: "Haze AMOLED", from: "#000000", to: "#101010" },
+  { id: "minimal", label: "Haze Minimal", from: "#f4f4f2", to: "#d9d9d5" },
   { id: "haze", label: "white", from: "#ffffff", to: "#d9d9d4" },
   { id: "glass", label: "Liquid Glass", from: "#f5f7fb", to: "#c3cfe6" },
   { id: "galaxy", label: "Galaxy", from: "#07020f", to: "#3b2470" },
-  { id: "midnight", label: "Midnight", from: "#04070d", to: "#12315e" },
   { id: "cream", label: "Cream", from: "#faf8f2", to: "#e6ddc8" },
   { id: "rose", label: "Rose", from: "#0c0507", to: "#6e2440" },
   { id: "matrix", label: "Matrix", from: "#010602", to: "#0c4d26" },
-  /* Nyx-inspired extras */
   { id: "sakura", label: "Sakura", from: "#1c0a10", to: "#7a3b52" },
   { id: "emerald", label: "Emerald", from: "#03130c", to: "#0d5c38" },
   { id: "ruby", label: "Ruby", from: "#160404", to: "#8b1622" },
@@ -187,10 +222,13 @@ for (const t of THEMES) {
 function applyTheme(id) {
   if (!THEMES.some((t) => t.id === id)) id = DEFAULT_THEME;
   document.documentElement.dataset.theme = id;
+  document.documentElement.classList.remove("hz-custom-theme");
+  document.documentElement.removeAttribute("data-hz-custom");
   saveSettings({ theme: id });
   themeGrid.querySelectorAll(".theme-swatch").forEach((el) => {
     el.classList.toggle("active", el.dataset.theme === id);
   });
+  document.dispatchEvent(new CustomEvent("haze:themechange", { detail: { id, source: "builtin" } }));
 }
 
 /* ---- wallpaper: full-resolution images persist in IndexedDB ---- */
@@ -3087,7 +3125,22 @@ function openExternalProxy(id, url) {
   // these proxies do not document a deep-link parameter, so the address is
   // copied to the clipboard and pasted inside the app instead of guessing
   const dest = server + (mode.entry || "/");
-  window.open(dest, "_blank", "noopener");
+  let opened = null;
+  try {
+    opened = window.open(dest, "_blank");
+  } catch {}
+  if (opened) {
+    try {
+      opened.opener = null;
+    } catch {}
+  } else {
+    hazeToast(
+      mode.label +
+        " was blocked by the popup blocker — allow popups for haze, or pick Scramjet in Settings → Proxy engine",
+      7000
+    );
+    return Promise.resolve();
+  }
   if (url) {
     try {
       navigator.clipboard?.writeText(url).catch(() => {});
@@ -3179,6 +3232,10 @@ function watchProxiedPage(url) {
     }
     if (/Wisp WebSocket failed|websocket did not open|Internal Service Worker Error/i.test(txt)) {
       clearInterval(wispWatch);
+      if (loadSettings().autoReconnect === false) {
+        error.textContent = "The Wisp connection failed. Auto-retry is off in Settings → Proxy.";
+        return;
+      }
       const current = typeof HazeWisp === "function" ? HazeWisp() : "";
       const next = nextWisp(current);
       if (!next) {
@@ -3315,6 +3372,7 @@ async function init() {
     proxyReady = true;
     error.textContent = "";
     window.$haze = { controller: null, ready: true, initError: null, engine };
+    document.dispatchEvent(new CustomEvent("haze:proxy-ready", { detail: { engine } }));
     return;
   }
 
@@ -3405,7 +3463,8 @@ async function init() {
     });
 
     // gates on RPC setup + scramjet wasm preload
-    await Promise.race([controller.wait(), sleep(20000)]);
+    const waitMs = Math.max(8, Math.min(60, Number(loadSettings().proxyTimeout) || 20)) * 1000;
+    await Promise.race([controller.wait(), sleep(waitMs)]);
   }
 
   proxyReady = true;
@@ -3413,13 +3472,18 @@ async function init() {
   paintVpn("on", chosenWisp);
   postAdblock();
   error.textContent = "";
+  document.dispatchEvent(new CustomEvent("haze:proxy-ready", { detail: { engine } }));
 }
 
 init().catch((err) => {
   console.error("haze: controller init failed", err);
   window.$haze = { controller: null, ready: false, initError: String(err) };
   paintVpn("bad");
-  error.textContent = "Failed to initialize the proxy.";
+  document.dispatchEvent(new CustomEvent("haze:proxy-error", { detail: { error: String(err) } }));
+  const blocked = /service ?worker|SecurityError|sandbox/i.test(String(err));
+  error.textContent = blocked
+    ? "The proxy needs a normal browser tab — this embedded preview blocks service workers. Open haze in Chrome, Edge or Safari."
+    : "Failed to initialize the proxy.";
   errorCode.textContent = String(err);
 });
 
@@ -3463,14 +3527,33 @@ form.addEventListener("submit", (event) => {
   const url = window.search(address.value, searchEngine.value);
   recordHistory(url);
   if (loadSettings().openInNew) {
-    window.open(url, "_blank", "noopener");
-    return;
+    let opened = null;
+    try {
+      opened = window.open(url, "_blank");
+    } catch {}
+    if (opened) {
+      try {
+        opened.opener = null;
+      } catch {}
+      return;
+    }
+    hazeToast("Popup blocked — opening here instead");
   }
   launch(url).catch((err) => {
     console.error(err);
     error.textContent = "Navigation failed.";
     errorCode.textContent = String(err);
   });
+});
+
+/* Enter always navigates, even where implicit form submission is swallowed
+   (sandboxed previews and some in-app browsers do exactly that). */
+address.addEventListener("keydown", (event) => {
+  if (event.key !== "Enter" || event.isComposing) return;
+  event.preventDefault();
+  // a dispatched submit event runs the handler above even where the browser
+  // refuses to submit the form itself (sandboxed previews, in-app browsers)
+  form.dispatchEvent(new Event("submit", { cancelable: true, bubbles: true }));
 });
 
 document.querySelectorAll(".shortcuts button").forEach((btn) => {
@@ -3525,6 +3608,7 @@ function renderSuggestions(list) {
 }
 
 async function fetchSuggestions(q) {
+  if (loadSettings().searchSuggestions === false) { hideSuggestions(); return; }
   if (!q || q.length < 2) { hideSuggestions(); return; }
   try {
     if (suggestCtl) suggestCtl.abort();
@@ -3585,6 +3669,48 @@ function hazeToast(message, ms = 2600) {
   document.body.appendChild(el);
   setTimeout(() => el.remove(), ms);
 }
+
+/* Never fail silently: an uncaught error used to leave the page looking fine
+   while every control was dead. Surface it (throttled) and keep going. */
+let lastErrorNote = 0;
+function surfaceFailure(message) {
+  if (!message) return;
+  const now = Date.now();
+  if (now - lastErrorNote < 5000) return;
+  lastErrorNote = now;
+  try {
+    hazeToast(message, 7000);
+  } catch {}
+}
+window.addEventListener("error", (event) => {
+  surfaceFailure(event?.message ? "haze script error: " + event.message : "");
+});
+window.addEventListener("unhandledrejection", (event) => {
+  const reason = event?.reason;
+  const text = reason && (reason.message || String(reason));
+  surfaceFailure(text ? "haze hit an error: " + text : "");
+});
+
+/* ?reset=1 clears saved haze state and reloads clean — the escape hatch when
+   a saved setting or a half-written cache wedges the app. */
+(function hazeResetFromQuery() {
+  let params;
+  try {
+    params = new URLSearchParams(location.search);
+  } catch {
+    return;
+  }
+  if (!params.has("reset")) return;
+  try {
+    Object.keys(localStorage)
+      .filter((key) => key === STORE_KEY || key.indexOf("haze-") === 0)
+      .forEach((key) => localStorage.removeItem(key));
+    sessionStorage.clear();
+  } catch {}
+  params.delete("reset");
+  const query = params.toString();
+  location.replace(location.pathname + (query ? "?" + query : "") + location.hash);
+})();
 
 // shared two-note chime for timers and alarms
 function alarmChime(times = 2) {
@@ -4858,6 +4984,7 @@ function renderCustomShortcuts() {
   }
 }
 renderCustomShortcuts();
+window.hazeShortcuts = { render: renderCustomShortcuts, load: loadBookmarks };
 
 $haze("shortcut-random")?.addEventListener("click", () => {
   const pins = [...document.querySelectorAll("#shortcuts button[data-url]")];
@@ -4898,10 +5025,11 @@ $haze("bookmark-add-btn")?.addEventListener("click", () => {
     hazeToast("Already pinned");
     return;
   }
-  pins.push({ url: raw, label });
-  try { localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(pins.slice(-10))); } catch {}
+  pins.push({ url: raw, label, title: label, folder: "", pinned: true, createdAt: Date.now() });
+  try { localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(pins)); } catch {}
   input.value = "";
   renderCustomShortcuts();
+  window.dispatchEvent(new CustomEvent("haze:bookmarks-changed"));
   hazeToast("Pinned " + label);
 });
 
@@ -4922,12 +5050,24 @@ function loadHistory() {
 }
 
 function recordHistory(url) {
-  if (!loadSettings().recordHistory) return;
+  if (loadSettings().recordHistory === false) return;
+  if (loadSettings().privateMode) return;
   try {
     const list = loadHistory().filter((h) => h.url !== url);
     list.unshift({ url, t: Date.now() });
-    localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, 100)));
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, 300)));
+    window.dispatchEvent(new CustomEvent("haze:history-changed"));
   } catch {}
+}
+
+const historyToggle = $haze("history-toggle");
+if (historyToggle) {
+  historyToggle.checked = loadSettings().recordHistory !== false;
+  historyToggle.addEventListener("change", () => {
+    saveSettings({ recordHistory: historyToggle.checked });
+    hazeToast(historyToggle.checked ? "Local history on" : "Local history off");
+    window.dispatchEvent(new CustomEvent("haze:history-changed"));
+  });
 }
 
 function applyNewtab() {
@@ -5046,6 +5186,7 @@ $haze("history-clear-btn")?.addEventListener("click", async () => {
   const backBtn = el("hzb-back");
   const fwdBtn = el("hzb-fwd");
   const reloadBtn = el("hzb-reload");
+  const stopBtn = el("hzb-stop");
   if (!tabsEl || !page) return;
 
   const KNOWN = {
@@ -5059,14 +5200,14 @@ $haze("history-clear-btn")?.addEventListener("click", async () => {
     "twitch.tv": "Twitch",
   };
   const VIEW_LABELS = {
-    home: "New tab", apps: "Apps", games: "Games", music: "Music", ai: "AI",
-    chat: "Chat", settings: "Settings", terminal: "Terminal",
+    home: "New tab", apps: "Apps", lab: "Lab", games: "Games", music: "Music", ai: "AI",
+    chat: "Chat", settings: "Settings", terminal: "Terminal", library: "Library",
   };
 
   const HAZE_VIEWS = {
     home: "home", newtab: "home", new: "home", start: "home",
-    apps: "apps", app: "apps", games: "games", music: "music", ai: "ai",
-    chat: "chat", settings: "settings", terminal: "terminal",
+    apps: "apps", app: "apps", lab: "lab", games: "games", music: "music", ai: "ai",
+    chat: "chat", settings: "settings", terminal: "terminal", library: "library",
   };
 
   let tabs = [];
@@ -5075,6 +5216,8 @@ $haze("history-clear-btn")?.addEventListener("click", async () => {
   let lastFrameTab = null;
   let embedFrame = null;
   let bridgeFrame = null;
+  const closedTabs = [];
+  let dragId = null;
 
   const hostOf = (url) => {
     try {
@@ -5140,6 +5283,7 @@ $haze("history-clear-btn")?.addEventListener("click", async () => {
       history: data.url ? [data.url] : [],
       at: data.url ? 0 : -1,
       loadedUrl: "",
+      pinned: !!data.pinned,
     };
     tabs.push(tab);
     return tab;
@@ -5149,6 +5293,29 @@ $haze("history-clear-btn")?.addEventListener("click", async () => {
     if (!pageNote) return;
     pageNote.textContent = text || "";
     pageNote.hidden = !text;
+  }
+
+  let loadTimer = 0;
+  function setLoading(on) {
+    document.body.classList.toggle("hzb-loading", !!on);
+    if (stopBtn) stopBtn.hidden = !on;
+    clearTimeout(loadTimer);
+    if (on) loadTimer = setTimeout(() => setLoading(false), 12000);
+  }
+
+  function stopLoading() {
+    setLoading(false);
+    clearEmbed();
+    try {
+      activeFrame?.destroy?.();
+    } catch {}
+    document.getElementById("sj-frame")?.remove();
+    activeFrame = null;
+    lastFrameTab = null;
+    const tab = activeTab();
+    if (tab) tab.loadedUrl = "";
+    note("Loading stopped.");
+    hazeToast("Stopped loading");
   }
 
   function paintAddress(tab) {
@@ -5171,6 +5338,11 @@ $haze("history-clear-btn")?.addEventListener("click", async () => {
     }
     if (route === "cloak") {
       window.hazeCloak?.open?.();
+      return true;
+    }
+    if (route === "bookmarks" || route === "history" || route === "downloads") {
+      if (window.hazeLibrary?.open) window.hazeLibrary.open(route);
+      else go("library");
       return true;
     }
     const target = HAZE_VIEWS[route];
@@ -5207,7 +5379,10 @@ $haze("history-clear-btn")?.addEventListener("click", async () => {
     for (const tab of tabs) {
       const button = document.createElement("button");
       button.type = "button";
-      button.className = "hzb-tab" + (tab.id === activeId ? " is-active" : "");
+      button.className =
+        "hzb-tab" + (tab.id === activeId ? " is-active" : "") + (tab.pinned ? " is-pinned" : "");
+      button.dataset.tabId = String(tab.id);
+      button.draggable = true;
       button.setAttribute("role", "tab");
       button.setAttribute("aria-selected", tab.id === activeId ? "true" : "false");
       button.title = tab.kind === "url" ? tab.url : tab.label;
@@ -5221,7 +5396,7 @@ $haze("history-clear-btn")?.addEventListener("click", async () => {
         try {
           host = new URL(tab.url).hostname.replace(/^www\./, "");
         } catch {}
-        if (host) {
+        if (host && loadSettings().loadFavicons !== false) {
           const img = document.createElement("img");
           img.alt = "";
           img.decoding = "async";
@@ -5251,9 +5426,43 @@ $haze("history-clear-btn")?.addEventListener("click", async () => {
 
       button.append(icon, name, close);
       button.addEventListener("click", () => activate(tab.id));
+      button.addEventListener("auxclick", (event) => {
+        if (event.button === 1) {
+          event.preventDefault();
+          closeTab(tab.id);
+        }
+      });
+      button.addEventListener("contextmenu", (event) => {
+        event.preventDefault();
+        showTabMenu(tab.id, event.clientX, event.clientY);
+      });
+      button.addEventListener("dragstart", (event) => {
+        dragId = tab.id;
+        try {
+          event.dataTransfer.effectAllowed = "move";
+          event.dataTransfer.setData("text/plain", String(tab.id));
+        } catch {}
+      });
+      button.addEventListener("dragover", (event) => {
+        if (dragId == null || dragId === tab.id) return;
+        event.preventDefault();
+        button.classList.add("drag-over");
+      });
+      button.addEventListener("dragleave", () => button.classList.remove("drag-over"));
+      button.addEventListener("drop", (event) => {
+        event.preventDefault();
+        button.classList.remove("drag-over");
+        if (dragId != null) moveTab(dragId, tab.id);
+        dragId = null;
+      });
+      button.addEventListener("dragend", () => {
+        dragId = null;
+        tabsEl.querySelectorAll(".drag-over").forEach((el) => el.classList.remove("drag-over"));
+      });
       tabsEl.appendChild(button);
     }
     buttonState();
+    document.dispatchEvent(new CustomEvent("haze:tabs-changed", { detail: { count: tabs.length } }));
     requestAnimationFrame(() => {
       tabsEl.querySelector(".is-active")?.scrollIntoView({ block: "nearest", inline: "nearest" });
     });
@@ -5342,9 +5551,11 @@ $haze("history-clear-btn")?.addEventListener("click", async () => {
     }
     tab.loadedUrl = tab.url;
     lastFrameTab = tab.id;
+    const externalEngine = PROXY_ENGINES[loadSettings().proxyEngine || "scramjet"]?.kind === "external";
 
     if (video) {
       note("Loading YouTube player…");
+      setLoading(false);
       clearEmbed();
       if (!showYouTubeEmbed(tab)) {
         note("This YouTube video could not be opened.");
@@ -5353,20 +5564,26 @@ $haze("history-clear-btn")?.addEventListener("click", async () => {
     }
 
     clearEmbed();
+    setLoading(!externalEngine);
     note("Opening " + labelForUrl(tab.url) + "…");
     let pending;
     try {
       pending = launchRaw(tab.url);
       installYouTubeLinkBridge();
+      const frameEl = document.getElementById("sj-frame");
+      frameEl?.addEventListener("load", () => setLoading(false), { once: true });
     } catch (error) {
+      setLoading(false);
       note("This page could not be opened. " + String(error));
       return Promise.reject(error);
     }
     return Promise.resolve(pending).then(
       () => {
         note("");
+        if (externalEngine) setLoading(false);
       },
       (error) => {
+        setLoading(false);
         console.error("haze: navigation failed", error);
         note("This page could not be opened. Check the proxy engine and try again.");
       }
@@ -5376,7 +5593,9 @@ $haze("history-clear-btn")?.addEventListener("click", async () => {
   function showView(tab) {
     clearEmbed();
     lastFrameTab = null;
+    setLoading(false);
     setBrowsing(false);
+    document.body.classList.remove("hz-side-browse");
     note("");
     toggleView(tab.view);
     paintAddress(tab);
@@ -5392,6 +5611,7 @@ $haze("history-clear-btn")?.addEventListener("click", async () => {
     document.title = tab.label + " · haze";
     paintTabs();
     updateChromeState();
+    document.dispatchEvent(new CustomEvent("haze:navigate", { detail: { kind: "url", url: tab.url } }));
     return loadTab(tab, false);
   }
 
@@ -5429,6 +5649,9 @@ $haze("history-clear-btn")?.addEventListener("click", async () => {
     if (!/^[a-z][a-z0-9+.-]*:/i.test(url)) {
       url = window.search ? window.search(raw, searchEngine?.value) : "https://" + raw;
     }
+    try {
+      recordHistory(url);
+    } catch {}
     const key = normalizeUrl(url);
     const current = activeTab();
     if (options.current && current?.kind === "url") {
@@ -5455,19 +5678,28 @@ $haze("history-clear-btn")?.addEventListener("click", async () => {
     return showUrl(tab);
   }
 
+  function rememberClosed(tab) {
+    if (!tab) return;
+    closedTabs.push({
+      kind: tab.kind,
+      view: tab.view,
+      url: tab.url,
+      label: tab.label,
+      pinned: tab.pinned,
+    });
+    if (closedTabs.length > 15) closedTabs.shift();
+  }
+
   function closeTab(id) {
     const index = tabs.findIndex((t) => t.id === id);
     if (index < 0) return;
-    const wasActive = tabs[index].id === activeId;
+    const closing = tabs[index];
+    const wasActive = closing.id === activeId;
+    rememberClosed(closing);
     tabs.splice(index, 1);
     if (wasActive) {
       const next = tabs[index] || tabs[index - 1] || null;
       if (next) activate(next.id);
-      else {
-        const tab = makeTab({ kind: "view", view: "home", label: "New tab" });
-        activeId = tab.id;
-        showView(tab);
-      }
     }
     if (!tabs.length) {
       const tab = makeTab({ kind: "view", view: "home", label: "New tab" });
@@ -5475,6 +5707,116 @@ $haze("history-clear-btn")?.addEventListener("click", async () => {
       showView(tab);
     }
     paintTabs();
+  }
+
+  function closeOtherTabs(id) {
+    const keep = tabs.find((t) => t.id === id);
+    if (!keep) return;
+    for (const tab of tabs) if (tab.id !== id) rememberClosed(tab);
+    tabs = [keep];
+    activeId = keep.id;
+    if (keep.kind === "view") showView(keep);
+    else showUrl(keep);
+    paintTabs();
+  }
+
+  function duplicateTab(id) {
+    const source = tabs.find((t) => t.id === id);
+    if (!source) return null;
+    const tab = makeTab({
+      kind: source.kind,
+      view: source.view,
+      url: source.url,
+      label: source.label,
+      pinned: source.pinned,
+    });
+    activeId = tab.id;
+    if (tab.kind === "view") showView(tab);
+    else showUrl(tab);
+    return tab.id;
+  }
+
+  function togglePin(id) {
+    const tab = tabs.find((t) => t.id === id);
+    if (!tab) return;
+    tab.pinned = !tab.pinned;
+    if (tab.pinned) {
+      const index = tabs.indexOf(tab);
+      tabs.splice(index, 1);
+      tabs.unshift(tab);
+    }
+    hazeToast(tab.pinned ? "Tab pinned" : "Tab unpinned");
+    paintTabs();
+  }
+
+  function moveTab(id, beforeId) {
+    if (id == null || id === beforeId) return;
+    const from = tabs.findIndex((t) => t.id === id);
+    if (from < 0) return;
+    const [tab] = tabs.splice(from, 1);
+    const to = tabs.findIndex((t) => t.id === beforeId);
+    tabs.splice(to < 0 ? tabs.length : to, 0, tab);
+    paintTabs();
+  }
+
+  function restoreClosedTab() {
+    const data = closedTabs.pop();
+    if (!data) {
+      hazeToast("No recently closed tabs");
+      return null;
+    }
+    const tab = makeTab(data);
+    activeId = tab.id;
+    if (tab.kind === "view") showView(tab);
+    else showUrl(tab);
+    return tab.id;
+  }
+
+  let tabMenu = null;
+  function closeTabMenu() {
+    if (!tabMenu) return;
+    tabMenu.remove();
+    tabMenu = null;
+  }
+
+  function showTabMenu(id, x, y) {
+    const tab = tabs.find((t) => t.id === id);
+    if (!tab) return;
+    closeTabMenu();
+    const menu = document.createElement("div");
+    menu.className = "hz-tab-menu";
+    menu.setAttribute("role", "menu");
+    const actions = [
+      ["Activate", () => activate(tab.id)],
+      [tab.pinned ? "Unpin tab" : "Pin tab", () => togglePin(tab.id)],
+      ["Duplicate tab", () => duplicateTab(tab.id)],
+      ["Reload tab", () => (tab.kind === "url" ? loadTab(tab, true) : location.reload())],
+      ["Close other tabs", () => closeOtherTabs(tab.id)],
+      ["Close tab", () => closeTab(tab.id), true],
+    ];
+    for (const [label, run, danger] of actions) {
+      const item = document.createElement("button");
+      item.type = "button";
+      item.className = "hz-tab-menu-item" + (danger ? " danger" : "");
+      item.textContent = label;
+      item.addEventListener("click", () => {
+        closeTabMenu();
+        run();
+      });
+      menu.appendChild(item);
+    }
+    menu.style.left = Math.max(6, Math.min(x, innerWidth - 190)) + "px";
+    menu.style.top = Math.max(6, Math.min(y, innerHeight - 230)) + "px";
+    document.body.appendChild(menu);
+    tabMenu = menu;
+    const away = (event) => {
+      if (!menu.contains(event.target)) {
+        closeTabMenu();
+        document.removeEventListener("pointerdown", away, true);
+      }
+    };
+    setTimeout(() => document.addEventListener("pointerdown", away, true), 0);
+    menu.querySelector("button")?.focus({ preventScroll: true });
   }
 
   function step(direction) {
@@ -5530,13 +5872,46 @@ $haze("history-clear-btn")?.addEventListener("click", async () => {
     if (tab?.kind === "url") loadTab(tab, true);
     else location.reload();
   });
+  stopBtn?.addEventListener("click", (event) => {
+    event.preventDefault();
+    stopLoading();
+  });
   el("hzb-settings")?.addEventListener("click", () => go("settings"));
+  el("hzb-apps")?.addEventListener("click", () => go("apps"));
   el("hzb-theme")?.addEventListener("click", () => {
     const current = document.documentElement.dataset.theme || DEFAULT_THEME;
     const light = current === "haze" || current === "cream";
     applyTheme(light ? "haze-dark" : "haze");
   });
+  /* the start-page search box has its own input; navigateAddress() reads the
+     chrome address bar (#hzb-url), which is why Enter here used to do nothing */
   form?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const raw = (address?.value || "").trim();
+    if (!raw) {
+      urlInput?.focus();
+      return;
+    }
+    if (/^haze:\/\//i.test(raw)) {
+      openHazeRoute(raw);
+      return;
+    }
+    openUrl(raw);
+  });
+  urlInput?.addEventListener("focus", () => {
+    /* Chrome-like behaviour: clicking the address bar starts a fresh address,
+       instead of appending to haze://home or the current URL. Select synchronously
+       so the very first typed character already replaces the old value. */
+    urlInput.select();
+  });
+  urlInput?.addEventListener("pointerdown", (event) => {
+    if (document.activeElement === urlInput) return;
+    event.preventDefault();
+    urlInput.focus();
+    urlInput.select();
+  });
+  urlInput?.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" || event.isComposing) return;
     event.preventDefault();
     navigateAddress();
   });
@@ -5565,14 +5940,66 @@ $haze("history-clear-btn")?.addEventListener("click", async () => {
     openUrl,
     go,
     newTab,
+    activate,
+    closeTab,
+    closeOtherTabs,
+    duplicateTab,
+    togglePin,
+    moveTab,
+    step,
+    restoreClosed: restoreClosedTab,
+    reload: () => {
+      const tab = activeTab();
+      if (tab?.kind === "url") loadTab(tab, true);
+      else location.reload();
+    },
+    stop: stopLoading,
+    loading: () => document.body.classList.contains("hzb-loading"),
     active: () => activeTab(),
-    tabs: () => tabs.map((t) => ({ id: t.id, kind: t.kind, view: t.view, url: t.url, label: t.label })),
+    tabs: () =>
+      tabs.map((t) => ({
+        id: t.id,
+        kind: t.kind,
+        view: t.view,
+        url: t.url,
+        label: t.label,
+        pinned: t.pinned,
+      })),
+    closedTabs: () => closedTabs.slice(),
   };
 
   const home = makeTab({ kind: "view", view: "home", label: "New tab" });
   activeId = home.id;
   showView(home);
 })();
+
+/* settings bridge — lets the settings centre, library and control panel drive
+   the same persisted store and live shell without duplicating module state */
+window.hazeTheme = {
+  list: THEMES,
+  apply: applyTheme,
+  current: () => document.documentElement.dataset.theme || DEFAULT_THEME,
+};
+
+window.hazeSettingsBridge = {
+  get: loadSettings,
+  set: saveSettings,
+  toast: hazeToast,
+  applyTheme,
+  themes: THEMES,
+  applyEngine,
+  engines: ENGINES,
+  recordHistory,
+  loadHistory,
+  loadBookmarks,
+  saveBookmarks(list) {
+    try {
+      localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(list));
+    } catch {}
+    renderCustomShortcuts();
+    window.dispatchEvent(new CustomEvent("haze:bookmarks-changed"));
+  },
+};
 
 /* haze os bridge — lets os.js (loaded next) drive the shell without touching module scope */
 window.hazeOSBridge = {
@@ -5650,6 +6077,7 @@ window.hazeOSBridge = {
 
   const APPS = [
     { id: "home", name: "New tab", glyph: "⌂", kind: "haze", view: "home", tone: "slate", desc: "The haze start page, clock, search and quick links." },
+    { id: "lab", name: "Lab", glyph: "✧", kind: "haze", view: "lab", tone: "cyan", desc: "26 converters, generators and inspectors that run on-device." },
     { id: "games", name: "Games", glyph: "▦", kind: "haze", view: "games", tone: "violet", desc: "Hundreds of browser games with no proxy required." },
     { id: "music", name: "Music", glyph: "♫", kind: "haze", view: "music", tone: "rose", desc: "Search, playlists, queue and liked songs." },
     { id: "ai", name: "AI", glyph: "✦", kind: "haze", view: "ai", tone: "cyan", desc: "Chat with free and premium models in one place." },

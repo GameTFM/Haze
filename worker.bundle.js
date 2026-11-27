@@ -1538,12 +1538,49 @@ var routes = {
     const body = await readBody(request);
     const { model, messages: messages2 } = body || {};
     if (!Array.isArray(messages2) || !messages2.length) return json2({ error: "messages required" }, 400);
-    const modelId = /^(nvidia\/nemotron-3-ultra-550b-a55b|nvidia\/nemotron-3\.5-super-vl|google\/gemma-4-26b-a4b-it|openai\/gpt-oss-120b|openai\/gpt-oss-20b)$/.test(model) ? model : "openai/gpt-oss-20b";
+    const models = [
+      "openai/gpt-oss-20b",
+      "openai/gpt-oss-120b",
+      "nvidia/nemotron-3-ultra-550b-a55b",
+      "nvidia/nemotron-3.5-super-vl",
+      "google/gemma-4-26b-a4b-it",
+      "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "nvidia/nemotron-3.5-super-vl:free",
+      "nvidia/nemotron-3.5-lightning:free",
+      "google/gemma-4-26b-a4b-it:free",
+      "google/gemma-4-31b-it:free",
+      "inclusionai/ling-3.2-flash:free",
+      "anthropic/claude-fable-5.2",
+      "anthropic/claude-fable-5.1",
+      "anthropic/claude-opus-5.5",
+      "anthropic/claude-sonnet-5.5",
+      "anthropic/claude-haiku-5.5",
+      "openai/gpt-6.2-astra",
+      "openai/gpt-6.2-astra-pro",
+      "openai/gpt-6-astra",
+      "openai/gpt-6-astra-pro",
+      "openai/gpt-6.2-sol",
+      "openai/gpt-6-sol",
+      "openai/gpt-6-luna",
+      "google/gemini-4-neon",
+      "google/gemini-4-hydrogen",
+      "google/gemini-3.8-flash",
+      "x-ai/grok-4.7",
+      "moonshotai/kimi-k3.1-pro",
+      "deepseek/deepseek-v4.1-flash",
+      "qwen/qwen4-max"
+    ];
+    const modelId = models.includes(String(model || "")) ? String(model) : "openai/gpt-oss-20b";
     try {
       const r = await fetch("https://openrouter.ai/api/v1/chat/completions", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: "Bearer " + key },
-        body: JSON.stringify({ model: modelId, messages: messages2, stream: true }),
+        body: JSON.stringify({
+          model: modelId,
+          messages: messages2,
+          stream: true,
+          ...Number(body && body.max_tokens) > 0 ? { max_tokens: Math.min(Math.floor(Number(body.max_tokens)), 8192) } : {}
+        }),
         signal: AbortSignal.timeout(12e4)
       });
       if (!r.ok) return new Response(await r.text().catch(() => ""), { status: r.status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
@@ -2224,7 +2261,270 @@ async function handleWisp(request, ctx) {
 var authClient = null;
 var authHandler = null;
 var accountSchemaReady = false;
+var hazeSchemaReady = false;
 var ACCOUNT_NO_STORE = { "Cache-Control": "private, no-store" };
+var HAZE_SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1e3;
+var HAZE_PASSWORD_ITERATIONS = 1e5;
+function hazeSecure(env) {
+  try {
+    return new URL(env.APP_ORIGIN).protocol === "https:";
+  } catch {
+    return true;
+  }
+}
+function hazeSessionCookieName(env) {
+  return hazeSecure(env) ? "__Host-haze_session" : "haze_session";
+}
+function hazeCookie(env, name, value, maxAge) {
+  return name + "=" + value + "; Path=/; HttpOnly; SameSite=Lax; Max-Age=" + maxAge + (hazeSecure(env) ? "; Secure" : "");
+}
+function hazeClearSessionCookie(env) {
+  return hazeCookie(env, hazeSessionCookieName(env), "", 0);
+}
+function hazeFreebuffClears(env) {
+  const names = hazeSecure(env) ? ["__Host-freebuff_session", "freebuff_session"] : ["freebuff_session"];
+  return names.map((name) => hazeCookie(env, name, "", 0));
+}
+function hazeReadCookie(request, name) {
+  const header = request.headers.get("cookie") || "";
+  for (const part of header.split(";")) {
+    const at = part.indexOf("=");
+    if (at < 0) continue;
+    if (part.slice(0, at).trim() === name) return part.slice(at + 1).trim();
+  }
+  return "";
+}
+function hazeRandomBytes(length) {
+  const bytes = new Uint8Array(length);
+  crypto.getRandomValues(bytes);
+  return bytes;
+}
+function hazeB64url(bytes) {
+  let text = "";
+  for (const byte of bytes) text += String.fromCharCode(byte);
+  return btoa(text).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function hazeHex(bytes) {
+  let text = "";
+  for (const byte of bytes) text += byte.toString(16).padStart(2, "0");
+  return text;
+}
+function hazeFromHex(value) {
+  const text = String(value || "");
+  const bytes = new Uint8Array(Math.floor(text.length / 2));
+  for (let i = 0; i < bytes.length; i++) bytes[i] = parseInt(text.slice(i * 2, i * 2 + 2), 16);
+  return bytes;
+}
+async function hazeSha256(value) {
+  const bits = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  return hazeHex(new Uint8Array(bits));
+}
+async function hazePasswordHash(password, saltHex, iterations) {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits(
+    { name: "PBKDF2", salt: hazeFromHex(saltHex), iterations, hash: "SHA-256" },
+    key,
+    256
+  );
+  return hazeHex(new Uint8Array(bits));
+}
+function hazeEqual(left, right) {
+  const a = String(left || "");
+  const b = String(right || "");
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+function hazeWithCookies(response, cookies) {
+  if (!cookies || !cookies.length) return response;
+  const headers = new Headers(response.headers);
+  for (const cookie of cookies) headers.append("Set-Cookie", cookie);
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+}
+async function ensureHazeSchema(env) {
+  if (!env.DB) return false;
+  if (hazeSchemaReady) return true;
+  await env.DB.batch([
+    env.DB.prepare(
+      "CREATE TABLE IF NOT EXISTS haze_users (id TEXT PRIMARY KEY, email TEXT NOT NULL COLLATE NOCASE UNIQUE, name TEXT, salt TEXT NOT NULL, hash TEXT NOT NULL, iterations INTEGER NOT NULL, created_at INTEGER NOT NULL)"
+    ),
+    env.DB.prepare(
+      "CREATE TABLE IF NOT EXISTS haze_sessions (token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL, created_at INTEGER NOT NULL, expires_at INTEGER NOT NULL)"
+    ),
+    env.DB.prepare("CREATE INDEX IF NOT EXISTS haze_sessions_user ON haze_sessions(user_id)"),
+    env.DB.prepare(
+      "CREATE TABLE IF NOT EXISTS haze_auth_rate (key TEXT PRIMARY KEY, count INTEGER NOT NULL, reset_at INTEGER NOT NULL)"
+    )
+  ]);
+  hazeSchemaReady = true;
+  return true;
+}
+async function hazeRateAllowed(env, key, limit, windowMs) {
+  const now = Date.now();
+  const row = await env.DB.prepare("SELECT count, reset_at FROM haze_auth_rate WHERE key = ?").bind(key).first();
+  if (!row || Number(row.reset_at) <= now) {
+    await env.DB.prepare(
+      "INSERT INTO haze_auth_rate (key, count, reset_at) VALUES (?, 1, ?) ON CONFLICT(key) DO UPDATE SET count = 1, reset_at = excluded.reset_at"
+    ).bind(key, now + windowMs).run();
+    return true;
+  }
+  if (Number(row.count) >= limit) return false;
+  await env.DB.prepare("UPDATE haze_auth_rate SET count = count + 1 WHERE key = ?").bind(key).run();
+  return true;
+}
+async function hazeCreateSession(env, userId) {
+  const token = hazeB64url(hazeRandomBytes(32));
+  const tokenHash = await hazeSha256(token);
+  const now = Date.now();
+  await env.DB.prepare(
+    "INSERT INTO haze_sessions (token_hash, user_id, created_at, expires_at) VALUES (?, ?, ?, ?)"
+  ).bind(tokenHash, userId, now, now + HAZE_SESSION_TTL_MS).run();
+  try {
+    await env.DB.prepare("DELETE FROM haze_sessions WHERE expires_at <= ?").bind(now).run();
+  } catch {
+  }
+  return token;
+}
+async function hazeSessionUser(request, env) {
+  if (!env.DB) return null;
+  const token = hazeReadCookie(request, hazeSessionCookieName(env));
+  if (!token || token.length > 120) return null;
+  await ensureHazeSchema(env);
+  const tokenHash = await hazeSha256(token);
+  const row = await env.DB.prepare(
+    "SELECT s.expires_at, u.id, u.email, u.name FROM haze_sessions s JOIN haze_users u ON u.id = s.user_id WHERE s.token_hash = ?"
+  ).bind(tokenHash).first();
+  if (!row) return null;
+  if (Number(row.expires_at) <= Date.now()) {
+    try {
+      await env.DB.prepare("DELETE FROM haze_sessions WHERE token_hash = ?").bind(tokenHash).run();
+    } catch {
+    }
+    return null;
+  }
+  return { sub: "haze:" + row.id, email: row.email, name: row.name || row.email, picture: null, provider: "haze" };
+}
+async function currentUser(request, env) {
+  try {
+    const haze = await hazeSessionUser(request, env);
+    if (haze) return haze;
+  } catch (e) {
+    console.error("haze id read:", e?.message || e);
+  }
+  if (authClient) {
+    try {
+      const user = await authClient.getUser(request);
+      if (user) return { ...user, provider: "freebuff" };
+    } catch (e) {
+      console.error("freebuff session read:", e?.message || e);
+    }
+  }
+  return null;
+}
+function hazeEmail(value) {
+  return String(value || "").trim().toLowerCase();
+}
+function hazeValidEmail(email) {
+  return email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
+}
+function hazeName(value, email) {
+  const name = String(value || "").trim().replace(/\s+/g, " ").slice(0, 80);
+  return name || email.split("@")[0];
+}
+function hazePublicUser(row) {
+  return { sub: "haze:" + row.id, email: row.email, name: row.name || row.email, picture: null, provider: "haze" };
+}
+async function hazeRegister(request, env) {
+  if (request.method !== "POST") return json2({ error: "POST only." }, 405, ACCOUNT_NO_STORE);
+  if (!isSameOriginRequest(request, env.APP_ORIGIN)) return json2({ error: "Cross-origin request refused." }, 403, ACCOUNT_NO_STORE);
+  if (!env.DB) return json2({ error: "Accounts are not configured." }, 503, ACCOUNT_NO_STORE);
+  const body = await readBody(request);
+  const email = hazeEmail(body.email);
+  const password = typeof body.password === "string" ? body.password : "";
+  if (!hazeValidEmail(email)) return json2({ error: "Enter a valid email address." }, 400, ACCOUNT_NO_STORE);
+  if (password.length < 8 || password.length > 200) return json2({ error: "Use a password between 8 and 200 characters." }, 400, ACCOUNT_NO_STORE);
+  const ip = request.headers.get("cf-connecting-ip") || "local";
+  let stage = "schema";
+  try {
+    await ensureHazeSchema(env);
+    stage = "rate";
+    if (!await hazeRateAllowed(env, "register:" + ip, 10, 10 * 60 * 1e3)) {
+      return json2({ error: "Too many attempts. Try again in a few minutes." }, 429, ACCOUNT_NO_STORE);
+    }
+    stage = "lookup";
+    const existing = await env.DB.prepare("SELECT id FROM haze_users WHERE email = ?").bind(email).first();
+    if (existing) return json2({ error: "An account with that email already exists. Sign in instead." }, 409, ACCOUNT_NO_STORE);
+    stage = "hash";
+    const salt = hazeHex(hazeRandomBytes(16));
+    const hash = await hazePasswordHash(password, salt, HAZE_PASSWORD_ITERATIONS);
+    stage = "insert";
+    const id = "hz_" + hazeB64url(hazeRandomBytes(12));
+    const name = hazeName(body.name, email);
+    await env.DB.prepare(
+      "INSERT INTO haze_users (id, email, name, salt, hash, iterations, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)"
+    ).bind(id, email, name, salt, hash, HAZE_PASSWORD_ITERATIONS, Date.now()).run();
+    stage = "session";
+    const token = await hazeCreateSession(env, id);
+    const user = hazePublicUser({ id, email, name });
+    return hazeWithCookies(json2({ ok: true, user }, 200, ACCOUNT_NO_STORE), [
+      hazeCookie(env, hazeSessionCookieName(env), token, HAZE_SESSION_TTL_MS / 1e3),
+      ...hazeFreebuffClears(env)
+    ]);
+  } catch (e) {
+    console.error("haze id register:", stage, e?.message || e);
+    return json2({ error: "Could not create the account right now." }, 503, ACCOUNT_NO_STORE);
+  }
+}
+async function hazeLogin(request, env) {
+  if (request.method !== "POST") return json2({ error: "POST only." }, 405, ACCOUNT_NO_STORE);
+  if (!isSameOriginRequest(request, env.APP_ORIGIN)) return json2({ error: "Cross-origin request refused." }, 403, ACCOUNT_NO_STORE);
+  if (!env.DB) return json2({ error: "Accounts are not configured." }, 503, ACCOUNT_NO_STORE);
+  const body = await readBody(request);
+  const email = hazeEmail(body.email);
+  const password = typeof body.password === "string" ? body.password : "";
+  if (!hazeValidEmail(email) || !password || password.length > 200) {
+    return json2({ error: "Email or password is incorrect." }, 401, ACCOUNT_NO_STORE);
+  }
+  const ip = request.headers.get("cf-connecting-ip") || "local";
+  try {
+    await ensureHazeSchema(env);
+    if (!await hazeRateAllowed(env, "login:" + ip + ":" + email, 8, 10 * 60 * 1e3)) {
+      return json2({ error: "Too many attempts. Try again in a few minutes." }, 429, ACCOUNT_NO_STORE);
+    }
+    const row = await env.DB.prepare(
+      "SELECT id, email, name, salt, hash, iterations FROM haze_users WHERE email = ?"
+    ).bind(email).first();
+    if (!row) {
+      await hazePasswordHash(password, "00000000000000000000000000000000", HAZE_PASSWORD_ITERATIONS);
+      return json2({ error: "Email or password is incorrect." }, 401, ACCOUNT_NO_STORE);
+    }
+    const hash = await hazePasswordHash(password, row.salt, Number(row.iterations) || HAZE_PASSWORD_ITERATIONS);
+    if (!hazeEqual(hash, row.hash)) return json2({ error: "Email or password is incorrect." }, 401, ACCOUNT_NO_STORE);
+    const token = await hazeCreateSession(env, row.id);
+    return hazeWithCookies(json2({ ok: true, user: hazePublicUser(row) }, 200, ACCOUNT_NO_STORE), [
+      hazeCookie(env, hazeSessionCookieName(env), token, HAZE_SESSION_TTL_MS / 1e3),
+      ...hazeFreebuffClears(env)
+    ]);
+  } catch (e) {
+    console.error("haze id login:", e?.message || e);
+    return json2({ error: "Could not sign in right now." }, 503, ACCOUNT_NO_STORE);
+  }
+}
+async function hazeLogout(request, env) {
+  if (request.method !== "POST") return json2({ error: "POST only." }, 405, ACCOUNT_NO_STORE);
+  if (!isSameOriginRequest(request, env.APP_ORIGIN)) return json2({ error: "Cross-origin request refused." }, 403, ACCOUNT_NO_STORE);
+  const token = hazeReadCookie(request, hazeSessionCookieName(env));
+  if (token && env.DB) {
+    try {
+      await ensureHazeSchema(env);
+      await env.DB.prepare("DELETE FROM haze_sessions WHERE token_hash = ?").bind(await hazeSha256(token)).run();
+    } catch (e) {
+      console.error("haze id logout:", e?.message || e);
+    }
+  }
+  return hazeWithCookies(json2({ ok: true }, 200, ACCOUNT_NO_STORE), [hazeClearSessionCookie(env)]);
+}
 function setupAuth(env) {
   if (!authHandler) {
     const origin = String(env.APP_ORIGIN || "");
@@ -2251,8 +2551,8 @@ async function ensureAccountSchema(env) {
 }
 async function accountMe(request, env) {
   if (request.method !== "GET") return json2({ error: "GET only." }, 405, ACCOUNT_NO_STORE);
-  if (!authClient) return json2({ error: "Accounts are not configured." }, 503, ACCOUNT_NO_STORE);
-  const user = await authClient.getUser(request);
+  if (!authClient && !env.DB) return json2({ error: "Accounts are not configured." }, 503, ACCOUNT_NO_STORE);
+  const user = await currentUser(request, env);
   if (!user) return json2({ error: "Sign in required." }, 401, ACCOUNT_NO_STORE);
   let storage = false;
   try {
@@ -2279,11 +2579,11 @@ async function accountMe(request, env) {
 }
 async function accountSave(request, env) {
   if (request.method !== "PUT") return json2({ error: "PUT only." }, 405, ACCOUNT_NO_STORE);
-  if (!authClient) return json2({ error: "Accounts are not configured." }, 503, ACCOUNT_NO_STORE);
+  if (!env.DB) return json2({ error: "Account storage is unavailable." }, 503, ACCOUNT_NO_STORE);
   if (!isSameOriginRequest(request, env.APP_ORIGIN)) {
     return json2({ error: "Cross-origin request refused." }, 403, ACCOUNT_NO_STORE);
   }
-  const user = await authClient.getUser(request);
+  const user = await currentUser(request, env);
   if (!user) return json2({ error: "Sign in required." }, 401, ACCOUNT_NO_STORE);
   const body = await readBody(request);
   const data = body && body.data;
@@ -2336,6 +2636,9 @@ var worker_default = {
     if (p === "/ai/gateway/models") return routes.gwModels(request, env);
     if (p === "/ai/gateway") return routes.gwChat(request, env);
     if (p === "/api/online") return routes.onlineBeat(url);
+    if (p === "/api/auth/haze/register") return hazeRegister(request, env);
+    if (p === "/api/auth/haze/login") return hazeLogin(request, env);
+    if (p === "/api/auth/haze/logout") return hazeLogout(request, env);
     if (p === "/api/account/me") return accountMe(request, env);
     if (p === "/api/account/data") return accountSave(request, env);
     if (p === "/wisp/" || p.startsWith("/wisp/"))
@@ -2349,7 +2652,11 @@ var worker_default2 = {
       return worker_default.fetch(request, env, ctx);
     }
     try {
-      return await setupAuth(env)(request, env, ctx);
+      const response = await setupAuth(env)(request, env, ctx);
+      if (new URL(request.url).pathname === "/auth/freebuff/callback" && response.status === 303) {
+        return hazeWithCookies(response, [hazeClearSessionCookie(env)]);
+      }
+      return response;
     } catch (e) {
       console.error("haze auth unavailable:", e?.message || e);
       return worker_default.fetch(request, env, ctx);

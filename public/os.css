@@ -115,11 +115,14 @@
 .view-home .home-stage { padding-bottom: clamp(112px, 16vh, 168px); }
 
 .hz-dock {
-  position: absolute;
+  /* fixed to the viewport: the home stage is taller than short windows, and
+     an absolute dock used to land below the fold and stop receiving clicks */
+  position: fixed;
   left: 50%;
-  bottom: 24px;
+  bottom: max(24px, env(safe-area-inset-bottom));
   transform: translateX(-50%);
-  z-index: 30;
+  max-width: calc(100vw - 16px);
+  z-index: 40;
   display: flex;
   align-items: center;
   gap: 5px;

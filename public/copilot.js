@@ -557,6 +557,7 @@
     const blocked = $("hzb-shield-count")?.textContent || "0";
     const set = (id, value) => { const node = $(id); if (node) node.textContent = String(value); };
     set("hz-why-stat-tabs", tabs);
+    set("hz-why-stat-tabs-label", tabs === 1 ? "tab" : "tabs");
     set("hz-why-stat-apps", apps);
     set("hz-why-stat-blocked", blocked);
   }

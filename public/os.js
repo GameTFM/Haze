@@ -81,6 +81,15 @@ function endBoot(skipped) {
 
 async function runBoot(force) {
   if (!bootEl) return;
+  let startupPrefs = {};
+  try {
+    startupPrefs = JSON.parse(localStorage.getItem("haze-settings") || "{}");
+  } catch {}
+  if (startupPrefs.bootAnimation === false || startupPrefs.bootStyle === "instant") {
+    bootEl.setAttribute("hidden", "");
+    scrambleLogo();
+    return;
+  }
   let seen = false;
   try {
     seen = sessionStorage.getItem(BOOT_KEY) === "1";
@@ -134,9 +143,9 @@ window.addEventListener(
 
 /* wordmark scramble, played once the boot screen clears */
 function scrambleLogo() {
-  const el = document.querySelector(".view-home .home-logo");
+  const el = document.querySelector(".view-home .home-logo .logo-word");
   if (!el || reduceMotion) return;
-  const final = "haze";
+  const final = "Haze";
   const glyphs = "▚▞░▒▓/\\|=+*#@%$&";
   let frame = 0;
   const timer = setInterval(() => {
@@ -269,7 +278,7 @@ const commands = {
       ["help", "this list"],
       ["neofetch", "system card"],
       ["theme [name]", "switch theme — no name lists them"],
-      ["open [view]", "home · games · apps · cloud · music · ai · chat · settings · terminal"],
+      ["open [view]", "home · lab · games · apps · cloud · music · ai · chat · settings · terminal"],
       ["matrix", "white rain for a few seconds"],
       ["shortcuts", "keyboard sheet"],
       ["boot", "replay the boot sequence"],
@@ -509,12 +518,20 @@ const sheetGrid = $("hz-sheet-grid");
 
 const SHORTCUTS = [
   ["⌘K / Ctrl K", "Command palette"],
+  ["Ctrl T", "New tab"],
+  ["Ctrl W", "Close tab"],
+  ["Ctrl L", "Focus address bar"],
+  ["Ctrl R", "Reload page"],
+  ["Ctrl D", "Bookmark this page"],
+  ["Ctrl H", "History"],
+  ["Ctrl J", "Downloads"],
+  ["Ctrl Shift T", "Reopen closed tab"],
+  ["Alt ← / →", "Back / forward"],
   ["/", "Focus the search field"],
   ["?", "This shortcut sheet"],
   ["Esc", "Close any overlay"],
-  ["↑ ↓", "Move through palette results"],
-  ["Enter", "Run the selected command"],
   ["Ctrl `", "Terminal on / off"],
+  ["Alt C", "Haze Control"],
   ["g", "Games"],
   ["m", "Mute music"],
 ];

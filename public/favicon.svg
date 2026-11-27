@@ -1,11 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="7" fill="#ffffff" stroke="#0b0b0b" stroke-opacity="0.14"/>
-  <text x="16" y="18.7"
-        text-anchor="middle"
-        font-family="ui-sans-serif, system-ui, 'Segoe UI', -apple-system, Arial, sans-serif"
-        font-size="8.25"
-        font-weight="700"
-        letter-spacing="-0.375"
-        fill="#0b0b0b">haze</text>
-  <rect x="9.1" y="20.3" width="13.8" height="1.5" rx="0.75" fill="#0b0b0b"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <rect width="64" height="64" rx="14" fill="#0b0b0d" />
+  <g fill="#ffffff" transform="translate(9.6 9.6) scale(0.3733)">
+    <path d="M16 96V8h20v66c0 10-8 18-20 22Z" />
+    <path d="M104 92V8H84v64c0 9 8 16 20 20Z" />
+    <path d="M24 86C40 70 56 68 70 60 82 53 88 40 92 18L104 22C99 48 90 62 74 70 58 78 44 84 34 102Z" />
+  </g>
 </svg>

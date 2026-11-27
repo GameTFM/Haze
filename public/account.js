@@ -34,6 +34,21 @@
   const emailEl = $("hz-account-email");
   const saveBtn = $("hz-account-save");
   const statusEl = $("hz-account-status");
+  const authTabs = [...document.querySelectorAll("[data-hz-auth-tab]")];
+  const authHaze = $("hz-auth-haze");
+  const authGoogle = $("hz-auth-google");
+  const authForm = $("hz-auth-form");
+  const authEmail = $("hz-auth-email");
+  const authPassword = $("hz-auth-password");
+  const authName = $("hz-auth-name");
+  const authNameRow = $("hz-auth-name-row");
+  const authSubmit = $("hz-auth-submit");
+  const authSubmitLabel = $("hz-auth-submit-label");
+  const authSubmitNote = $("hz-auth-submit-note");
+  const authSwitch = $("hz-auth-switch");
+  const authCopy = $("hz-auth-copy");
+  const authProvider = $("hz-account-provider");
+  const hazeSignout = $("hz-account-haze-signout");
   if (!accountBtn || !backdrop) return;
 
   const state = {
@@ -41,9 +56,12 @@
     updatedAt: 0,
     storage: false,
     busy: false,
+    ready: false,
     unavailable: false,
     lastSaved: "",
     open: false,
+    authMethod: "haze",
+    authMode: "login",
   };
 
   function readSettings() {
@@ -107,6 +125,32 @@
     }
   }
 
+  function setAuthMethod(method) {
+    state.authMethod = method === "google" ? "google" : "haze";
+    authTabs.forEach((tab) => {
+      const on = tab.dataset.hzAuthTab === state.authMethod;
+      tab.classList.toggle("is-active", on);
+      tab.setAttribute("aria-selected", String(on));
+    });
+    if (authHaze) authHaze.hidden = state.authMethod !== "haze";
+    if (authGoogle) authGoogle.hidden = state.authMethod !== "google";
+    if (state.authMethod === "haze") setTimeout(() => authEmail?.focus(), 30);
+  }
+
+  function setAuthMode(register) {
+    state.authMode = register ? "register" : "login";
+    if (authNameRow) authNameRow.hidden = !register;
+    if (authSubmitLabel) authSubmitLabel.textContent = register ? "Create Haze ID" : "Sign in with Haze ID";
+    if (authSubmitNote) authSubmitNote.textContent = register
+      ? "Cloudflare D1 · password is salted + hashed"
+      : "Cloudflare D1 · no Google account needed";
+    if (authSwitch) authSwitch.textContent = register ? "Already have a Haze ID? Sign in" : "New here? Create a Haze ID";
+    if (authCopy) authCopy.textContent = register
+      ? "Create one account for your Haze. Your password is salted and hashed on Cloudflare D1; your theme, notes and workspace data sync to it."
+      : "A Haze ID is a real account on Cloudflare D1. Your password is salted and hashed, and your workspace saves to your account.";
+    authPassword?.setAttribute("autocomplete", register ? "new-password" : "current-password");
+  }
+
   function render() {
     const user = state.user;
     const signed = !!user;
@@ -134,6 +178,10 @@
 
     nameEl.textContent = user.name || user.email || "Haze account";
     emailEl.textContent = user.email || "Signed in";
+    const hazeProvider = user.provider === "haze";
+    if (authProvider) authProvider.textContent = hazeProvider ? "Haze ID · Cloudflare D1" : "Freebuff account";
+    if (signoutForm) signoutForm.hidden = hazeProvider;
+    if (hazeSignout) hazeSignout.hidden = !hazeProvider;
     const url = pictureUrl(user);
     pic.hidden = !url;
     initial.hidden = !!url;
@@ -163,6 +211,7 @@
 
   async function save(force = false) {
     if (!state.user || state.busy) return;
+    if (!state.ready && !force) return;
     const payload = JSON.stringify(snapshot());
     if (!force && payload === state.lastSaved) return;
     state.busy = true;
@@ -283,6 +332,76 @@
     signin.href = "/auth/freebuff/signin?returnTo=" + encodeURIComponent(returnTo || "/");
   });
 
+  authTabs.forEach((tab) => tab.addEventListener("click", () => setAuthMethod(tab.dataset.hzAuthTab)));
+  authSwitch?.addEventListener("click", () => setAuthMode(state.authMode !== "register"));
+
+  authForm?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!authEmail || !authPassword || !authSubmit) return;
+    const email = authEmail.value.trim();
+    const password = authPassword.value;
+    const name = authName?.value.trim() || "";
+    if (!email || !password) {
+      setStatus("Enter your email and password.", "bad");
+      return;
+    }
+    if (state.authMode === "register" && password.length < 8) {
+      setStatus("Use at least 8 characters for your password.", "bad");
+      return;
+    }
+    authSubmit.disabled = true;
+    setStatus(state.authMode === "register" ? "Creating your Haze ID…" : "Signing in…");
+    try {
+      const res = await fetch(
+        state.authMode === "register" ? "/api/auth/haze/register" : "/api/auth/haze/login",
+        {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password, name }),
+        }
+      );
+      let data = null;
+      try { data = await res.json(); } catch {}
+      if (!res.ok) {
+        setStatus(data?.error || "Could not sign in. Try again.", "bad");
+        return;
+      }
+      setStatus(state.authMode === "register" ? "Haze ID created — loading your workspace…" : "Signed in — loading your workspace…", "ok");
+      setTimeout(() => location.reload(), 350);
+    } catch {
+      setStatus("Could not reach Haze ID. Try again.", "bad");
+    } finally {
+      authSubmit.disabled = false;
+    }
+  });
+
+  hazeSignout?.addEventListener("click", async () => {
+    if (!state.user || state.busy) return;
+    hazeSignout.disabled = true;
+    setStatus("Signing out…");
+    try {
+      const res = await fetch("/api/auth/haze/logout", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: "{}",
+      });
+      if (!res.ok) {
+        setStatus("Could not sign out right now.", "bad");
+        return;
+      }
+      location.reload();
+    } catch {
+      setStatus("Could not reach Haze ID. Try again.", "bad");
+    } finally {
+      hazeSignout.disabled = false;
+    }
+  });
+
+  setAuthMethod("haze");
+  setAuthMode(false);
+
   accountBtn.addEventListener("click", () => {
     if (state.open) closePanel();
     else openPanel();
@@ -316,5 +435,6 @@
     if (document.hidden && state.user) save(false);
   });
 
-  loadAccount();
+  // Autosave must not race the first reconcile and overwrite newer cloud data.
+  loadAccount().finally(() => { state.ready = true; });
 })();

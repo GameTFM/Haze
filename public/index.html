@@ -22,21 +22,23 @@
   <link rel="stylesheet" href="account.css" />
   <link rel="stylesheet" href="copilot.css" />
   <link rel="stylesheet" href="control.css" />
+  <link rel="stylesheet" href="lab.css" />
+  <link rel="stylesheet" href="haze-pro.css" />
   <script src="search.js" defer></script>
   <script type="module" src="index.js"></script>
   <script type="module" src="account.js"></script>
   <script type="module" src="os.js"></script>
   <script type="module" src="copilot.js"></script>
   <script type="module" src="control.js"></script>
+  <script type="module" src="lab.js"></script>
   <script type="module" src="vm.js"></script>
+  <script type="module" src="haze-pro.js"></script>
 </head>
 <body>
   <div class="hz-boot" id="hz-boot" role="status" aria-live="polite">
     <div class="hz-boot-inner">
       <div class="hz-boot-brand">
-        <span class="hz-boot-logo">haze</span>
-        <span class="hz-boot-tag">web</span>
-        <span class="hz-boot-ver">5.0</span>
+        <span class="hz-boot-logo">Haze</span>
       </div>
       <div class="hz-boot-log" id="hz-boot-log"></div>
       <div class="hz-boot-bar"><i id="hz-boot-fill"></i></div>
@@ -81,9 +83,18 @@
 
   <header class="hzb-chrome" id="hzb-chrome">
     <div class="hzb-tabs-row">
-      <button class="hzb-brand" id="hzb-brand" type="button" title="New tab">haze<span>web</span></button>
+      <button class="hzb-brand" id="hzb-brand" type="button" title="New tab">
+        <span class="hz-logo-mark hzb-brand-mark" aria-hidden="true"></span>
+        <span class="hzb-brand-word">Haze</span>
+      </button>
+      <button class="hzb-ic-btn hzb-side-toggle" id="hzb-side" type="button" title="Toggle sidebar" aria-label="Toggle sidebar" aria-expanded="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9 4.5v15"/><path d="M6 8h.01M6 12h.01"/></svg>
+      </button>
       <div class="hzb-tabs" id="hzb-tabs" role="tablist" aria-label="Browser tabs"></div>
       <button class="hzb-new" id="hzb-new" type="button" title="New tab" aria-label="New tab">+</button>
+      <button class="hzb-ic-btn" id="hzb-apps" type="button" title="Apps, AI and games" aria-label="Open apps">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1.6"/><rect x="14" y="3.5" width="6.5" height="6.5" rx="1.6"/><rect x="3.5" y="14" width="6.5" height="6.5" rx="1.6"/><rect x="14" y="14" width="6.5" height="6.5" rx="1.6"/></svg>
+      </button>
       <button class="hzb-copilot-btn" id="hzb-copilot" type="button" title="Ask Haze Copilot (Alt+J)" aria-label="Open Haze Copilot" aria-haspopup="dialog" aria-expanded="false" aria-controls="hz-copilot">
         <span class="hzb-copilot-spark" aria-hidden="true">✦</span>
         <span class="hzb-copilot-label">Ask</span>
@@ -107,10 +118,13 @@
         <button id="hzb-back" type="button" title="Back" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5.5"/><path d="M11 6l-6 6 6 6"/></svg></button>
         <button id="hzb-fwd" type="button" title="Forward" aria-label="Forward"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13.5"/><path d="M13 6l6 6-6 6"/></svg></button>
         <button id="hzb-reload" type="button" title="Reload" aria-label="Reload"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4.5V11h-6.5"/></svg></button>
+        <button id="hzb-stop" type="button" title="Stop loading" aria-label="Stop loading" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
         <button id="hzb-home" type="button" title="New tab" aria-label="New tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.6v-6H9.6v6H5a1 1 0 0 1-1-1z"/></svg></button>
+        <button id="hzb-star" type="button" title="Bookmark this page (Ctrl+D)" aria-label="Bookmark this page" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8L3.5 9.7l5.9-.8L12 3.5z"/></svg></button>
       </div>
       <form class="hzb-address" id="hzb-form" autocomplete="off">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M15.8 15.8L20.5 20.5"/></svg>
+        <span class="hzb-secure" id="hzb-secure" hidden title="Haze is served over HTTPS. Proxied destination sites may use HTTP; the proxy is not end-to-end encryption."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></span>
         <input id="hzb-url" type="text" placeholder="Search or enter address" spellcheck="false" autocomplete="off" autocapitalize="off" />
         <button class="hzb-go" type="submit" title="Go" aria-label="Go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13"/><path d="M12 6l6 6-6 6"/></svg></button>
       </form>
@@ -122,6 +136,12 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.4-3 8.2-7 9.6C8 19.2 5 15.4 5 11V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
         <span class="hzb-shield-badge" id="hzb-shield-count" hidden>0</span>
       </button>
+      <button class="hzb-ic-btn" id="hzb-control" type="button" title="Haze Control · Alt+C" aria-label="Open Haze Control">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg>
+      </button>
+      <button class="hzb-ic-btn" id="hzb-fullscreen" type="button" title="Fullscreen" aria-label="Toggle fullscreen">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg>
+      </button>
     </div>
   </header>
 
@@ -132,18 +152,37 @@
       <h2 id="hz-account-title">Keep your Haze</h2>
 
       <div id="hz-account-signed-out">
-        <p class="hz-account-copy">Sign in once to keep your theme, notes and workspace data, and stay logged in on this device.</p>
-        <a class="hz-account-primary" id="hz-account-signin" href="/auth/freebuff/signin?returnTo=/">
-          <span class="hz-account-g" aria-hidden="true">G</span>
-          <span><strong>Sign in with Freebuff</strong><small>Google, GitHub or Apple</small></span>
-        </a>
-        <p class="hz-account-note">Choose Google on the next screen. Freebuff handles the sign-in, so Haze never sees your Google password.</p>
+        <div class="hz-account-tabs" role="tablist" aria-label="Sign in method">
+          <button class="hz-account-tab is-active" id="hz-auth-tab-haze" type="button" role="tab" aria-selected="true" data-hz-auth-tab="haze">Haze ID</button>
+          <button class="hz-account-tab" id="hz-auth-tab-google" type="button" role="tab" aria-selected="false" data-hz-auth-tab="google">Google</button>
+        </div>
+        <div id="hz-auth-haze">
+          <p class="hz-account-copy" id="hz-auth-copy">A Haze ID is a real account on Cloudflare D1. Your password is salted and hashed, and your workspace saves to your account.</p>
+          <form id="hz-auth-form" autocomplete="on">
+            <label class="hz-auth-field"><span>Email</span><input id="hz-auth-email" type="email" autocomplete="username" inputmode="email" placeholder="you@example.com" required /></label>
+            <label class="hz-auth-field"><span>Password</span><input id="hz-auth-password" type="password" autocomplete="current-password" placeholder="At least 8 characters" minlength="8" maxlength="200" required /></label>
+            <label class="hz-auth-field" id="hz-auth-name-row" hidden><span>Name</span><input id="hz-auth-name" type="text" autocomplete="name" maxlength="80" placeholder="Optional" /></label>
+            <button class="hz-account-primary hz-auth-submit" id="hz-auth-submit" type="submit">
+              <span class="hz-auth-mark" aria-hidden="true">◈</span>
+              <span><strong id="hz-auth-submit-label">Sign in with Haze ID</strong><small id="hz-auth-submit-note">Cloudflare D1 · no Google account needed</small></span>
+            </button>
+          </form>
+          <button class="hz-auth-switch" id="hz-auth-switch" type="button">New here? Create a Haze ID</button>
+          <p class="hz-account-note">Haze ID is optional. Google still works from the Google tab.</p>
+        </div>
+        <div id="hz-auth-google" hidden>
+          <a class="hz-account-primary" id="hz-account-signin" href="/auth/freebuff/signin?returnTo=/">
+            <span class="hz-account-g" aria-hidden="true">G</span>
+            <span><strong>Sign in with Freebuff</strong><small>Google, GitHub or Apple</small></span>
+          </a>
+          <p class="hz-account-note">Choose Google on the next screen. Freebuff handles the sign-in, so Haze never sees your Google password.</p>
+        </div>
       </div>
 
       <div id="hz-account-signed-in" hidden>
         <div class="hz-account-user">
           <span class="hz-account-user-avatar"><img id="hz-account-pic" alt="" hidden /><span id="hz-account-initial"></span></span>
-          <div><strong id="hz-account-name"></strong><small id="hz-account-email"></small></div>
+          <div><strong id="hz-account-name"></strong><small id="hz-account-email"></small><span class="hz-account-provider" id="hz-account-provider"></span></div>
         </div>
         <p class="hz-account-copy">Your theme, notes, todos and quick links are saved to this account. You will stay signed in on this device.</p>
         <div class="hz-account-actions">
@@ -152,6 +191,7 @@
             <input type="hidden" name="returnTo" value="/" />
             <button class="hz-account-danger" id="hz-account-signout" type="submit">Sign out</button>
           </form>
+          <button class="hz-account-danger" id="hz-account-haze-signout" type="button" hidden>Sign out</button>
         </div>
       </div>
 
@@ -190,7 +230,7 @@
       <h2 id="hz-why-title">why <span>haze?</span></h2>
       <p class="hz-why-lede">A normal start page gives you a search box and sends you away. Haze gives you a <b>workspace</b>: tabs, apps, games, music, AI, chat, a terminal and the small things that make a browser feel like yours.</p>
       <div class="hz-why-stats" aria-label="Live Haze stats">
-        <span class="hz-why-stat"><b id="hz-why-stat-tabs">1</b> tabs</span>
+        <span class="hz-why-stat"><b id="hz-why-stat-tabs">1</b> <span id="hz-why-stat-tabs-label">tab</span></span>
         <span class="hz-why-stat"><b id="hz-why-stat-apps">0</b> apps</span>
         <span class="hz-why-stat"><b id="hz-why-stat-blocked">0</b> blocked</span>
         <span class="hz-why-stat"><b>5.0</b> version</span>
@@ -244,7 +284,10 @@
             <div class="hero-clock-date" id="hero-clock-date"></div>
             <div class="hero-clock-day" aria-hidden="true"><span id="hero-clock-day-fill"></span></div>
           </div>
-          <h1 class="logo home-logo">haze</h1>
+          <h1 class="logo home-logo">
+            <span class="hz-logo-mark home-logo-mark" aria-hidden="true"></span>
+            <span class="logo-word">Haze</span>
+          </h1>
           <button class="hz-why-link" id="hz-why-open" type="button" title="See what makes Haze different">
             <span class="spark" aria-hidden="true">✦</span>
             why haze
@@ -283,10 +326,50 @@
             <button class="hzb-quick-btn nav-item" type="button" data-view="music">
               <span class="hzb-quick-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>Music
             </button>
+            <button class="hzb-quick-btn nav-item" type="button" data-view="lab">
+              <span class="hzb-quick-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6.2L4.9 18a2 2 0 0 0 1.7 3h10.8a2 2 0 0 0 1.7-3L14 9.2V3"/><path d="M7.7 15h8.6"/></svg></span>Lab
+            </button>
             <button class="hzb-quick-btn nav-item" type="button" data-view="ai">
-              <span class="hzb-quick-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2z" fill="currentColor" stroke="none"/></svg></span>AI
+              <span class="hzb-quick-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2z" fill="currentColor" stroke="none"/></svg></span>haze AI
             </button>
           </nav>
+
+          <section class="hz-dash" id="hz-dash" aria-label="Browser dashboard">
+            <div class="hz-dash-head">
+              <span class="hz-dash-kicker">your web, at a glance</span>
+              <div class="hz-dash-engine">
+                <label for="hz-dash-engine-select">Search with</label>
+                <select id="hz-dash-engine-select" aria-label="Default search engine">
+                  <option value="brave">Brave</option>
+                  <option value="google">Google</option>
+                  <option value="duckduckgo">DuckDuckGo</option>
+                  <option value="bing">Bing</option>
+                  <option value="startpage">Startpage</option>
+                  <option value="custom">Custom</option>
+                </select>
+              </div>
+              <button class="hz-dash-customize" id="hz-dash-customize" type="button">Customize</button>
+            </div>
+            <div class="hz-dash-grid">
+              <div class="hz-dash-block" data-dash-block="recent">
+                <div class="hz-dash-block-head"><span>Recently visited</span><button type="button" data-dash-clear="recent">Clear</button></div>
+                <div class="hz-dash-list" id="hz-dash-recent"></div>
+              </div>
+              <div class="hz-dash-block" data-dash-block="favorites">
+                <div class="hz-dash-block-head"><span>Favorites</span><button type="button" data-dash-open="bookmarks">Manage</button></div>
+                <div class="hz-dash-list" id="hz-dash-favorites"></div>
+              </div>
+              <div class="hz-dash-block" data-dash-block="top">
+                <div class="hz-dash-block-head"><span>Frequently visited</span><button type="button" data-dash-open="history">History</button></div>
+                <div class="hz-dash-list" id="hz-dash-top"></div>
+              </div>
+              <div class="hz-dash-block" data-dash-block="closed">
+                <div class="hz-dash-block-head"><span>Recently closed</span><button type="button" data-dash-restore="1">Reopen</button></div>
+                <div class="hz-dash-list" id="hz-dash-closed"></div>
+              </div>
+            </div>
+          </section>
+
           <div class="widget home-clock-widget" id="widget-clock" hidden>
             <h4>Clock</h4>
             <div class="widget-clock-time" id="widget-clock-time">--:--</div>
@@ -480,7 +563,10 @@
           <button class="hz-dock-app" data-dock-view="music" data-label="Music" type="button" aria-label="Music">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
           </button>
-          <button class="hz-dock-app" data-dock-view="ai" data-label="AI" type="button" aria-label="AI">
+          <button class="hz-dock-app" data-dock-view="lab" data-label="Lab" type="button" aria-label="Haze Lab">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6.2L4.9 18a2 2 0 0 0 1.7 3h10.8a2 2 0 0 0 1.7-3L14 9.2V3"/><path d="M7.7 15h8.6"/></svg>
+          </button>
+          <button class="hz-dock-app" data-dock-view="ai" data-label="haze AI" type="button" aria-label="haze AI">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></svg>
           </button>
           <button class="hz-dock-app" data-dock-view="chat" data-label="Chat" type="button" aria-label="Chat">
@@ -558,6 +644,33 @@
         </div>
         <div class="apps-grid" id="haze-apps-grid"></div>
         <p class="apps-empty" id="haze-apps-empty" hidden>No apps match that search.</p>
+      </section>
+
+      <!-- ===================== HAZE LAB ===================== -->
+      <section class="view view-lab" data-view-section="lab" aria-label="Haze Lab">
+        <div class="lab-shell">
+          <header class="lab-head">
+            <div>
+              <span class="lab-eyebrow">haze lab</span>
+              <h2 class="lab-title">26 tools, zero tabs.</h2>
+              <p class="lab-sub">Converters, generators and inspectors that run entirely on this device. Nothing is uploaded, nothing needs a proxy, and every result is one click from your clipboard.</p>
+            </div>
+            <div class="lab-stat">
+              <span class="lab-chip"><b>26</b> tools</span>
+              <span class="lab-chip"><b>0</b> requests</span>
+              <span class="lab-chip">on-device</span>
+            </div>
+          </header>
+          <div class="lab-deck" id="lab-deck" role="tablist" aria-label="Tool categories"></div>
+          <div class="lab-bar">
+            <label class="lab-search">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M15.8 15.8 20.5 20.5"/></svg>
+              <input id="lab-search" type="search" placeholder="Search tools — base64, hash, timer, units..." autocomplete="off" aria-label="Search tools" />
+            </label>
+            <span class="lab-count" id="lab-count">26 tools</span>
+          </div>
+          <div class="lab-grid" id="lab-grid"></div>
+        </div>
       </section>
 
       <!-- ===================== HAZE GAMES ===================== -->
@@ -694,8 +807,8 @@
       <section class="view view-ai" data-view-section="ai">
         <div class="view-head ai-head">
           <div>
-            <h2>AI</h2>
-            <p class="muted">Chat with 18+ models — free ones work with no key at all; drop in API keys for the premium ones.</p>
+            <h2>haze AI</h2>
+            <p class="muted">Claude Fable 5.1/5.2, GPT-6.2 Astra, Gemini 4, Grok 4.7, Kimi, DeepSeek and Nemotron. Free models need no key; premium models are billed to the site's OpenRouter key.</p>
           </div>
         </div>
         <div class="ai-wrap">
@@ -721,6 +834,26 @@
           </div>
         </div>
       </section>
+      <!-- ===================== LIBRARY ===================== -->
+      <section class="view view-library" data-view-section="library">
+        <div class="hz-lib">
+          <header class="hz-lib-head">
+            <div class="hz-lib-title">
+              <span class="hz-lib-kicker">haze://library</span>
+              <h2 id="hz-lib-title">Bookmarks</h2>
+              <p class="muted" id="hz-lib-sub">The sites you keep, saved on this device.</p>
+            </div>
+            <div class="hz-lib-actions" id="hz-lib-actions"></div>
+          </header>
+          <div class="hz-lib-tabs" id="hz-lib-tabs" role="tablist" aria-label="Library sections">
+            <button type="button" class="hz-lib-tab is-active" data-lib-tab="bookmarks" role="tab" aria-selected="true">Bookmarks <span id="hz-lib-count-bookmarks">0</span></button>
+            <button type="button" class="hz-lib-tab" data-lib-tab="history" role="tab" aria-selected="false">History <span id="hz-lib-count-history">0</span></button>
+            <button type="button" class="hz-lib-tab" data-lib-tab="downloads" role="tab" aria-selected="false">Downloads <span id="hz-lib-count-downloads">0</span></button>
+          </div>
+          <div class="hz-lib-body" id="hz-lib-body"></div>
+        </div>
+      </section>
+
       <!-- ===================== SETTINGS ===================== -->
       <section class="view view-settings" data-view-section="settings">
         <div class="view-head">
@@ -1034,7 +1167,7 @@
         <button class="hz-sheet-close" id="hz-sheet-close" type="button" aria-label="Close">esc</button>
       </header>
       <div class="hz-sheet-grid" id="hz-sheet-grid"></div>
-      <p class="hz-sheet-note">haze web · shortcuts work from the home screen</p>
+      <p class="hz-sheet-note">shortcuts work from the home screen</p>
     </div>
   </div>
   <div class="palette-overlay" id="palette-overlay" hidden>
@@ -1044,5 +1177,19 @@
       <div class="palette-hint">Enter to run · Esc to close · ↑↓ to pick</div>
     </div>
   </div>
+
+  <div class="lab-scrim" id="lab-scrim" hidden></div>
+  <aside class="lab-drawer" id="lab-drawer" role="dialog" aria-modal="true" aria-labelledby="lab-drawer-title" hidden>
+    <div class="lab-drawer-head">
+      <span class="lab-ico" id="lab-drawer-icon">⇄</span>
+      <div class="lab-drawer-title">
+        <h3 id="lab-drawer-title">Tool</h3>
+        <p id="lab-drawer-desc"></p>
+      </div>
+      <button class="lab-x" id="lab-close" type="button" aria-label="Close tool">×</button>
+    </div>
+    <div class="lab-drawer-body" id="lab-drawer-body"></div>
+  </aside>
+
 </body>
 </html>

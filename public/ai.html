@@ -113,6 +113,7 @@
     .keychip, .nokeychip { font-size: 10.5px; font-weight: 700; letter-spacing: .06em; border-radius: 999px; padding: 3px 9px; }
     .keychip { color: #9ef2c6; background: rgba(78,222,155,.12); border: 1px solid rgba(78,222,155,.35); }
     .nokeychip { color: #ffca7a; background: rgba(255,202,122,.1); border: 1px solid rgba(255,202,122,.35); }
+    .paidchip { color: #c9b6ff; background: rgba(183,155,255,.13); border: 1px solid rgba(183,155,255,.4); }
     .mdu-check { margin-left: 12px; color: var(--accent); font-weight: 700; }
     .keybtn { border: 1px solid var(--border); background: var(--bg-elev); color: var(--text); border-radius: 10px; padding: 8px 12px; font: inherit; cursor: pointer; }
     .keybtn:hover { border-color: var(--accent); }
@@ -337,7 +338,6 @@
           <div class="mdu-list" id="mdu-list"></div>
         </div>
       </div>
-      <div class="mdu-rail" id="mdu-rail"></div>
     </div>
   </div>
 
@@ -377,9 +377,11 @@
     nvidia: {
       label: "OpenRouter (free)", endpoint: "/ai/openrouter",
       format: "openai", keyless: true,
-      models: [{ id: "nvidia/nemotron-3-ultra-550b-a55b", tier: "key", name: "NVIDIA Nemotron 3 Ultra", vendor: "nvidia", sub: "Text · Reasoning · free" },
-               { id: "nvidia/nemotron-3.5-super-vl", tier: "key", name: "NVIDIA Nemotron 3.5 Super VL", vendor: "nvidia", sub: "Text · Vision · free" },
-               { id: "google/gemma-4-26b-a4b-it", tier: "key", name: "Google Gemma 4 26B A4B", vendor: "google", sub: "Text · free" }]
+      models: [{ id: "nvidia/nemotron-3-ultra-550b-a55b:free", tier: "key", name: "NVIDIA Nemotron 3 Ultra", vendor: "nvidia", sub: "Text · Reasoning · free" },
+               { id: "nvidia/nemotron-3.5-super-vl:free", tier: "key", name: "NVIDIA Nemotron 3.5 Super VL", vendor: "nvidia", sub: "Text · Vision · free" },
+               { id: "nvidia/nemotron-3.5-lightning:free", tier: "key", name: "NVIDIA Nemotron 3.5 Lightning", vendor: "nvidia", sub: "Text · fast · free" },
+               { id: "google/gemma-4-31b-it:free", tier: "key", name: "Google Gemma 4 31B", vendor: "google", sub: "Text · free" },
+               { id: "inclusionai/ling-3.2-flash:free", tier: "key", name: "Ling 3.2 Flash", vendor: "other", sub: "Text · free" }]
     },
     /* Google Gemini through the site's own key — no key needed in the browser */
     google: {
@@ -388,6 +390,34 @@
       models: [{ id: "gemini-3.5-flash", tier: "key", name: "Gemini 3.5 Flash", vendor: "google", sub: "Text · Vision · free" },
                { id: "gemini-3.1-flash-lite", tier: "key", name: "Gemini 3.1 Flash Lite", vendor: "google", sub: "Text · fast · free" },
                { id: "gemini-3.1-pro-preview", tier: "key", name: "Gemini 3.1 Pro", vendor: "google", sub: "Text · Reasoning · free" }]
+    },
+    /* frontier models through the same OpenRouter relay. These are paid ids:
+       every reply bills the site's OPENROUTER_API_KEY, so they are labelled
+       PAID and kept separate from the free shelf. */
+    premium: {
+      label: "Premium (paid)", endpoint: "/ai/openrouter",
+      format: "openai", keyless: true,
+      models: [
+        { id: "anthropic/claude-fable-5.2", tier: "premium", name: "Claude Fable 5.2", vendor: "claude", sub: "Text · Reasoning · the current Fable" },
+        { id: "anthropic/claude-fable-5.1", tier: "premium", name: "Claude Fable 5.1", vendor: "claude", sub: "Text · Reasoning · 1M context" },
+        { id: "anthropic/claude-opus-5.5", tier: "premium", name: "Claude Opus 5.5", vendor: "claude", sub: "Text · Reasoning · 1M context" },
+        { id: "anthropic/claude-sonnet-5.5", tier: "premium", name: "Claude Sonnet 5.5", vendor: "claude", sub: "Text · fast · 1M context" },
+        { id: "anthropic/claude-haiku-5.5", tier: "premium", name: "Claude Haiku 5.5", vendor: "claude", sub: "Text · fastest Claude" },
+        { id: "openai/gpt-6.2-astra", tier: "premium", name: "GPT-6.2 Astra", vendor: "openai", sub: "Text · Reasoning · OpenAI flagship" },
+        { id: "openai/gpt-6.2-astra-pro", tier: "premium", name: "GPT-6.2 Astra Pro", vendor: "openai", sub: "Text · Reasoning · Pro tier" },
+        { id: "openai/gpt-6-astra", tier: "premium", name: "GPT-6 Astra", vendor: "openai", sub: "Text · Reasoning · 1.05M context" },
+        { id: "openai/gpt-6-astra-pro", tier: "premium", name: "GPT-6 Astra Pro", vendor: "openai", sub: "Text · Reasoning · Pro tier" },
+        { id: "openai/gpt-6.2-sol", tier: "premium", name: "GPT-6.2 Sol", vendor: "openai", sub: "Text · balanced cost and speed" },
+        { id: "openai/gpt-6-sol", tier: "premium", name: "GPT-6 Sol", vendor: "openai", sub: "Text · balanced cost and speed" },
+        { id: "openai/gpt-6-luna", tier: "premium", name: "GPT-6 Luna", vendor: "openai", sub: "Text · cheapest GPT-6" },
+        { id: "google/gemini-4-neon", tier: "premium", name: "Gemini 4 Neon", vendor: "gemini", sub: "Text · 1M context" },
+        { id: "google/gemini-4-hydrogen", tier: "premium", name: "Gemini 4 Hydrogen", vendor: "gemini", sub: "Text · 1M context" },
+        { id: "google/gemini-3.8-flash", tier: "premium", name: "Gemini 3.8 Flash", vendor: "gemini", sub: "Text · fast and cheap" },
+        { id: "x-ai/grok-4.7", tier: "premium", name: "Grok 4.7", vendor: "xai", sub: "Text · Reasoning · 500K context" },
+        { id: "moonshotai/kimi-k3.1-pro", tier: "premium", name: "Kimi K3.1 Pro", vendor: "kimi", sub: "Text · 1M context" },
+        { id: "deepseek/deepseek-v4.1-flash", tier: "premium", name: "DeepSeek V4.1 Flash", vendor: "deepseek", sub: "Text · very cheap" },
+        { id: "qwen/qwen4-max", tier: "premium", name: "Qwen4 Max", vendor: "qwen", sub: "Text · Reasoning · 1M context" }
+      ]
     },
     /* YOUR machine: the FreeLLM API on 127.0.0.1:31415. The list is read live
        from that server's /v1/models, so whatever it can serve shows up here. */
@@ -538,6 +568,7 @@
     kimi:       { svg: "hz-spark",        bg: "#101014" },
     other:      { svg: "hz-spark",        bg: "#1b1b22" },
     nvidia:     { svg: "hz-ll-nvidia",    bg: "#76b900", fg: "#101014" },
+    premium:    { svg: "hz-spark",        bg: "#2a2050" },
     groq:       { svg: "hz-ll-groq",      bg: "#f55036" },
     kimi:       { svg: "hz-spark",        bg: "#00d47e" }
   };
@@ -571,108 +602,101 @@
       '<b id="cur-model-label">' + escHtml(currentModelLabel()) + '</b> ' +
       '<svg class="ic" aria-hidden="true"><use href="#hz-chev"></use></svg>';
     chip.style.color = ico.fg || "";
-    $("model-count").textContent = PROVIDERS[currentPid()].models.length + " models";
-    $("fineprint").textContent = "haze AI can make mistakes. Text chats are saved on this device (up to 50 recent). Temporary chats keep nothing.";
+    var total = 0;
+    Object.keys(PROVIDERS).forEach(function (k) { total += PROVIDERS[k].models.length; });
+    $("model-count").textContent = total + " models";
+    $("fineprint").textContent = currentModelObj().tier === "premium"
+      ? "Paid model — every reply bills the site's OpenRouter key, so replies are capped at 512 tokens. Chats stay on this device."
+      : "haze AI can make mistakes. Text chats are saved on this device (up to 50 recent). Temporary chats keep nothing.";
   }
 
-  function railIcon(pid) {
-    var ico = PROVIDER_ICONS[pid] || { svg: "hz-ll-openai", bg: "#101014" };
-    var d = document.createElement("div"); d.className = "rail-ico";
-    d.style.background = ico.bg;
-    d.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#' + ico.svg + '"></use></svg>';
-    if (ico.fg) d.style.color = ico.fg;
-    return d;
-  }
-  function renderRail(filterText) {
-    var rail = $("mdu-rail"); rail.innerHTML = "";
-    var q = (filterText || "").toLowerCase();
+  /* one flat list, most popular first — no provider rail, no group headers */
+  var POPULARITY = [
+    "anthropic/claude-fable-5.2", "anthropic/claude-fable-5.1",
+    "anthropic/claude-opus-5.5", "anthropic/claude-sonnet-5.5",
+    "openai/gpt-6.2-astra", "openai/gpt-6-astra", "openai/gpt-6.2-sol",
+    "openai/gpt-6-sol", "openai/gpt-6-luna",
+    "google/gemini-4-neon", "google/gemini-3.8-flash", "google/gemini-3.5-flash",
+    "x-ai/grok-4.7", "deepseek/deepseek-v4.1-flash", "qwen/qwen4-max",
+    "moonshotai/kimi-k3.1-pro",
+    "nvidia/nemotron-3.5-super-vl:free", "nvidia/nemotron-3.5-lightning:free",
+    "nvidia/nemotron-3-ultra-550b-a55b:free", "google/gemma-4-31b-it:free",
+    "anthropic/claude-haiku-5.5", "google/gemini-4-hydrogen",
+    "google/gemini-3.1-pro-preview", "google/gemini-3.1-flash-lite",
+    "nvidia/nemotron-3.5-super-vl", "nvidia/nemotron-3-ultra-550b-a55b",
+    "google/gemma-4-26b-a4b-it", "openai/gpt-oss-120b", "openai/gpt-oss-20b",
+    "inclusionai/ling-3.2-flash:free"
+  ];
+
+  function allModels() {
+    var seen = {}, out = [];
     Object.keys(PROVIDERS).forEach(function (pid) {
-      var p = PROVIDERS[pid];
-      if (q && !p.label.toLowerCase().includes(q) && !p.models.some(function (m) { return (m.name + " " + m.id).toLowerCase().includes(q); })) return;
-      var b = document.createElement("button"); b.type = "button";
-      b.className = "mdu-railbtn" + (pid === currentPid() && !q ? " active" : "");
-      b.appendChild(railIcon(pid));
-      var l = document.createElement("span"); l.className = "lbl"; l.textContent = p.label.replace(" (no key)", "").split(" ")[0];
-      b.appendChild(l);
-      b.addEventListener("click", function () { $("mdu-search").value = ""; renderRail(""); renderModelList(""); });
-      /* clicking a rail icon filters to that provider; free/All shows all */
-      rail.appendChild(b);
+      PROVIDERS[pid].models.forEach(function (m) {
+        if (seen[m.id]) return;
+        seen[m.id] = true;
+        out.push({ pid: pid, m: m });
+      });
     });
+    out.sort(function (a, b) {
+      var ia = POPULARITY.indexOf(a.m.id), ib = POPULARITY.indexOf(b.m.id);
+      if (ia < 0) ia = POPULARITY.length;
+      if (ib < 0) ib = POPULARITY.length;
+      if (ia !== ib) return ia - ib;
+      return String(a.m.name).localeCompare(String(b.m.name));
+    });
+    return out;
   }
 
   function renderModelList(filterText) {
     var list = $("mdu-list"); list.innerHTML = "";
     var q = (filterText || "").toLowerCase();
-    var total = 0;
-    Object.keys(PROVIDERS).forEach(function (pid) {
-      var p = PROVIDERS[pid];
-      var matches = p.models.filter(function (m) {
-        return !q || (m.name + " " + p.label + " " + m.id).toLowerCase().includes(q);
-      });
-      if (!matches.length) return;
-      /* group by tier: anonymous (keyless) first, seed tier after */
-      var groups = {};
-      matches.forEach(function (m) { (groups[m.tier || "anonymous"] = groups[m.tier || "anonymous"] || []).push(m); });
-      ["key", "local"].forEach(function (tier) {
-        var models = groups[tier];
-        if (!models) return;
-        var g = document.createElement("div"); g.className = "mdu-group";
-        g.textContent = tier === "key" ? "· FREE — RUNS ON THE SITE'S OWN KEYS ·"
-          : tier === "local" ? "· LOCAL — YOUR OWN API ON 127.0.0.1:31415 ·"
-          : "· FREE · NO KEY NEEDED ·";
-        list.appendChild(g);
-        models.forEach(function (m) {
-        var b = document.createElement("button"); b.type = "button";
-        total++;
-        var selected = pid === currentPid() && m.id === currentModelId();
-        /* OpenRouter rows unlock without a pasted key: the server keeps a
-           key in Sites → Secrets, and without it /ai/openrouter answers with
-           a clear setup message. */
-        var locked = false;
-        b.className = "mdu-item" + (selected ? " selrow" : "") + (locked ? " locked" : "");
-        var ico = iconFor(m);
-        var ic = document.createElement("div"); ic.className = "mico"; ic.style.background = ico.bg; ic.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#' + ico.svg + '"></use></svg>';
-        if (ico.fg) ic.style.color = ico.fg;
-        var tx = document.createElement("div"); tx.className = "mtxt";
-        var nm = document.createElement("div"); nm.className = "mname"; nm.textContent = m.name;
-        var sub = document.createElement("div"); sub.className = "msub";
-        sub.textContent = m.sub || "Text · Reasoning";
-        tx.appendChild(nm); tx.appendChild(sub);
-        var tagEl = document.createElement("span"); tagEl.className = "mtag";
-        if (p.keyless) {
-          var chip = document.createElement("span");
-          chip.className = "nokeychip";
-          chip.textContent = (m.tier || "key") === "local" ? "LOCAL" : "FREE";
-          tagEl.appendChild(chip);
-        }
-        b.appendChild(ic); b.appendChild(tx); b.appendChild(tagEl);
-        if (selected) { var c = document.createElement("span"); c.className = "mdu-check"; c.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#hz-check"></use></svg>'; b.appendChild(c); }
-        b.addEventListener("click", function () {
-          pref.provider = pid; pref[pid] = m.id; jset(PREF_KEY, pref);
-          updateModelBar(); renderRail(""); renderModelList($("mdu-search").value);
-          closeModels();
-        });
-        list.appendChild(b);
-        });
-      });
+    var rows = allModels().filter(function (row) {
+      return !q || (row.m.name + " " + row.m.id + " " + (row.m.sub || "")).toLowerCase().includes(q);
     });
-    $("mdu-count").textContent = total + " available";
-    if (!total) {
+    rows.forEach(function (row) {
+      var pid = row.pid, m = row.m;
+      var b = document.createElement("button"); b.type = "button";
+      var selected = pid === currentPid() && m.id === currentModelId();
+      b.className = "mdu-item" + (selected ? " selrow" : "");
+      var ico = iconFor(m);
+      var ic = document.createElement("div"); ic.className = "mico"; ic.style.background = ico.bg; ic.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#' + ico.svg + '"></use></svg>';
+      if (ico.fg) ic.style.color = ico.fg;
+      var tx = document.createElement("div"); tx.className = "mtxt";
+      var nm = document.createElement("div"); nm.className = "mname"; nm.textContent = m.name;
+      var sub = document.createElement("div"); sub.className = "msub"; sub.textContent = m.sub || "Text · Reasoning";
+      tx.appendChild(nm); tx.appendChild(sub);
+      var tagEl = document.createElement("span"); tagEl.className = "mtag";
+      var tier = m.tier || "key";
+      var chip = document.createElement("span");
+      chip.className = tier === "premium" ? "paidchip" : "nokeychip";
+      chip.textContent = tier === "local" ? "LOCAL" : tier === "premium" ? "PAID" : "FREE";
+      tagEl.appendChild(chip);
+      b.appendChild(ic); b.appendChild(tx); b.appendChild(tagEl);
+      if (selected) { var c = document.createElement("span"); c.className = "mdu-check"; c.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#hz-check"></use></svg>'; b.appendChild(c); }
+      b.addEventListener("click", function () {
+        pref.provider = pid; pref[pid] = m.id; jset(PREF_KEY, pref);
+        updateModelBar(); renderModelList($("mdu-search").value);
+        closeModels();
+      });
+      list.appendChild(b);
+    });
+    $("mdu-count").textContent = rows.length + " models";
+    if (!rows.length) {
       var d = document.createElement("div"); d.className = "empty-list"; d.textContent = "No models match."; list.appendChild(d);
     }
   }
 
   function openModels() {
     $("mdu-overlay").classList.add("open"); $("mdu-search").value = "";
-    renderRail(""); renderModelList(""); $("mdu-search").focus();
-    loadLocalModels(function () { renderRail(""); renderModelList($("mdu-search").value); updateModelBar(); });
+    renderModelList(""); $("mdu-search").focus();
+    loadLocalModels(function () { renderModelList($("mdu-search").value); updateModelBar(); });
   }
   function closeModels() { $("mdu-overlay").classList.remove("open"); }
   $("btn-models").addEventListener("click", openModels);
   $("mdu-close").addEventListener("click", closeModels);
   $("mdu-overlay").addEventListener("click", function (e) { if (e.target === $("mdu-overlay")) closeModels(); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeModels(); });
-  $("mdu-search").addEventListener("input", function () { renderRail(this.value); renderModelList(this.value); });
+  $("mdu-search").addEventListener("input", function () { renderModelList(this.value); });
 
   updateModelBar();
   loadFreeModels();
@@ -897,6 +921,9 @@
     } else {
       bodyObj = { model: modelId, messages: messages, stream: true };
       if (pid !== "local") { bodyObj.referrer = "haze"; bodyObj.local = true; }
+      /* paid ids default to a 65k output reservation, which a small OpenRouter
+         balance refuses outright; keep premium replies short so they can run */
+      if (currentModelObj().tier === "premium") bodyObj.max_tokens = 512;
     }
 
     fetch(endpoint, {

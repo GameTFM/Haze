@@ -12,6 +12,12 @@
   --glow: rgba(0, 0, 0, 0.05);
   --grid-line: rgba(0, 0, 0, 0.05);
   --side-w: 220px;
+  --hz-glow-strength: 0.5;
+  --hz-radius: 12px;
+  --hz-ui-scale: 1;
+  --hz-motion: 1;
+  --hz-side-w: 212px;
+  --hz-side-accent: var(--accent);
 }
 
 /* ---------------- themes ---------------- */
@@ -25,6 +31,8 @@ html[data-theme="haze"] {
 }
 
 /* the original dark haze, kept as a choice */
+html.hz-custom-theme { color-scheme: dark; }
+
 html[data-theme="haze-dark"] {
   color-scheme: dark;
   --bg: #050505; --bg-elev: #0d0d0d; --panel: #101010; --border: #232323;
@@ -32,6 +40,69 @@ html[data-theme="haze-dark"] {
   --accent: #ffffff; --accent-contrast: #000000;
   --glow: rgba(255, 255, 255, 0.08); --grid-line: rgba(255, 255, 255, 0.05);
 }
+
+html[data-theme="haze-red"] {
+  color-scheme: dark;
+  --bg: #070506; --bg-elev: #12090b; --panel: #170b0e; --border: #33141a;
+  --text: #fff1f2; --muted: #c58d96;
+  --accent: #ff3b4e; --accent-contrast: #14060a;
+  --glow: rgba(255, 59, 78, 0.24); --grid-line: rgba(255, 80, 100, 0.07);
+}
+
+html[data-theme="haze-purple"] {
+  color-scheme: dark;
+  --bg: #07030f; --bg-elev: #110822; --panel: #160b2b; --border: #2f1a52;
+  --text: #f5eeff; --muted: #ad97d4;
+  --accent: #a563ff; --accent-contrast: #0b0418;
+  --glow: rgba(165, 99, 255, 0.25); --grid-line: rgba(170, 110, 255, 0.08);
+}
+
+html[data-theme="haze-blue"] {
+  color-scheme: dark;
+  --bg: #03070f; --bg-elev: #071426; --panel: #0a1930; --border: #142c4f;
+  --text: #eaf4ff; --muted: #8aa9c9;
+  --accent: #4a9eff; --accent-contrast: #03080f;
+  --glow: rgba(74, 158, 255, 0.24); --grid-line: rgba(90, 170, 255, 0.07);
+}
+
+html[data-theme="haze-green"] {
+  color-scheme: dark;
+  --bg: #03100a; --bg-elev: #071c12; --panel: #082116; --border: #123a26;
+  --text: #e9fff4; --muted: #82bda0;
+  --accent: #34e08a; --accent-contrast: #03140c;
+  --glow: rgba(52, 224, 138, 0.22); --grid-line: rgba(80, 230, 150, 0.07);
+}
+
+html[data-theme="cyberpunk"] {
+  color-scheme: dark;
+  --bg: #05020a; --bg-elev: #0d0618; --panel: #110722; --border: #2b1147;
+  --text: #fff1fd; --muted: #b78cc9;
+  --accent: #ff2bd6; --accent-contrast: #10020d;
+  --glow: rgba(255, 43, 214, 0.26); --grid-line: rgba(0, 240, 255, 0.08);
+}
+html[data-theme="cyberpunk"] body {
+  background:
+    radial-gradient(900px 480px at 82% -8%, rgba(255, 43, 214, 0.18), transparent 60%),
+    radial-gradient(820px 460px at 8% 108%, rgba(0, 240, 255, 0.12), transparent 60%),
+    linear-gradient(160deg, #0a0414 0%, #160a2a 52%, #05020a 100%) fixed;
+}
+
+html[data-theme="amoled"] {
+  color-scheme: dark;
+  --bg: #000000; --bg-elev: #050505; --panel: #070707; --border: #1a1a1a;
+  --text: #f7f7f7; --muted: #8f8f8f;
+  --accent: #ffffff; --accent-contrast: #000000;
+  --glow: rgba(255, 255, 255, 0.07); --grid-line: rgba(255, 255, 255, 0.035);
+}
+
+html[data-theme="minimal"] {
+  color-scheme: light;
+  --bg: #f7f7f5; --bg-elev: #ffffff; --panel: #ffffff; --border: #e2e2de;
+  --text: #141414; --muted: #70706b;
+  --accent: #141414; --accent-contrast: #ffffff;
+  --glow: rgba(0, 0, 0, 0.05); --grid-line: rgba(0, 0, 0, 0.04);
+}
+html[data-theme="minimal"] body { background: #f7f7f5; }
 
 html[data-theme="galaxy"] {
   --bg: #07020f; --bg-elev: #120a24; --panel: #170d2b; --border: #31224f;
@@ -1740,7 +1811,7 @@ body {
 /* ---- haze home: centered new-tab look (no widgets row) ---- */
 .view.view-home {
   max-width: none; margin: 0; padding: 0;
-  min-height: 100vh; position: relative; overflow: hidden;
+  min-height: 100vh; position: relative; overflow-x: hidden; overflow-y: auto;
   background:
     radial-gradient(1100px 520px at 50% 18%, rgba(255,255,255,.07), transparent 62%),
     radial-gradient(800px 480px at 82% 100%, rgba(255,255,255,.045), transparent 60%),
@@ -2025,7 +2096,8 @@ body.rail-collapsed .sidebar { display: none !important; }
   position: relative;
   padding: 0;
   min-height: 100vh;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
   background: #040406;
   animation: none;
 }
@@ -2120,22 +2192,41 @@ body.rail-collapsed .sidebar { display: none !important; }
   text-align: center;
 }
 
+/* the mark + wordmark, used in the header, the boot screen and the start page */
+.hz-logo-mark {
+  display: inline-block;
+  background: currentColor;
+  -webkit-mask: url("haze-mark.svg") center / contain no-repeat;
+  mask: url("haze-mark.svg") center / contain no-repeat;
+}
+
 .view-home .home-logo {
-  display: block;
-  font-family: "Hurricane", "Segoe Script", "Bradley Hand", cursive;
-  font-size: clamp(4.2rem, 9.2vw, 7.9rem);
-  font-weight: 400;
-  line-height: 0.92;
-  letter-spacing: 0.005em;
-  margin: 0 0 54px;
-  padding: 0 0 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(12px, 1.6vh, 20px);
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  margin: 0 0 clamp(30px, 4.5vh, 48px);
+  padding: 0;
   color: #f4f1ec;
-  text-shadow:
-    0 0 20px rgba(255, 255, 255, 0.45),
-    0 0 54px rgba(196, 194, 255, 0.4),
-    0 0 120px rgba(120, 108, 255, 0.4);
-  transform: rotate(-4deg);
+  text-shadow: none;
+  transform: none;
   animation: none;
+}
+.view-home .home-logo .home-logo-mark {
+  width: clamp(62px, 7.4vw, 88px);
+  height: clamp(60px, 7.15vw, 85px);
+}
+.view-home .home-logo .logo-word {
+  font-family: -apple-system, "Segoe UI", Inter, system-ui, sans-serif;
+  font-size: clamp(2.5rem, 5.6vw, 3.8rem);
+  font-weight: 500;
+  letter-spacing: -0.05em;
+  line-height: 1;
 }
 .view-home .home-logo::after { content: none; }
 
