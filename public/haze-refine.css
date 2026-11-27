@@ -336,6 +336,10 @@ html[data-theme="cream"] .hz-savings-item.is-data .hz-savings-value { color: #15
 
 /* ---- dock ---- */
 
+/* the dock is shell chrome, not part of home: it stays on every view, so
+   leave room above it wherever a view can scroll */
+.view:not(.view-home) { padding-bottom: 88px; }
+
 .hz-dock {
   gap: 4px;
   padding: 6px;
@@ -399,7 +403,7 @@ html[data-theme="cream"] .hz-savings-item.is-data .hz-savings-value { color: #15
    Only the mark, the search field and the quick links stay on the surface.
    Everything else is either folded behind one small control or removed.
 
-   The dock stays on the start page too: it is the shell's only navigation. */
+   The dock is shell chrome and stays on every view, the start page included. */
 
 .view-home .home-bg,
 .view-home .home-atmo,
