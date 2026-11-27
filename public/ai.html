@@ -135,6 +135,37 @@
     .msg .text code { background: rgba(255,255,255,.08); border-radius: 5px; padding: 1px 5px; font-size: 12.5px; }
     .msg .text pre { background: #0a0a0e; border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; overflow-x: auto; }
     .msg .text pre code { background: none; padding: 0; }
+
+    /* ---------- generated code ---------- */
+    .msg .text .code-card { margin: 10px 0; border: 1px solid #23232c; border-radius: 12px; overflow: hidden; background: #0b0b10; }
+    .msg .text .code-card:first-child { margin-top: 4px; }
+    .code-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 9px 7px 12px; background: #121218; border-bottom: 1px solid #23232c; }
+    .code-lang { display: inline-flex; align-items: center; gap: 7px; font-size: 11.5px; font-weight: 600; letter-spacing: .01em; color: #cfcfdb; }
+    .code-lang .ic { width: 14px; height: 14px; color: #8b8b9c; }
+    .code-copy { display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; border: 1px solid #2c2c37; border-radius: 7px; background: transparent; color: #b9b9c6; font: inherit; font-size: 11px; cursor: pointer; }
+    .code-copy:hover { color: #fff; border-color: #3d3d4a; background: #17171f; }
+    .code-copy .ic { width: 13px; height: 13px; }
+    .msg .text .code-card pre { margin: 0; padding: 12px 14px; background: transparent; border: 0; border-radius: 0; overflow-x: auto; }
+    .msg .text .code-card code { display: block; padding: 0; background: none; font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: 12px; line-height: 1.65; white-space: pre; }
+    .msg .text .code-card pre { scrollbar-width: thin; scrollbar-color: #2c2c37 transparent; }
+    .msg .text .code-card pre::-webkit-scrollbar { height: 8px; width: 8px; }
+    .msg .text .code-card pre::-webkit-scrollbar-track { background: transparent; }
+    .msg .text .code-card pre::-webkit-scrollbar-thumb { background: #2c2c37; border: 0; border-radius: 999px; }
+    .msg .text .code-card pre::-webkit-scrollbar-thumb:hover { background: #3b3b49; }
+    .tok-com { color: #6f7280; font-style: italic; }
+    .tok-str { color: #8ab4ff; }
+    .tok-kw { color: #c9a7ff; }
+    .tok-num { color: #f2a6c8; }
+    .tok-tag { color: #7fd6ff; }
+
+    /* ---------- composer attachments ---------- */
+    .attach-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
+    .attach-list[hidden] { display: none; }
+    .attach-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 5px 4px 9px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-elev); color: var(--text); font-size: 11.5px; }
+    .attach-chip .ic { width: 12px; height: 12px; opacity: .6; }
+    .attach-chip button { border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 14px; line-height: 1; padding: 0 3px; }
+    .attach-chip button:hover { color: var(--text); }
+    .attach-btn { padding: 8px; }
     .cursor { display: inline-block; width: 8px; height: 15px; background: var(--accent); vertical-align: text-bottom; animation: blink 1s steps(2) infinite; border-radius: 2px; }
     @keyframes blink { 50% { opacity: 0; } }
 
@@ -206,6 +237,7 @@
       <circle cx="14.6" cy="13.4" r="1.1" fill="#101012" />
     </symbol>
     <symbol id="hz-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></symbol>
+    <symbol id="hz-copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="12" rx="2.5" /><path d="M15.5 5.5H6.5A2.5 2.5 0 0 0 4 8v8" /></g></symbol>
     <symbol id="hz-history" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3.5 12a8.5 8.5 0 1 1 2.5 6" /><path d="M3.5 12H7m-3.5 0V8.5" /><path d="M12 7.5V12l3 2" /></g></symbol>
     <symbol id="hz-temp" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6" /><path d="M20 3.5V8h-4.5" /></g></symbol>
     <symbol id="hz-image" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5" /><circle cx="9" cy="10" r="1.8" /><path d="M4.5 17.5l4.5-4.5 3 3 3.5-3.5 4 4" /></g></symbol>
@@ -313,8 +345,11 @@
 
     <div class="composer-wrap">
       <form class="composer" id="composer" autocomplete="off">
+        <div class="attach-list" id="attach-list" hidden></div>
         <textarea id="input" rows="1" placeholder="Message haze AI..."></textarea>
+        <input type="file" id="file-input" multiple hidden accept=".txt,.md,.markdown,.js,.mjs,.cjs,.ts,.tsx,.jsx,.json,.css,.html,.htm,.py,.rb,.go,.rs,.java,.c,.h,.cpp,.cs,.php,.sh,.bat,.yml,.yaml,.xml,.sql,.toml,.ini,.csv,.svg" />
         <div class="composer-row">
+          <button class="keybtn attach-btn" id="btn-attach" title="Add files or code" aria-label="Add files or code" type="button"><svg class="ic" aria-hidden="true"><use href="#hz-plus" /></svg></button>
           <button class="keybtn" id="btn-models" title="Choose model" type="button"><svg class="ic" aria-hidden="true"><use href="#hz-spark" /></svg> <b id="cur-model-label">Free</b> <svg class="ic" aria-hidden="true"><use href="#hz-chev" /></svg></button>
           <button class="send" id="send" type="submit"><svg class="ic" aria-hidden="true"><use href="#hz-send" /></svg></button>
         </div>
@@ -546,6 +581,19 @@
 
   /* ======================= dom ======================= */
   var msgsEl = $("msgs"), inputEl = $("input"), sendBtn = $("send");
+  msgsEl.addEventListener("click", function (e) {
+    var btn = e.target.closest && e.target.closest(".code-copy");
+    if (!btn) return;
+    var card = btn.closest(".code-card");
+    var code = card && card.querySelector("code");
+    var value = code ? code.textContent : "";
+    var done = function () {
+      btn.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#hz-check"></use></svg>Copied';
+      setTimeout(function () { btn.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#hz-copy"></use></svg>Copy'; }, 1400);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(value).then(done, done);
+    else done();
+  });
   var convTitle = $("conv-title"), chatListEl = $("chat-list"), searchEl = $("chat-search");
 
   /* ======================= provider / model picker (Models dialog) ======================= */
@@ -787,7 +835,7 @@
     if (!c) return;
     msgsEl.innerHTML = "";
     c.messages.forEach(function (m) {
-      appendMsg(m.role === "assistant" ? "ai" : "user", m.content, m.thinking);
+      appendMsg(m.role === "assistant" ? "ai" : "user", m.display || m.content, m.thinking);
     });
     msgsEl.scrollTop = msgsEl.scrollHeight;
   }
@@ -818,7 +866,7 @@
     /* small safe markdown: escape first, then code fences / inline code / bold */
     var esc = t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     esc = esc.replace(/```(\w*)\n?([\s\S]*?)```/g, function (_, l, c) {
-      return "<pre><code>" + c.replace(/\n$/, "") + "</code></pre>";
+      return codeCard(c.replace(/\n$/, ""), l);
     });
     esc = esc.replace(/`([^`\n]+)`/g, "<code>$1</code>");
     esc = esc.replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>");
@@ -828,6 +876,35 @@
     return currentModelLabel();
   }
 
+  /* generated code renders as a card with a language label and a copy button */
+  function codeCard(code, lang) {
+    var l = String(lang || "").toLowerCase();
+    var names = { js: "JavaScript", javascript: "JavaScript", ts: "TypeScript", typescript: "TypeScript", jsx: "JSX", tsx: "TSX", py: "Python", python: "Python", html: "HTML", css: "CSS", json: "JSON", bash: "Shell", sh: "Shell", md: "Markdown", markdown: "Markdown", c: "C", h: "C", cpp: "C++", cs: "C#", csharp: "C#", rs: "Rust", rust: "Rust", go: "Go", java: "Java", php: "PHP", rb: "Ruby", ruby: "Ruby", sql: "SQL", yml: "YAML", yaml: "YAML", xml: "XML", ini: "INI", toml: "TOML" };
+    var label = names[l] || (l ? l.charAt(0).toUpperCase() + l.slice(1) : "Code");
+    return '<div class="code-card"><div class="code-head"><span class="code-lang">' +
+      '<svg class="ic" aria-hidden="true"><use href="#hz-code"></use></svg>' + escHtml(label) + '</span>' +
+      '<button class="code-copy" type="button"><svg class="ic" aria-hidden="true"><use href="#hz-copy"></use></svg>Copy</button></div>' +
+      '<pre><code>' + highlightCode(code, l) + '</code></pre></div>';
+  }
+  var HL_KEYWORDS = "const|let|var|function|return|if|else|for|while|do|switch|case|break|continue|class|extends|new|import|from|export|default|async|await|try|catch|finally|throw|typeof|instanceof|this|super|def|elif|lambda|pass|with|as|in|is|not|and|or|None|True|False|null|true|false|undefined|void|public|private|protected|static|final|int|float|double|string|bool|char|struct|enum|interface|implements|package|using|namespace";
+  function highlightCode(code, lang) {
+    var hash = /^(py|python|sh|bash|rb|ruby|yml|yaml|toml|ini)$/.test(lang);
+    var source = "(\\/\\*[\\s\\S]*?\\*\\/|\\/\\/[^\\n]*" + (hash ? "|#[^\\n]*" : "") + ")" +
+      "|(\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|`(?:[^`\\\\]|\\\\.)*`)" +
+      "|(&lt;\\/?[A-Za-z][\\w:-]*)" +
+      "|\\b(" + HL_KEYWORDS + ")\\b" +
+      "|\\b(\\d+(?:\\.\\d+)?)\\b";
+    var re = new RegExp(source, "g");
+    return code.replace(re, function (all, com, str, tag, kw, num) {
+      if (com) return '<span class="tok-com">' + com + "</span>";
+      if (str) return '<span class="tok-str">' + str + "</span>";
+      if (tag) return '<span class="tok-tag">' + tag + "</span>";
+      if (kw) return '<span class="tok-kw">' + kw + "</span>";
+      if (num) return '<span class="tok-num">' + num + "</span>";
+      return all;
+    });
+  }
+
   /* ======================= sending ======================= */
   function autoGrow() { inputEl.style.height = "auto"; inputEl.style.height = Math.min(180, inputEl.scrollHeight) + "px"; }
   inputEl.addEventListener("input", autoGrow);
@@ -835,6 +912,44 @@
     if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); submit(); }
   });
   $("composer").addEventListener("submit", function (e) { e.preventDefault(); submit(); });
+
+  /* ======================= attachments ======================= */
+  var attachBtn = $("btn-attach"), fileInput = $("file-input"), attachList = $("attach-list");
+  var attachments = [];
+  var MAX_FILE_BYTES = 150000;
+  var FILE_EXT = /\.(txt|md|markdown|js|mjs|cjs|ts|tsx|jsx|json|css|html?|py|rb|go|rs|java|c|h|cpp|cs|php|sh|bat|ya?ml|xml|sql|toml|ini|csv|svg)$/i;
+  function langOf(name) {
+    var m = String(name).match(/\.([a-z0-9]+)$/i);
+    var e = (m ? m[1] : "text").toLowerCase();
+    var map = { js: "javascript", ts: "typescript", tsx: "tsx", jsx: "jsx", py: "python", rb: "ruby", rs: "rust", yml: "yaml", md: "markdown", htm: "html", cs: "csharp", sh: "bash" };
+    return map[e] || e;
+  }
+  function renderAttachments() {
+    attachList.innerHTML = "";
+    attachList.hidden = !attachments.length;
+    attachments.forEach(function (a, i) {
+      var chip = document.createElement("span");
+      chip.className = "attach-chip";
+      chip.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#hz-code"></use></svg><span>' + escHtml(a.name) + '</span><button type="button" aria-label="Remove file">×</button>';
+      chip.querySelector("button").addEventListener("click", function () { attachments.splice(i, 1); renderAttachments(); });
+      attachList.appendChild(chip);
+    });
+  }
+  if (attachBtn && fileInput && attachList) {
+    attachBtn.addEventListener("click", function () { fileInput.click(); });
+    fileInput.addEventListener("change", function () {
+      Array.prototype.slice.call(fileInput.files || []).forEach(function (f) {
+        if (!FILE_EXT.test(f.name) || f.size > MAX_FILE_BYTES) return;
+        var reader = new FileReader();
+        reader.onload = function () {
+          attachments.push({ name: f.name, content: String(reader.result || "") });
+          renderAttachments();
+        };
+        reader.readAsText(f);
+      });
+      fileInput.value = "";
+    });
+  }
 
   var busy = false;
 
@@ -848,21 +963,32 @@
   function submit() {
     if (busy) return;
     var text = inputEl.value.trim();
-    if (!text) return;
+    var files = attachments.slice();
+    if (!text && !files.length) return;
 
     var pid = currentPid();
+    var title = text || files[0].name;
+    var note = files.map(function (f) { return "\nAttached: " + f.name; }).join("");
+    var shown = (text || "Please review the attached " + (files.length > 1 ? "files" : "file") + ".") + note;
+    var payload = text;
+    if (files.length) {
+      payload += (payload ? "\n\n" : "") + files.map(function (f) {
+        return "Attached file: " + f.name + "\n```" + langOf(f.name) + "\n" + f.content + "\n```";
+      }).join("\n\n");
+    }
+
     var c = activeChat();
     if (!c) {
-      c = { id: uid(), title: text.slice(0, 60), messages: [] };
+      c = { id: uid(), title: title.slice(0, 60), messages: [] };
       chats.unshift(c);
       currentId = c.id;
       convTitle.textContent = c.title;
       renderChatList();
     }
-    c.messages.push({ role: "user", content: text });
+    c.messages.push({ role: "user", content: payload, display: shown });
     if (!temporary) saveChats();
-    appendMsg("user", text);
-    inputEl.value = ""; autoGrow();
+    appendMsg("user", shown);
+    inputEl.value = ""; attachments = []; renderAttachments(); autoGrow();
 
     var aiDiv = appendMsg("ai", "", "", true);
     var aiTextEl = aiDiv.querySelector(".text");
@@ -919,7 +1045,7 @@
           .map(function (m) { return { role: m.role, content: m.content }; })
       };
     } else {
-      bodyObj = { model: modelId, messages: messages, stream: true };
+      bodyObj = { model: modelId, messages: messages.map(function (m) { return { role: m.role, content: m.content }; }), stream: true };
       if (pid !== "local") { bodyObj.referrer = "haze"; bodyObj.local = true; }
       /* paid ids default to a 65k output reservation, which a small OpenRouter
          balance refuses outright; keep premium replies short so they can run */

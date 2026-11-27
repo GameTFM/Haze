@@ -38,7 +38,7 @@ html {
   min-height: calc(100vh - var(--hzb-h, 104px));
   min-height: calc(100svh - var(--hzb-h, 104px));
   padding-top: clamp(52px, 9vh, 108px);
-  padding-bottom: 132px;
+  padding-bottom: 64px;
 }
 
 .view-home .home-logo {
@@ -158,22 +158,6 @@ html {
 }
 .home-stage .hzb-quick-ico { width: 16px; height: 16px; }
 
-/* a quiet divider between the sites and Haze's own apps */
-.home-stage .hzb-quick-btn[data-view="games"] {
-  margin-left: 10px;
-  position: relative;
-}
-.home-stage .hzb-quick-btn[data-view="games"]::before {
-  content: "";
-  position: absolute;
-  left: -6px;
-  top: 50%;
-  width: 1px;
-  height: 16px;
-  transform: translateY(-50%);
-  background: color-mix(in srgb, var(--text) 12%, transparent);
-}
-
 /* ---- dashboard ---- */
 
 .hz-dash {
@@ -277,15 +261,17 @@ html {
   .home-stage #sj-address { height: 50px; padding: 0 20px 0 44px; border-radius: 14px; }
   .home-stage .hzb-quick { gap: 2px; }
   .home-stage .hzb-quick-btn { height: 34px; padding: 0 9px; font-size: 0.73rem; }
-  .home-stage .hzb-quick-btn[data-view="games"] { margin-left: 0; }
-  .home-stage .hzb-quick-btn[data-view="games"]::before { content: none; }
   .hz-dash { margin-top: 26px; padding: 11px; border-radius: 16px; }
   .hz-dash-grid { grid-template-columns: 1fr; gap: 8px; }
 }
 
 /* ---- minimal home ----
    Only the mark, the search field and the quick links stay on the surface.
-   Everything else is either folded behind one small control or removed. */
+   Everything else is either folded behind one small control or removed.
+
+   The dock is chrome for the workspace, not the start page: home is just the
+   mark, the field and three links. Every other view keeps the dock. */
+body:has(.view-home.active) .hz-dock { display: none; }
 
 .view-home .home-bg,
 .view-home .home-atmo,
@@ -307,7 +293,7 @@ body:has(.view-home.active) { display: flow-root; }
   padding: 4px 2px;
   border: 0;
   background: none;
-  color: color-mix(in srgb, var(--text) 36%, transparent);
+  color: color-mix(in srgb, var(--text) 54%, transparent);
   font-size: 0.63rem;
   letter-spacing: 0.01em;
 }
@@ -328,7 +314,7 @@ body:has(.view-home.active) { display: flow-root; }
   border: 1px solid transparent;
   border-radius: 999px;
   background: transparent;
-  color: color-mix(in srgb, var(--text) 38%, transparent);
+  color: color-mix(in srgb, var(--text) 54%, transparent);
   font: inherit;
   font-size: 0.64rem;
   letter-spacing: 0.01em;
