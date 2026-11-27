@@ -1081,11 +1081,120 @@ const adblockToggle = document.getElementById("adblock-toggle");
 const adblockCountEl = document.getElementById("adblock-count");
 const shieldBtn = document.getElementById("hzb-shield");
 const shieldBadge = document.getElementById("hzb-shield-count");
+const DATASAVER_KEY = "haze-datasaver";
+const datasaverToggle = document.getElementById("datasaver-toggle");
+const datasaverCountEl = document.getElementById("datasaver-count");
+const savingsModeBtn = document.getElementById("hz-savings-mode");
+const savingsTrackersEl = document.getElementById("hz-savings-trackers");
+const savingsAdsEl = document.getElementById("hz-savings-ads");
+const savingsDataEl = document.getElementById("hz-savings-data");
+const savingsDataUnitEl = document.getElementById("hz-savings-data-unit");
+const savingsTimeEl = document.getElementById("hz-savings-time");
+const savingsTimeUnitEl = document.getElementById("hz-savings-time-unit");
 let adblockOn = true;
 let adblockTotal = 0;
+let dataSaverOn = false;
+let dataSaverSkipped = 0;
 try {
   adblockOn = localStorage.getItem(ADBLOCK_KEY) !== "0";
+  dataSaverOn = localStorage.getItem(DATASAVER_KEY) === "1";
 } catch {}
+
+/* Lifetime counters. The worker reports its current session totals; the page
+ * records only the delta for that session so reloads do not double-count and
+ * a worker restart starts a new session instead of resetting the display. */
+const SAVINGS_KEY = "haze-savings-v1";
+const savings = {
+  trackers: 0,
+  ads: 0,
+  bytes: 0,
+  session: "",
+  rawTrackers: 0,
+  rawAds: 0,
+  rawBytes: 0,
+};
+try {
+  const saved = JSON.parse(localStorage.getItem(SAVINGS_KEY) || "null");
+  if (saved && typeof saved === "object") {
+    savings.trackers = Math.max(0, Number(saved.trackers) || 0);
+    savings.ads = Math.max(0, Number(saved.ads) || 0);
+    savings.bytes = Math.max(0, Number(saved.bytes) || 0);
+    savings.session = typeof saved.session === "string" ? saved.session : "";
+    savings.rawTrackers = Math.max(0, Number(saved.rawTrackers) || 0);
+    savings.rawAds = Math.max(0, Number(saved.rawAds) || 0);
+    savings.rawBytes = Math.max(0, Number(saved.rawBytes) || 0);
+  }
+} catch {}
+
+const hzFormatCount = (n) => Math.max(0, Math.round(Number(n) || 0)).toLocaleString("en-US");
+
+function hzFormatBytes(n) {
+  n = Math.max(0, Number(n) || 0);
+  const mb = 1024 * 1024;
+  const gb = mb * 1024;
+  if (n >= gb * 1024) return [(n / (gb * 1024)).toFixed(1), "TB"];
+  if (n >= gb) return [(n / gb).toFixed(n >= gb * 10 ? 0 : 1), "GB"];
+  if (n >= mb) return [(n / mb).toFixed(n >= mb * 10 ? 0 : 1), "MB"];
+  return [hzFormatCount(n / 1024), "KB"];
+}
+
+function hzFormatTime(bytes) {
+  /* 8 Mbps ≈ 1 MB/s. A reference speed, clearly labelled as an estimate. */
+  const seconds = Math.max(0, Number(bytes) || 0) / 1000000;
+  if (seconds < 60) return [hzFormatCount(seconds), "sec"];
+  if (seconds < 3600) return [hzFormatCount(seconds / 60), "min"];
+  const hours = seconds / 3600;
+  return [hours >= 10 ? hzFormatCount(hours) : hours.toFixed(1), "hours"];
+}
+
+function saveSavings() {
+  try {
+    localStorage.setItem(SAVINGS_KEY, JSON.stringify(savings));
+  } catch {}
+}
+
+function paintSavings() {
+  if (savingsTrackersEl) savingsTrackersEl.textContent = hzFormatCount(savings.trackers);
+  if (savingsAdsEl) savingsAdsEl.textContent = hzFormatCount(savings.ads);
+  const data = hzFormatBytes(savings.bytes);
+  if (savingsDataEl) savingsDataEl.textContent = data[0];
+  if (savingsDataUnitEl) savingsDataUnitEl.textContent = data[1];
+  const time = hzFormatTime(savings.bytes);
+  if (savingsTimeEl) savingsTimeEl.textContent = time[0];
+  if (savingsTimeUnitEl) savingsTimeUnitEl.textContent = time[1];
+  if (savingsModeBtn) {
+    savingsModeBtn.textContent = dataSaverOn ? "Data saver: on" : "Data saver: off";
+    savingsModeBtn.setAttribute("aria-pressed", String(dataSaverOn));
+    savingsModeBtn.classList.toggle("is-on", dataSaverOn);
+    savingsModeBtn.title = dataSaverOn
+      ? "Images, audio and video are skipped on proxied pages. Click to load them again."
+      : "Skip images, audio and video on proxied pages to save bandwidth.";
+  }
+}
+
+function recordSavings(data) {
+  const session = typeof data.session === "string" ? data.session : "";
+  if (!session) return;
+  if (session !== savings.session) {
+    savings.session = session;
+    savings.rawTrackers = 0;
+    savings.rawAds = 0;
+    savings.rawBytes = 0;
+  }
+  const next = {
+    trackers: Math.max(0, Number(data.trackers) || 0),
+    ads: Math.max(0, Number(data.ads) || 0),
+    bytes: Math.max(0, Number(data.bytes) || 0),
+  };
+  savings.trackers += Math.max(0, next.trackers - savings.rawTrackers);
+  savings.ads += Math.max(0, next.ads - savings.rawAds);
+  savings.bytes += Math.max(0, next.bytes - savings.rawBytes);
+  savings.rawTrackers = next.trackers;
+  savings.rawAds = next.ads;
+  savings.rawBytes = next.bytes;
+  saveSavings();
+  paintSavings();
+}
 
 function paintAdblock() {
   if (adblockToggle) adblockToggle.checked = adblockOn;
@@ -1100,8 +1209,19 @@ function paintAdblock() {
   }
 }
 
-function postAdblock() {
-  const message = { type: "haze-adblock", enabled: adblockOn };
+function paintDataSaver() {
+  if (datasaverToggle) datasaverToggle.checked = dataSaverOn;
+  if (datasaverCountEl) {
+    datasaverCountEl.textContent = dataSaverOn
+      ? dataSaverSkipped > 0
+        ? dataSaverSkipped + " skipped"
+        : "On"
+      : "";
+  }
+  paintSavings();
+}
+
+function postWorker(message) {
   try {
     if (navigator.serviceWorker?.controller) {
       navigator.serviceWorker.controller.postMessage(message);
@@ -1109,6 +1229,14 @@ function postAdblock() {
       navigator.serviceWorker.ready.then((reg) => reg.active?.postMessage(message)).catch(() => {});
     }
   } catch {}
+}
+
+function postAdblock() {
+  postWorker({ type: "haze-adblock", enabled: adblockOn });
+}
+
+function postDataSaver() {
+  postWorker({ type: "haze-datasaver", enabled: dataSaverOn });
 }
 
 function setAdblock(on) {
@@ -1120,19 +1248,48 @@ function setAdblock(on) {
   postAdblock();
 }
 
+function setDataSaver(on, notify) {
+  dataSaverOn = !!on;
+  try {
+    localStorage.setItem(DATASAVER_KEY, dataSaverOn ? "1" : "0");
+  } catch {}
+  paintDataSaver();
+  postDataSaver();
+  if (notify) {
+    hazeToast(
+      dataSaverOn
+        ? "Data saver on — images and media are skipped on proxied pages"
+        : "Data saver off — proxied pages load their images and media again"
+    );
+  }
+}
+
 adblockToggle?.addEventListener("change", () => setAdblock(adblockToggle.checked));
 shieldBtn?.addEventListener("click", () => setAdblock(!adblockOn));
+datasaverToggle?.addEventListener("change", () => setDataSaver(datasaverToggle.checked, true));
+savingsModeBtn?.addEventListener("click", () => setDataSaver(!dataSaverOn, true));
 if (navigator.serviceWorker) {
   navigator.serviceWorker.addEventListener("message", (event) => {
     const data = event.data || {};
     if (data.type === "haze-adblock-count") {
       adblockTotal = Number(data.count) || 0;
+      dataSaverSkipped = Number(data.saved) || 0;
+      if (typeof data.dataSaver === "boolean" && data.dataSaver !== dataSaverOn) postDataSaver();
+      recordSavings(data);
       paintAdblock();
+      paintDataSaver();
     }
   });
-  navigator.serviceWorker.ready.then(() => postAdblock()).catch(() => {});
+  navigator.serviceWorker.ready
+    .then(() => {
+      postAdblock();
+      postDataSaver();
+      postWorker({ type: "haze-adblock-query" });
+    })
+    .catch(() => {});
 }
 paintAdblock();
+paintDataSaver();
 
 /* ---- vpn / tunnel status ---- */
 

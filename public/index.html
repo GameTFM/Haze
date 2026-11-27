@@ -338,6 +338,31 @@
             </button>
           </nav>
 
+          <section class="hz-savings" id="hz-savings" aria-label="Bandwidth Haze has saved">
+            <div class="hz-savings-grid">
+              <div class="hz-savings-item is-trackers" title="Tracking requests Haze blocked.">
+                <span class="hz-savings-value"><b id="hz-savings-trackers">0</b></span>
+                <span class="hz-savings-label">Trackers Blocked</span>
+              </div>
+              <div class="hz-savings-item is-ads" title="Ad requests Haze blocked.">
+                <span class="hz-savings-value"><b id="hz-savings-ads">0</b></span>
+                <span class="hz-savings-label">Ads Blocked</span>
+              </div>
+              <div class="hz-savings-item is-data" title="Estimated bandwidth that was never downloaded.">
+                <span class="hz-savings-value"><b id="hz-savings-data">0</b><span class="hz-savings-unit" id="hz-savings-data-unit">KB</span></span>
+                <span class="hz-savings-label">Bandwidth Saved</span>
+              </div>
+              <div class="hz-savings-item is-time" title="Estimated at an 8 Mbps connection.">
+                <span class="hz-savings-value"><b id="hz-savings-time">0</b><span class="hz-savings-unit" id="hz-savings-time-unit">sec</span></span>
+                <span class="hz-savings-label">Estimated Time Saved</span>
+              </div>
+            </div>
+            <div class="hz-savings-foot">
+              <button class="hz-savings-mode" id="hz-savings-mode" type="button" aria-pressed="false">Data saver: off</button>
+              <span class="hz-savings-note">Estimates from requests Haze stopped, not a network meter.</span>
+            </div>
+          </section>
+
           <section class="hz-dash" id="hz-dash" aria-label="Browser dashboard">
             <button class="hz-dash-toggle" id="hz-dash-toggle" type="button" aria-expanded="false" aria-controls="hz-dash-grid">At a glance</button>
             <div class="hz-dash-head">
@@ -901,6 +926,8 @@
             <h3>Ad blocker &amp; VPN</h3>
             <p class="muted">Blocks ad and tracker hosts inside proxied pages. The VPN is a browser tunnel: it routes Haze pages through a remote Wisp exit and hides your IP from those sites, but it does not cover other apps.</p>
             <label class="widget-toggle"><input id="adblock-toggle" type="checkbox" checked /> Block ads &amp; trackers <span class="muted" id="adblock-count"></span></label>
+            <label class="widget-toggle"><input id="datasaver-toggle" type="checkbox" /> Data saver — skip images &amp; media <span class="muted" id="datasaver-count"></span></label>
+            <p class="muted widget-toggle-note">Data saver stops proxied pages from downloading images, audio and video. It cuts bandwidth hard, so some sites look bare or lose playback until you switch it off.</p>
             <div class="vpn-status-row">
               <span class="vpn-dot" id="vpn-dot" aria-hidden="true"></span>
               <div class="vpn-status-copy">
