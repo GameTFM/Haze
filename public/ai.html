@@ -128,6 +128,8 @@
     .msg { max-width: 760px; margin: 0 auto 18px; display: flex; gap: 12px; }
     .msg .avatar { width: 28px; height: 28px; border-radius: 50%; flex: none; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; background: var(--bg-elev); border: 1px solid var(--border); }
     .msg.user .avatar { background: #2a2a33; }
+    .msg .avatar .ic { width: 15px; height: 15px; }
+    .msg .avatar.ai-avatar { color: color-mix(in srgb, var(--text) 84%, transparent); }
     .msg .bubble { flex: 1; min-width: 0; }
     .msg .who { font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
     .msg .text { white-space: pre-wrap; overflow-wrap: break-word; }
@@ -641,6 +643,10 @@
     var mid = currentModelId();
     return PROVIDERS[currentPid()].models.find(function (m) { return m.id === mid; }) || { id: mid, vendor: "openai" };
   }
+  function modelVendor() {
+    var m = currentModelObj();
+    return (m && m.vendor) || "other";
+  }
   function updateModelBar() {
     var m = currentModelObj();
     var ico = iconFor(m);
@@ -835,18 +841,23 @@
     if (!c) return;
     msgsEl.innerHTML = "";
     c.messages.forEach(function (m) {
-      appendMsg(m.role === "assistant" ? "ai" : "user", m.display || m.content, m.thinking);
+      appendMsg(m.role === "assistant" ? "ai" : "user", m.display || m.content, m.thinking, false, m.vendor, m.model);
     });
     msgsEl.scrollTop = msgsEl.scrollHeight;
   }
-  function appendMsg(role, text, thinking, streaming) {
+  function avatarFor(ai, vendor) {
+    if (!ai) return '<div class="avatar">Y</div>';
+    var ico = iconFor({ vendor: vendor || modelVendor() });
+    return '<div class="avatar ai-avatar"><svg class="ic" aria-hidden="true"><use href="#' + ico.svg + '"></use></svg></div>';
+  }
+  function appendMsg(role, text, thinking, streaming, vendor, model) {
     var w = msgsEl.querySelector(".welcome");
     if (w) w.remove();
     var ai = role !== "user";
     var div = document.createElement("div");
     div.className = "msg " + (ai ? "ai" : "user");
-    div.innerHTML = '<div class="avatar">' + (ai ? "AI" : "You".charAt(0)) + "</div>" +
-      '<div class="bubble"><div class="who">' + escHtml(ai ? currentModelName() : "You") + "</div>" +
+    div.innerHTML = avatarFor(ai, vendor) +
+      '<div class="bubble"><div class="who">' + escHtml(ai ? (model || currentModelName()) : "You") + "</div>" +
       '<div class="think" hidden><button class="think-toggle" type="button"><svg class="ic" aria-hidden="true"><use href="#hz-chev"></use></svg><span>Thinking</span></button><div class="think-body"></div></div>' +
       '<div class="text"></div></div>';
     if (thinking) {
@@ -990,7 +1001,8 @@
     appendMsg("user", shown);
     inputEl.value = ""; attachments = []; renderAttachments(); autoGrow();
 
-    var aiDiv = appendMsg("ai", "", "", true);
+    var sentVendor = modelVendor(), sentModel = currentModelName();
+    var aiDiv = appendMsg("ai", "", "", true, sentVendor, sentModel);
     var aiTextEl = aiDiv.querySelector(".text");
     var thinkEl = aiDiv.querySelector(".think");
     var thinkBody = aiDiv.querySelector(".think-body");
@@ -1015,7 +1027,7 @@
         if (think) { thinkEl.hidden = false; thinkBody.innerHTML = formatMd(think); }
         aiTextEl.innerHTML = formatMd(acc.trim() ? acc : (think.trim() ? "(no answer text — open Thinking)" : "(empty response)"));
         busy = false; sendBtn.disabled = false;
-        c.messages.push({ role: "assistant", content: acc, thinking: think || undefined });
+        c.messages.push({ role: "assistant", content: acc, thinking: think || undefined, vendor: sentVendor, model: sentModel });
         if (!temporary) saveChats();
       },
       onError: function (msg) {
