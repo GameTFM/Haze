@@ -35,8 +35,8 @@ html {
 
 .view-home .home-stage {
   justify-content: flex-start;
-  min-height: 100vh;
-  min-height: 100svh;
+  min-height: calc(100vh - var(--hzb-h, 104px));
+  min-height: calc(100svh - var(--hzb-h, 104px));
   padding-top: clamp(52px, 9vh, 108px);
   padding-bottom: 132px;
 }
@@ -281,6 +281,101 @@ html {
   .home-stage .hzb-quick-btn[data-view="games"]::before { content: none; }
   .hz-dash { margin-top: 26px; padding: 11px; border-radius: 16px; }
   .hz-dash-grid { grid-template-columns: 1fr; gap: 8px; }
+}
+
+/* ---- minimal home ----
+   Only the mark, the search field and the quick links stay on the surface.
+   Everything else is either folded behind one small control or removed. */
+
+.view-home .home-bg,
+.view-home .home-atmo,
+.hz-hud { display: none !important; }
+
+.view-home .home-logo::before { display: none; }
+
+/* the shell reserves 96px under .app for a dock that home no longer needs to clear */
+.app:has(.view-home.active) { margin-bottom: 0; }
+/* keep .app's 96px top margin inside the document so the page is exactly one screen */
+body:has(.view-home.active) { display: flow-root; }
+
+/* reading order on the start page: mark, search, links, quiet extras */
+.home-stage .hz-dash { order: 3; }
+.home-stage .hz-why-link { order: 4; }
+
+.view-home .hz-why-link {
+  margin-top: 10px;
+  padding: 4px 2px;
+  border: 0;
+  background: none;
+  color: color-mix(in srgb, var(--text) 36%, transparent);
+  font-size: 0.63rem;
+  letter-spacing: 0.01em;
+}
+.view-home .hz-why-link .spark,
+.view-home .hz-why-link .arrow { display: none; }
+.view-home .hz-why-link:hover {
+  border: 0;
+  background: none;
+  color: color-mix(in srgb, var(--text) 78%, transparent);
+}
+
+/* the dashboard is folded away until asked for */
+.hz-dash-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: color-mix(in srgb, var(--text) 38%, transparent);
+  font: inherit;
+  font-size: 0.64rem;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+}
+.hz-dash-toggle::after {
+  content: "⌄";
+  font-size: 0.72em;
+  line-height: 1;
+  transition: transform 0.18s ease;
+}
+.hz-dash-toggle[aria-expanded="true"]::after { transform: rotate(180deg); }
+.hz-dash-toggle:hover {
+  color: var(--text);
+  border-color: color-mix(in srgb, var(--text) 10%, transparent);
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+}
+
+.hz-dash:not([data-open="1"]) {
+  width: auto;
+  margin: 24px auto 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  text-align: center;
+}
+.hz-dash:not([data-open="1"]) .hz-dash-head,
+.hz-dash:not([data-open="1"]) .hz-dash-grid { display: none; }
+
+html.has-wallpaper .hz-dash:not([data-open="1"]) {
+  border: 0;
+  background: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.hz-dash[data-open="1"] .hz-dash-kicker { display: none; }
+.hz-dash[data-open="1"] .hz-dash-toggle { margin-bottom: 6px; }
+
+@media (max-width: 720px) {
+  .hz-dash:not([data-open="1"]) { margin-top: 18px; }
+  .view-home .hz-why-link { margin-top: 10px; }
 }
 
 /* respect the OS motion preference across the whole shell */

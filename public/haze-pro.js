@@ -1536,6 +1536,16 @@
 
   function initDashboard() {
     renderDashboard();
+    const dashHost = $("#hz-dash");
+    const dashToggle = $("#hz-dash-toggle");
+    if (dashHost && dashToggle) {
+      dashToggle.addEventListener("click", () => {
+        const open = dashHost.getAttribute("data-open") === "1";
+        dashHost.setAttribute("data-open", open ? "0" : "1");
+        dashToggle.setAttribute("aria-expanded", String(!open));
+        if (!open) renderDashboard();
+      });
+    }
     const engine = $("#hz-dash-engine-select");
     engine?.addEventListener("change", () => setEngine(engine.value));
     $("#hz-dash-customize")?.addEventListener("click", () => openSettings("home"));
