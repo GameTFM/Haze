@@ -4453,7 +4453,7 @@ function paletteCommands() {
     { label: "Volume down", run: () => setMusicVolume(ytVolume - 0.1) },
     { label: "Liked songs", run: () => openLikedSongsPanel() },
     { label: "Generate a password", run: () => { saveSettings({ widget_passgen: true }); applyWidgets(loadSettings()); clickNav("home"); } },
-    { label: "Surprise me (random shortcut)", run: () => $haze("shortcut-random").click() },
+    { label: "Surprise me (random shortcut)", run: openRandomShortcut },
     { label: "View local history", run: () => $haze("history-view-btn").click() },
     { label: "Download notes as .txt", run: () => $haze("notes-export-btn").click() },
     { label: "Export settings", run: () => $haze("export-data-btn").click() },
@@ -4472,6 +4472,10 @@ function paletteCommands() {
 }
 
 function clickNav(view) {
+  if (window.hazeBrowser?.go) {
+    window.hazeBrowser.go(view);
+    return;
+  }
   toggleView(view);
 }
 
@@ -4966,33 +4970,44 @@ function loadBookmarks() {
 }
 
 function renderCustomShortcuts() {
-  const nav = $haze("shortcuts");
+  const nav = $haze("shortcuts") || document.querySelector(".hzb-quick");
   if (!nav) return;
   nav.querySelectorAll("[data-custom]").forEach((el) => el.remove());
   for (const bm of loadBookmarks()) {
     const btn = document.createElement("button");
     btn.type = "button";
+    btn.className = "hzb-quick-btn";
     btn.dataset.url = bm.url;
     btn.dataset.custom = "1";
-    btn.textContent = bm.label;
     btn.title = bm.url;
-    btn.addEventListener("click", () => {
-      address.value = bm.url;
-      launch(bm.url).catch(() => {});
+    const ico = document.createElement("span");
+    ico.className = "hzb-quick-ico";
+    ico.setAttribute("aria-hidden", "true");
+    ico.innerHTML =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
+      '<path d="M12 3.8l2.5 5.1 5.6.8-4.1 4 1 5.6-5-2.7-5 2.7 1-5.6-4.1-4 5.6-.8z"/></svg>';
+    btn.append(ico, document.createTextNode(bm.label || bm.url));
+    btn.addEventListener("click", (event) => {
+      // the browser shell's delegated [data-url] handler already opened it
+      if (event.defaultPrevented) return;
+      if (window.hazeBrowser?.openUrl) window.hazeBrowser.openUrl(bm.url);
+      else launch(bm.url).catch(() => {});
     });
     nav.appendChild(btn);
   }
 }
 renderCustomShortcuts();
+window.addEventListener("haze:bookmarks-changed", renderCustomShortcuts);
 window.hazeShortcuts = { render: renderCustomShortcuts, load: loadBookmarks };
 
-$haze("shortcut-random")?.addEventListener("click", () => {
-  const pins = [...document.querySelectorAll("#shortcuts button[data-url]")];
+function openRandomShortcut() {
+  const pins = [...document.querySelectorAll("#shortcuts button[data-url], .hzb-quick button[data-url]")];
   if (!pins.length) return;
   const pick = pins[Math.floor(Math.random() * pins.length)];
-  address.value = pick.dataset.url;
-  launch(pick.dataset.url).catch(() => {});
-});
+  if (window.hazeBrowser?.openUrl) window.hazeBrowser.openUrl(pick.dataset.url);
+  else launch(pick.dataset.url).catch(() => {});
+}
+$haze("shortcut-random")?.addEventListener("click", openRandomShortcut);
 
 $haze("shortcut-shuffle")?.addEventListener("click", () => {
   const nav = $haze("shortcuts");
