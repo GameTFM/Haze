@@ -5231,6 +5231,7 @@ $haze("history-clear-btn")?.addEventListener("click", async () => {
   let tabs = [];
   let activeId = null;
   let seq = 0;
+  let freshTabId = null;
   let lastFrameTab = null;
   let embedFrame = null;
   let bridgeFrame = null;
@@ -5304,6 +5305,7 @@ $haze("history-clear-btn")?.addEventListener("click", async () => {
       pinned: !!data.pinned,
     };
     tabs.push(tab);
+    freshTabId = tab.id;
     return tab;
   }
 
@@ -5397,8 +5399,14 @@ $haze("history-clear-btn")?.addEventListener("click", async () => {
     for (const tab of tabs) {
       const button = document.createElement("button");
       button.type = "button";
+      const opening = tab.id === freshTabId;
       button.className =
-        "hzb-tab" + (tab.id === activeId ? " is-active" : "") + (tab.pinned ? " is-pinned" : "");
+        "hzb-tab" + (tab.id === activeId ? " is-active" : "") + (tab.pinned ? " is-pinned" : "") + (opening ? " is-opening" : "");
+      if (opening) {
+        const clear = () => button.classList.remove("is-opening");
+        button.addEventListener("animationend", clear, { once: true });
+        setTimeout(clear, 400);
+      }
       button.dataset.tabId = String(tab.id);
       button.draggable = true;
       button.setAttribute("role", "tab");
@@ -5479,6 +5487,7 @@ $haze("history-clear-btn")?.addEventListener("click", async () => {
       });
       tabsEl.appendChild(button);
     }
+    freshTabId = null;
     buttonState();
     document.dispatchEvent(new CustomEvent("haze:tabs-changed", { detail: { count: tabs.length } }));
     requestAnimationFrame(() => {
@@ -5868,10 +5877,23 @@ $haze("history-clear-btn")?.addEventListener("click", async () => {
     buttonState();
   }
 
+  function animateNewTabPage() {
+    const stage = document.querySelector(".view-home .home-stage");
+    if (!stage) return;
+    stage.classList.remove("is-opening");
+    // restart the animation when several new tabs are opened in a row
+    void stage.offsetWidth;
+    stage.classList.add("is-opening");
+    const clear = () => stage.classList.remove("is-opening");
+    stage.addEventListener("animationend", clear, { once: true });
+    setTimeout(clear, 500);
+  }
+
   function newTab() {
     const tab = makeTab({ kind: "view", view: "home", label: "New tab" });
     activeId = tab.id;
     showView(tab);
+    animateNewTabPage();
     setTimeout(() => {
       urlInput?.focus();
       urlInput?.select();
