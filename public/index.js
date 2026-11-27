@@ -1085,6 +1085,7 @@ const DATASAVER_KEY = "haze-datasaver";
 const datasaverToggle = document.getElementById("datasaver-toggle");
 const datasaverCountEl = document.getElementById("datasaver-count");
 const savingsModeBtn = document.getElementById("hz-savings-mode");
+const savingsResetBtn = document.getElementById("hz-savings-reset");
 const savingsTrackersEl = document.getElementById("hz-savings-trackers");
 const savingsAdsEl = document.getElementById("hz-savings-ads");
 const savingsDataEl = document.getElementById("hz-savings-data");
@@ -1153,6 +1154,31 @@ function saveSavings() {
   } catch {}
 }
 
+function savingsTotal() {
+  return Math.max(0, (Number(savings.trackers) || 0) + (Number(savings.ads) || 0));
+}
+
+/* The shield badge is a 14px pill, so lifetime totals are shortened there
+ * only. The new-tab strip keeps the full grouped number. */
+function hzFormatBadge(n) {
+  n = Math.max(0, Math.round(Number(n) || 0));
+  if (n < 1000) return String(n);
+  if (n < 1000000) {
+    const k = n / 1000;
+    return (k >= 100 ? String(Math.round(k)) : k.toFixed(1).replace(/\.0$/, "")) + "k";
+  }
+  const m = n / 1000000;
+  return (m >= 100 ? String(Math.round(m)) : m.toFixed(1).replace(/\.0$/, "")) + "M";
+}
+
+function paintShieldBadge() {
+  if (!shieldBadge) return;
+  const total = savingsTotal();
+  shieldBadge.textContent = hzFormatBadge(total);
+  shieldBadge.hidden = total <= 0;
+  shieldBadge.title = hzFormatCount(total) + " trackers and ads blocked since the last reset";
+}
+
 function paintSavings() {
   if (savingsTrackersEl) savingsTrackersEl.textContent = hzFormatCount(savings.trackers);
   if (savingsAdsEl) savingsAdsEl.textContent = hzFormatCount(savings.ads);
@@ -1170,6 +1196,7 @@ function paintSavings() {
       ? "Images, audio and video are skipped on proxied pages. Click to load them again."
       : "Skip images, audio and video on proxied pages to save bandwidth.";
   }
+  paintShieldBadge();
 }
 
 function recordSavings(data) {
@@ -1203,10 +1230,7 @@ function paintAdblock() {
     shieldBtn.setAttribute("aria-pressed", String(adblockOn));
   }
   if (adblockCountEl) adblockCountEl.textContent = adblockTotal ? adblockTotal + " blocked" : "On";
-  if (shieldBadge) {
-    shieldBadge.textContent = adblockTotal > 99 ? "99+" : String(adblockTotal);
-    shieldBadge.hidden = adblockTotal <= 0;
-  }
+  paintShieldBadge();
 }
 
 function paintDataSaver() {
@@ -1268,6 +1292,20 @@ adblockToggle?.addEventListener("change", () => setAdblock(adblockToggle.checked
 shieldBtn?.addEventListener("click", () => setAdblock(!adblockOn));
 datasaverToggle?.addEventListener("change", () => setDataSaver(datasaverToggle.checked, true));
 savingsModeBtn?.addEventListener("click", () => setDataSaver(!dataSaverOn, true));
+savingsResetBtn?.addEventListener("click", () => {
+  if (savingsTotal() <= 0 && !(Number(savings.bytes) > 0)) {
+    hazeToast("Blocked and savings totals are already at zero");
+    return;
+  }
+  savings.trackers = 0;
+  savings.ads = 0;
+  savings.bytes = 0;
+  /* Keep the last worker totals: they are the baseline for the next delta,
+   * so clearing does not immediately re-add this session's blocks. */
+  saveSavings();
+  paintSavings();
+  hazeToast("Blocked and savings totals cleared");
+});
 if (navigator.serviceWorker) {
   navigator.serviceWorker.addEventListener("message", (event) => {
     const data = event.data || {};

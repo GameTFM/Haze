@@ -180,14 +180,15 @@ html {
   align-items: baseline;
   gap: 7px;
   color: var(--text);
-  font-size: clamp(2.2rem, 4.6vw, 3.9rem);
-  font-weight: 600;
-  letter-spacing: -0.06em;
+  font-family: "Space Grotesk", var(--hz-mono, ui-monospace, monospace);
+  font-size: clamp(2.1rem, 4.2vw, 3.5rem);
+  font-weight: 500;
+  letter-spacing: -0.05em;
   line-height: 0.9;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.hz-savings-value b { font: inherit; font-weight: 600; }
+.hz-savings-value b { font: inherit; font-weight: 500; }
 
 .hz-savings-unit {
   color: color-mix(in srgb, var(--text) 58%, transparent);
@@ -220,6 +221,24 @@ html[data-theme="cream"] .hz-savings-item.is-ads .hz-savings-value { color: #d92
 html[data-theme="haze"] .hz-savings-item.is-data .hz-savings-value,
 html[data-theme="minimal"] .hz-savings-item.is-data .hz-savings-value,
 html[data-theme="cream"] .hz-savings-item.is-data .hz-savings-value { color: #1570ef; }
+
+.hz-savings-reset {
+  margin-left: auto;
+  padding: 4px 9px;
+  border: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
+  border-radius: 999px;
+  background: transparent;
+  color: color-mix(in srgb, var(--text) 52%, transparent);
+  font: inherit;
+  font-size: 0.66rem;
+  cursor: pointer;
+  transition: color 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
+}
+.hz-savings-reset:hover {
+  color: var(--text);
+  border-color: color-mix(in srgb, var(--text) 24%, transparent);
+}
+.hz-savings-reset:active { background: color-mix(in srgb, var(--text) 6%, transparent); }
 
 .hz-savings-foot {
   display: flex;
@@ -380,9 +399,7 @@ html[data-theme="cream"] .hz-savings-item.is-data .hz-savings-value { color: #15
    Only the mark, the search field and the quick links stay on the surface.
    Everything else is either folded behind one small control or removed.
 
-   The dock is chrome for the workspace, not the start page: home is just the
-   mark, the field and three links. Every other view keeps the dock. */
-body:has(.view-home.active) .hz-dock { display: none; }
+   The dock stays on the start page too: it is the shell's only navigation. */
 
 .view-home .home-bg,
 .view-home .home-atmo,
