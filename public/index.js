@@ -58,9 +58,35 @@ const frameExit = document.getElementById("frame-exit");
 //   /epoxy/index.js            -> EpoxyTransport (scramjet wisp transport)
 //   /baremux/index.js          -> BareMux (ultraviolet transport mux)
 //   /uv/uv.bundle.js + uv.config.js -> Ultraviolet codec + __uv$config
-const { Controller } = $scramjetController;
-const { defaultConfig } = $scramjet;
-const SJTransport = self.EpoxyTransport.default;
+// read defensively: a blocked or failed proxy bundle must not take the whole
+// shell down with it (that left the page looking fine with a dead dock)
+const controllerApi = self.$scramjetController || {};
+const scramjetApi = self.$scramjet || {};
+const { Controller } = controllerApi;
+const { defaultConfig } = scramjetApi;
+const SJTransport = self.EpoxyTransport && self.EpoxyTransport.default;
+
+/* surface failures before anything below can throw, with the file and line */
+let lastErrorNote = 0;
+function surfaceFailure(message) {
+  if (!message) return;
+  const now = Date.now();
+  if (now - lastErrorNote < 5000) return;
+  lastErrorNote = now;
+  try {
+    hazeToast(message, 7000);
+  } catch {}
+}
+window.addEventListener("error", (event) => {
+  const file = String(event?.filename || "").split("/").pop();
+  const at = file ? ` at ${file}:${event.lineno || 0}` : "";
+  surfaceFailure(event?.message ? "haze script error: " + event.message + at : "");
+});
+window.addEventListener("unhandledrejection", (event) => {
+  const reason = event?.reason;
+  const text = reason && (reason.message || String(reason));
+  surfaceFailure(text ? "haze hit an error: " + text : "");
+});
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -105,7 +131,7 @@ const gamesWrap = document.querySelector(".games-wrap");
 (function initOnlineCount() {
   const el = document.getElementById("b-online-tx");
   if (!el) return;
-  let cid = crypto.randomUUID();
+  let cid = self.crypto?.randomUUID ? crypto.randomUUID() : "c-" + Date.now().toString(36) + Math.random().toString(36).slice(2);
   try {
     cid = localStorage.getItem("haze-cid") || cid;
     localStorage.setItem("haze-cid", cid);
@@ -3561,6 +3587,16 @@ async function init() {
     ? loadSettings().proxyEngine
     : "scramjet";
 
+  // fail with a readable message instead of a TypeError deep in the init
+  if (PROXY_ENGINES[engine].kind !== "external") {
+    if (engine === "ultraviolet" && !self.BareMux) {
+      throw new Error("ultraviolet transport (bare-mux) did not load — /baremux/index.js is blocked or missing");
+    }
+    if (engine !== "ultraviolet" && (!Controller || !SJTransport)) {
+      throw new Error("proxy engine files did not load — /scramjet, /controller or /epoxy is blocked or missing");
+    }
+  }
+
   // gust / rammerhead / holy unblocker / corrosion are their own apps: there is
   // no service worker of ours to register, searches just open them
   if (PROXY_ENGINES[engine].kind === "external") {
@@ -3865,26 +3901,7 @@ function hazeToast(message, ms = 2600) {
   setTimeout(() => el.remove(), ms);
 }
 
-/* Never fail silently: an uncaught error used to leave the page looking fine
-   while every control was dead. Surface it (throttled) and keep going. */
-let lastErrorNote = 0;
-function surfaceFailure(message) {
-  if (!message) return;
-  const now = Date.now();
-  if (now - lastErrorNote < 5000) return;
-  lastErrorNote = now;
-  try {
-    hazeToast(message, 7000);
-  } catch {}
-}
-window.addEventListener("error", (event) => {
-  surfaceFailure(event?.message ? "haze script error: " + event.message : "");
-});
-window.addEventListener("unhandledrejection", (event) => {
-  const reason = event?.reason;
-  const text = reason && (reason.message || String(reason));
-  surfaceFailure(text ? "haze hit an error: " + text : "");
-});
+
 
 /* ?reset=1 clears saved haze state and reloads clean — the escape hatch when
    a saved setting or a half-written cache wedges the app. */
