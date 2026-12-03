@@ -1116,6 +1116,179 @@
     },
   });
 
+  tool({
+    id: "jsdelivr",
+    cat: "code",
+    icon: "⇗",
+    name: "jsDelivr link",
+    desc: "Paste a GitHub repo or file link and get a CDN URL that actually serves it.",
+    render(body) {
+      const source = input("", "https://github.com/GameTFM/Haze");
+      const refInput = input("", "main, a tag or a commit — optional");
+      const result = out();
+      const note = hint("GitHub → cdn.jsdelivr.net/gh/owner/repo@branch/ · npm → cdn.jsdelivr.net/npm/package. Every link is checked live.");
+      let current = "";
+
+      const setNote = (text, kind = "") => {
+        note.textContent = text;
+        note.className = "lab-hint" + (kind ? " is-" + kind : "");
+      };
+
+      const show = (url) => {
+        current = url;
+        result.textContent = "";
+        result.append(el("a", { class: "lab-link", href: url, target: "_blank", rel: "noopener", text: url }));
+      };
+
+      function parse(value) {
+        const raw = String(value || "").trim();
+        if (!raw) return null;
+        if (/^npm:/i.test(raw)) return { kind: "npm", name: raw.replace(/^npm:/i, "").trim() };
+        let url;
+        try {
+          url = new URL(/^https?:\/\//i.test(raw) ? raw : "https://" + raw);
+        } catch {
+          return null;
+        }
+        const host = url.hostname.replace(/^www\./, "");
+        const parts = url.pathname.split("/").filter(Boolean).map(decodeURIComponent);
+        if (host === "github.com") {
+          if (parts.length < 2) return null;
+          const [owner, repo, mode, ...rest] = parts;
+          if (mode === "tree" || mode === "blob") {
+            return { kind: "gh", owner, repo, ref: rest.shift() || "", path: rest.join("/") };
+          }
+          return { kind: "gh", owner, repo };
+        }
+        if (host === "raw.githubusercontent.com") {
+          const [owner, repo, ref, ...rest] = parts;
+          if (!owner || !repo || !ref) return null;
+          return { kind: "gh", owner, repo, ref, path: rest.join("/") };
+        }
+        if (host === "cdn.jsdelivr.net") return { kind: "passthrough", url: url.href };
+        if (host === "npmjs.com" || host === "registry.npmjs.org") {
+          const at = parts.indexOf("package");
+          const name = at >= 0 ? parts[at + 1] : parts[0];
+          return name ? { kind: "npm", name } : null;
+        }
+        return null;
+      }
+
+      async function defaultRef(owner, repo) {
+        try {
+          const res = await fetch("https://api.github.com/repos/" + owner + "/" + repo, {
+            cache: "no-store",
+            headers: { Accept: "application/vnd.github+json" },
+          });
+          if (!res.ok) return "";
+          const data = await res.json();
+          return typeof data?.default_branch === "string" ? data.default_branch : "";
+        } catch {
+          return "";
+        }
+      }
+
+      async function probe(url) {
+        try {
+          let res = await fetch(url, { method: "HEAD", cache: "no-store" });
+          if (res.status === 405 || res.status === 501) res = await fetch(url, { cache: "no-store" });
+          const length = Number(res.headers.get("content-length"));
+          return {
+            ok: res.ok,
+            status: res.status,
+            type: (res.headers.get("content-type") || "unknown").split(";")[0],
+            size: Number.isFinite(length) && length > 0
+              ? (length > 1024 ? (length / 1024).toFixed(1) + " KB" : length + " B")
+              : "",
+          };
+        } catch (err) {
+          return { ok: false, status: 0, type: "", size: "", error: String(err?.message || err) };
+        }
+      }
+
+      async function make() {
+        const parsed = parse(source.value);
+        if (!parsed) {
+          setNote("That is not a GitHub, jsDelivr or npm link.", "bad");
+          return;
+        }
+
+        if (parsed.kind === "passthrough") {
+          show(parsed.url);
+          const res = await probe(parsed.url);
+          setNote(
+            res.ok ? "200 OK · " + res.type + " — already live on jsDelivr." : "jsDelivr returned " + (res.status || "a network error") + " for that link.",
+            res.ok ? "good" : "bad"
+          );
+          return;
+        }
+
+        if (parsed.kind === "npm") {
+          show("https://cdn.jsdelivr.net/npm/" + parsed.name + "/");
+          const res = await probe(current);
+          setNote(
+            res.ok ? "200 OK · " + res.type + " — live on jsDelivr." : "That npm package was not found on jsDelivr.",
+            res.ok ? "good" : "bad"
+          );
+          return;
+        }
+
+        const typedRef = refInput.value.trim();
+        let ref = typedRef || parsed.ref || "";
+        let guessed = false;
+        if (!ref) {
+          ref = (await defaultRef(parsed.owner, parsed.repo)) || "main";
+          guessed = true;
+        }
+        const build = (branch) =>
+          "https://cdn.jsdelivr.net/gh/" + parsed.owner + "/" + parsed.repo + "@" + branch + "/" + (parsed.path || "");
+
+        show(build(ref));
+        setNote("Checking jsDelivr…");
+        let res = await probe(current);
+        if (!res.ok && guessed) {
+          const alt = ref === "master" ? "main" : "master";
+          show(build(alt));
+          const second = await probe(current);
+          if (second.ok) res = second;
+        }
+        if (res.ok) {
+          setNote("200 OK · " + res.type + (res.size ? " · " + res.size : "") + " — live on jsDelivr.", "good");
+          return;
+        }
+        setNote(
+          (res.status ? "HTTP " + res.status : res.error || "Network error") +
+            " — jsDelivr could not serve it. The repo must be public and the branch and path must exist.",
+          "bad"
+        );
+      }
+
+      [source, refInput].forEach((node) =>
+        node.addEventListener("keydown", (event) => {
+          if (event.key === "Enter") {
+            event.preventDefault();
+            make();
+          }
+        })
+      );
+
+      body.append(
+        field("GitHub repo, file or npm package", source),
+        field("Branch, tag or commit", refInput),
+        actions(
+          button("Make jsDelivr link", make, true),
+          copyBtn(() => current, "Copy link"),
+          button("Open", () => {
+            if (current) window.open(current, "_blank", "noopener");
+          })
+        ),
+        result,
+        note
+      );
+      source.focus();
+    },
+  });
+
   /* ============ TIME ============ */
 
   tool({
