@@ -34,9 +34,9 @@
   const emailEl = $("hz-account-email");
   const saveBtn = $("hz-account-save");
   const statusEl = $("hz-account-status");
-  const authTabs = [...document.querySelectorAll("[data-hz-auth-tab]")];
-  const authHaze = $("hz-auth-haze");
-  const authGoogle = $("hz-auth-google");
+  const authProviders = $("hz-auth-providers");
+  const authProviderLinks = [...document.querySelectorAll("[data-hz-provider]")];
+  const authTitle = $("hz-account-title");
   const authForm = $("hz-auth-form");
   const authEmail = $("hz-auth-email");
   const authPassword = $("hz-auth-password");
@@ -44,9 +44,7 @@
   const authNameRow = $("hz-auth-name-row");
   const authSubmit = $("hz-auth-submit");
   const authSubmitLabel = $("hz-auth-submit-label");
-  const authSubmitNote = $("hz-auth-submit-note");
   const authSwitch = $("hz-auth-switch");
-  const authCopy = $("hz-auth-copy");
   const authProvider = $("hz-account-provider");
   const hazeSignout = $("hz-account-haze-signout");
   if (!accountBtn || !backdrop) return;
@@ -60,7 +58,6 @@
     unavailable: false,
     lastSaved: "",
     open: false,
-    authMethod: "haze",
     authMode: "login",
   };
 
@@ -125,29 +122,11 @@
     }
   }
 
-  function setAuthMethod(method) {
-    state.authMethod = method === "google" ? "google" : "haze";
-    authTabs.forEach((tab) => {
-      const on = tab.dataset.hzAuthTab === state.authMethod;
-      tab.classList.toggle("is-active", on);
-      tab.setAttribute("aria-selected", String(on));
-    });
-    if (authHaze) authHaze.hidden = state.authMethod !== "haze";
-    if (authGoogle) authGoogle.hidden = state.authMethod !== "google";
-    if (state.authMethod === "haze") setTimeout(() => authEmail?.focus(), 30);
-  }
-
   function setAuthMode(register) {
     state.authMode = register ? "register" : "login";
     if (authNameRow) authNameRow.hidden = !register;
-    if (authSubmitLabel) authSubmitLabel.textContent = register ? "Create Haze ID" : "Sign in with Haze ID";
-    if (authSubmitNote) authSubmitNote.textContent = register
-      ? "Cloudflare D1 · password is salted + hashed"
-      : "Cloudflare D1 · no Google account needed";
+    if (authSubmitLabel) authSubmitLabel.textContent = register ? "Create Haze ID" : "Continue";
     if (authSwitch) authSwitch.textContent = register ? "Already have a Haze ID? Sign in" : "New here? Create a Haze ID";
-    if (authCopy) authCopy.textContent = register
-      ? "Create one account for your Haze. Your password is salted and hashed on Cloudflare D1; your theme, notes and workspace data sync to it."
-      : "A Haze ID is a real account on Cloudflare D1. Your password is salted and hashed, and your workspace saves to your account.";
     authPassword?.setAttribute("autocomplete", register ? "new-password" : "current-password");
   }
 
@@ -162,10 +141,9 @@
         : "Sign in to save your Haze";
     accountBtn.setAttribute("aria-label", accountBtn.title);
     accountAvatar.textContent = signed ? initialOf(user) : "?";
-    if (signin) {
-      signin.hidden = !signed && state.unavailable;
-      if (signinHref) signin.setAttribute("href", signinHref);
-    }
+    if (authTitle) authTitle.textContent = signed ? "Your Haze" : "Sign in to Haze";
+    if (signin && signinHref) signin.setAttribute("href", signinHref);
+    if (authProviders) authProviders.hidden = state.unavailable;
     if (signinNote) {
       signinNote.textContent = !signed && state.unavailable
         ? "Accounts are not configured on this deployment. Haze still works locally."
@@ -327,12 +305,25 @@
     await reconcile(data.data, state.updatedAt);
   }
 
-  signin?.addEventListener("click", () => {
-    const returnTo = location.pathname + location.search;
-    signin.href = "/auth/freebuff/signin?returnTo=" + encodeURIComponent(returnTo || "/");
+  // every provider button opens the real Freebuff sign-in, which asks Google,
+  // Apple or GitHub for the account and hands back an OIDC session
+  authProviderLinks.forEach((link) => {
+    link.addEventListener("click", () => {
+      try { localStorage.setItem("haze-last-provider", link.dataset.hzProvider || ""); } catch {}
+      const returnTo = location.pathname + location.search;
+      link.href = "/auth/freebuff/signin?returnTo=" + encodeURIComponent(returnTo || "/");
+    });
   });
+  try {
+    const lastProvider = localStorage.getItem("haze-last-provider");
+    if (lastProvider) {
+      authProviderLinks
+        .find((link) => link.dataset.hzProvider === lastProvider)
+        ?.querySelector(".hz-auth-last")
+        ?.removeAttribute("hidden");
+    }
+  } catch {}
 
-  authTabs.forEach((tab) => tab.addEventListener("click", () => setAuthMethod(tab.dataset.hzAuthTab)));
   authSwitch?.addEventListener("click", () => setAuthMode(state.authMode !== "register"));
 
   authForm?.addEventListener("submit", async (event) => {
@@ -399,7 +390,6 @@
     }
   });
 
-  setAuthMethod("haze");
   setAuthMode(false);
 
   accountBtn.addEventListener("click", () => {

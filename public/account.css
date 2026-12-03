@@ -347,6 +347,131 @@
   text-transform: uppercase;
 }
 
+/* ---- sign-in panel: provider-first layout ---- */
+
+.hz-auth-head {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  margin: 4px 0 22px;
+  text-align: center;
+}
+
+.hz-auth-logo {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.45));
+}
+
+.hz-auth-tagline {
+  max-width: 32ch;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.76rem;
+  line-height: 1.5;
+}
+
+.hz-auth-providers {
+  display: grid;
+  gap: 10px;
+}
+
+.hz-auth-provider {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 0 64px 0 44px;
+  border: 1px solid color-mix(in srgb, var(--text) 16%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--bg-elev) 86%, transparent);
+  color: var(--text);
+  font-size: 0.84rem;
+  font-weight: 650;
+  text-decoration: none;
+  transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.16s ease;
+}
+
+.hz-auth-provider:hover {
+  border-color: color-mix(in srgb, var(--text) 34%, transparent);
+  background: color-mix(in srgb, var(--bg-elev) 100%, transparent);
+}
+
+.hz-auth-provider:active { transform: scale(0.995); }
+
+.hz-auth-brand {
+  position: absolute;
+  left: 16px;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+}
+
+.hz-auth-last {
+  position: absolute;
+  right: 14px;
+  color: var(--muted);
+  font-size: 0.62rem;
+  font-style: normal;
+}
+
+.hz-auth-or {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0 14px;
+  color: var(--muted);
+  font-size: 0.68rem;
+}
+
+.hz-auth-or::before,
+.hz-auth-or::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: color-mix(in srgb, var(--text) 12%, transparent);
+}
+
+.hz-auth-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.hz-auth-field input {
+  min-height: 46px;
+  padding: 0 14px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--bg) 55%, transparent);
+  font-size: 0.84rem;
+}
+
+.hz-auth-continue {
+  width: 100%;
+  min-height: 46px;
+  margin-top: 4px;
+  border: 0;
+  border-radius: 12px;
+  background: #8fc63d;
+  color: #0b1207;
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 750;
+  cursor: pointer;
+  transition: filter 0.16s ease, transform 0.16s ease;
+}
+
+.hz-auth-continue:hover { filter: brightness(1.06); }
+.hz-auth-continue:active { transform: scale(0.995); }
+.hz-auth-continue:disabled { opacity: 0.6; cursor: wait; }
+
 @media (max-width: 560px) {
   .hz-account-panel { padding: 24px 20px; }
   .hz-account-panel h2 { font-size: 1.4rem; }
