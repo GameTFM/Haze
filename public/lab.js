@@ -1129,6 +1129,7 @@
       const note = hint("Paste a GitHub repo or file link. You get a live-site link that runs it with real content types, plus its jsDelivr CDN copy.");
       let current = "";
       let cdnUrl = "";
+      let newLink = null;
       const ENTRY = [
         "index.html",
         "public/index.html",
@@ -1327,13 +1328,23 @@
         const isPage = !!entry && /\.html?$/i.test(entry);
         const wantsFile = !isPage && looksLikeFile;
         const fileUrl = wantsFile ? fileBase(ref) + path : "";
-        const playUrl = isPage
+        const pageBase = isPage
           ? location.origin + "/gh/" + parsed.owner + "/" + parsed.repo + "@" + ref + "/" + entry
           : "";
-        show(playUrl, fileUrl);
+        // every generation gets its own token, so you always get a fresh link
+        const freshPlay = () =>
+          pageBase ? pageBase + "?l=" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6) : "";
+
+        newLink = pageBase
+          ? () => {
+              show(freshPlay(), fileUrl);
+              setNote("New link generated \u2014 same repo, fresh URL.", "good");
+            }
+          : null;
+        show(freshPlay(), fileUrl);
 
         if (isPage) {
-          setNote("Hosted on this site \u2014 opens as a real page, assets come from the repo mirror.", "good");
+          setNote("Hosted on this site \u2014 a new link every time, served as a real page.", "good");
         } else if (wantsFile) {
           const res = await probe(fileUrl);
           setNote(
@@ -1363,6 +1374,7 @@
           button("Open", () => {
             if (current) window.open(current, "_blank", "noopener");
           }),
+          button("New link", () => newLink?.()),
           copyBtn(() => cdnUrl, "Copy file")
         ),
         result,

@@ -2611,6 +2611,59 @@ async function accountSave(request, env) {
     return json2({ error: "Account storage is unavailable." }, 503, ACCOUNT_NO_STORE);
   }
 }
+async function ghProxy(request, url) {
+  if (request.method !== "GET" && request.method !== "HEAD") {
+    return new Response("Method not allowed", { status: 405, headers: { Allow: "GET, HEAD" } });
+  }
+  const rest = url.pathname.slice("/gh/".length);
+  const parts = rest.split("/");
+  const spec = (parts[0] || "") + "/" + (parts[1] || "");
+  const filePath = parts.slice(2).join("/");
+  const m = /^([A-Za-z0-9._-]{1,80})\/([A-Za-z0-9._-]{1,120})@([A-Za-z0-9._/-]{1,160})$/.exec(spec);
+  if (!m || !filePath || filePath.includes("..")) {
+    return new Response("Expected /gh/owner/repo@branch/file", { status: 400 });
+  }
+  const [, owner, repo, ref] = m;
+  const basePath = "/gh/" + owner + "/" + repo + "@" + ref + "/";
+  const dirPath = basePath + filePath.replace(/[^/]*$/, "");
+  const query = new URLSearchParams(url.search);
+  query.delete("l");
+  const extra = query.toString();
+  const upstream = "https://cdn.jsdelivr.net/gh/" + owner + "/" + repo + "@" + ref + "/" + filePath + (extra ? "?" + extra : "");
+  let res;
+  try {
+    res = await fetch(upstream, {
+      headers: { "User-Agent": "haze/1.0", Accept: "*/*" },
+      signal: AbortSignal.timeout(15e3),
+      cf: { cacheEverything: true, cacheTtl: 300 }
+    });
+  } catch (e) {
+    return new Response("The mirror did not answer.", { status: 504 });
+  }
+  if (!res.ok) {
+    return new Response("Not found on the mirror.", { status: res.status });
+  }
+  const type = (res.headers.get("content-type") || "").toLowerCase();
+  if (type.includes("html") || /\.html?$/i.test(filePath)) {
+    let html = await res.text();
+    const swGuard = '<script>try{Object.defineProperty(navigator,"serviceWorker",{value:undefined,configurable:true})}catch(e){}</script>';
+    html = html.replace(/<base\b[^>]*>/gi, "").replace(/<head([^>]*)>/i, "<head$1>" + swGuard).replace(/(\s(?:src|href|action)\s*=\s*["'])\/(?!\/)/gi, "$1" + dirPath);
+    return new Response(request.method === "HEAD" ? null : html, {
+      headers: {
+        "Content-Type": "text/html; charset=utf-8",
+        "Cache-Control": "public, max-age=60",
+        "X-Haze-Repo": owner + "/" + repo + "@" + ref
+      }
+    });
+  }
+  return new Response(request.method === "HEAD" ? null : res.body, {
+    status: 200,
+    headers: {
+      "Content-Type": type || "application/octet-stream",
+      "Cache-Control": "public, max-age=300"
+    }
+  });
+}
 var worker_default = {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -2641,6 +2694,7 @@ var worker_default = {
     if (p === "/api/auth/haze/logout") return hazeLogout(request, env);
     if (p === "/api/account/me") return accountMe(request, env);
     if (p === "/api/account/data") return accountSave(request, env);
+    if (p.startsWith("/gh/")) return ghProxy(request, url);
     if (p === "/wisp/" || p.startsWith("/wisp/"))
       return handleWisp(request, ctx);
     return env.ASSETS.fetch(request);
