@@ -529,6 +529,10 @@ body.lab-open {
   font-size: 0.74rem;
 }
 
+.lab-out-label {
+  color: var(--muted);
+}
+
 .lab-link {
   color: var(--accent, #7fe0ff);
   text-decoration: underline;
