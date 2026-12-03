@@ -4412,6 +4412,11 @@ function hazePromptModal(message, initial) {
    appearance: accent color, glass, particles, sidebar, density
    ================================================================ */
 
+/* lives up here because initAppearance() can start the particle canvas while
+   loading, and a `let` declared next to initParticles() below would still be in
+   its TDZ at that moment (ReferenceError that killed the whole shell) */
+let particlesStarted = false;
+
 (function initAppearance() {
   const ACCENTS = ["#ffffff", "#b79bff", "#6ea8ff", "#7dffb2", "#ffd166", "#ff7d9c", "#ff9d5c"];
   const row = $haze("accent-row");
@@ -4546,7 +4551,6 @@ function hazePromptModal(message, initial) {
 })();
 
 // floating particle background (2d canvas - cheap and everywhere)
-let particlesStarted = false;
 function initParticles() {
   if (particlesStarted) return;
   particlesStarted = true;
