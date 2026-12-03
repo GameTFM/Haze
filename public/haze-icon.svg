@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-labelledby="hziTitle">
+  <title id="hziTitle">Haze</title>
+  <defs>
+    <linearGradient id="hzi-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#12121a"/>
+      <stop offset="0.55" stop-color="#09090d"/>
+      <stop offset="1" stop-color="#040406"/>
+    </linearGradient>
+    <linearGradient id="hzi-ink" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.55" stop-color="#ded9ff"/>
+      <stop offset="1" stop-color="#9df0dd"/>
+    </linearGradient>
+    <radialGradient id="hzi-glow" cx="0.5" cy="0.34" r="0.5">
+      <stop offset="0" stop-color="#8b7dff" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#8b7dff" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="hzi-soft" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="26"/>
+    </filter>
+  </defs>
+
+  <rect width="512" height="512" rx="120" fill="url(#hzi-bg)"/>
+  <rect x="1" y="1" width="510" height="510" rx="119" fill="none" stroke="#ffffff" stroke-opacity="0.08"/>
+  <ellipse cx="256" cy="188" rx="220" ry="168" fill="url(#hzi-glow)" filter="url(#hzi-soft)"/>
+
+  <g transform="translate(101 104) scale(2.58)" fill="url(#hzi-ink)">
+    <path d="M16 96V8h20v66c0 10-8 18-20 22Z"/>
+    <path d="M104 92V8H84v64c0 9 8 16 20 20Z"/>
+    <path d="M24 86C40 70 56 68 70 60 82 53 88 40 92 18L104 22C99 48 90 62 74 70 58 78 44 84 34 102Z"/>
+  </g>
+
+  <rect x="168" y="424" width="176" height="12" rx="6" fill="#ffffff" fill-opacity="0.82"/>
+</svg>

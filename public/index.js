@@ -6093,16 +6093,18 @@ $haze("history-clear-btn")?.addEventListener("click", async () => {
     buttonState();
   }
 
+  /* Every new tab replays the opening sequence: drop the classes, force a
+     reflow, add them back. The classes stay on afterwards and the CSS uses
+     backwards fill, so nothing overrides hover or focus styles once done. */
   function animateNewTabPage() {
     const stage = document.querySelector(".view-home .home-stage");
     if (!stage) return;
+    const fx = document.getElementById("hz-newtab-fx");
     stage.classList.remove("is-opening");
-    // restart the animation when several new tabs are opened in a row
+    fx?.classList.remove("is-open");
     void stage.offsetWidth;
     stage.classList.add("is-opening");
-    const clear = () => stage.classList.remove("is-opening");
-    stage.addEventListener("animationend", clear, { once: true });
-    setTimeout(clear, 500);
+    fx?.classList.add("is-open");
   }
 
   function newTab() {

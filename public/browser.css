@@ -941,3 +941,183 @@ body.fullbleed .view-terminal { min-height: calc(100vh - var(--hzb-h)); }
   .hzb-tab, .hzb-quick-btn, .haze-app { transition: none; }
   .hzb-cloak-menu, .hzb-tab.is-opening, .home-stage.is-opening { animation: none; }
 }
+
+
+/* ================= new tab: opening sequence ================= */
+.hz-newtab-fx {
+  position: fixed;
+  inset: 0;
+  z-index: 8;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.hz-newtab-fx > span {
+  position: absolute;
+  display: block;
+  opacity: 0;
+}
+
+.hz-newtab-fx .fx-haze {
+  inset: -12% -20%;
+  background:
+    radial-gradient(45% 38% at 50% 34%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 72%),
+    radial-gradient(40% 32% at 62% 62%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 74%);
+  filter: blur(30px);
+}
+
+.hz-newtab-fx .fx-sweep {
+  top: -25%;
+  left: -60%;
+  width: 52%;
+  height: 150%;
+  background: linear-gradient(
+    100deg,
+    transparent 0%,
+    color-mix(in srgb, var(--accent) 10%, transparent) 42%,
+    color-mix(in srgb, var(--accent) 22%, transparent) 52%,
+    transparent 68%
+  );
+  filter: blur(12px);
+  transform: skewX(-14deg);
+}
+
+.hz-newtab-fx .fx-ring {
+  left: 50%;
+  top: 34%;
+  width: 260px;
+  height: 260px;
+  margin: -130px 0 0 -130px;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+}
+
+.hz-newtab-fx .fx-ring-b {
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+.hz-newtab-fx .fx-spark {
+  left: 50%;
+  top: 34%;
+  width: 5px;
+  height: 5px;
+  margin: -2.5px 0 0 -2.5px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 60%, transparent);
+  --reach: clamp(160px, 28vw, 340px);
+}
+
+.hz-newtab-fx .fx-spark:nth-child(odd) {
+  width: 3px;
+  height: 3px;
+  margin: -1.5px 0 0 -1.5px;
+  background: color-mix(in srgb, var(--accent) 60%, transparent);
+}
+
+.hz-newtab-fx.is-open .fx-haze { animation: hz-fx-haze 1.5s ease-out both; }
+.hz-newtab-fx.is-open .fx-sweep { animation: hz-fx-sweep 1.05s cubic-bezier(0.3, 0.6, 0.2, 1) both; }
+.hz-newtab-fx.is-open .fx-ring-a { animation: hz-fx-ring 1.1s cubic-bezier(0.16, 0.84, 0.28, 1) both; }
+.hz-newtab-fx.is-open .fx-ring-b { animation: hz-fx-ring 1.3s cubic-bezier(0.16, 0.84, 0.28, 1) 0.1s both; }
+.hz-newtab-fx.is-open .fx-spark {
+  animation: hz-fx-spark 0.95s cubic-bezier(0.12, 0.7, 0.3, 1) both;
+  animation-delay: calc(var(--i, 0) * 16ms);
+}
+
+@keyframes hz-fx-haze {
+  0% { opacity: 0; transform: scale(0.88); }
+  20% { opacity: 0.9; }
+  100% { opacity: 0; transform: scale(1.14); }
+}
+
+@keyframes hz-fx-sweep {
+  0% { opacity: 0; transform: translateX(0) skewX(-14deg); }
+  12% { opacity: 0.85; }
+  100% { opacity: 0; transform: translateX(420%) skewX(-14deg); }
+}
+
+@keyframes hz-fx-ring {
+  0% { opacity: 0; transform: scale(0.32); }
+  16% { opacity: 0.8; }
+  100% { opacity: 0; transform: scale(2.9); }
+}
+
+@keyframes hz-fx-spark {
+  0% { opacity: 0; transform: rotate(calc(var(--i, 0) * 30deg)) translateX(12px) scale(0.3); }
+  22% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(calc(var(--i, 0) * 30deg)) translateX(var(--reach)) scale(1); }
+}
+
+/* the page itself arrives piece by piece behind the burst */
+.home-stage.is-opening .home-logo { animation: hz-logo-in 0.72s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.home-stage.is-opening .home-logo-mark { animation: hz-mark-in 1.15s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.home-stage.is-opening .logo-word { animation: hz-word-in 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.05s backwards; }
+.home-stage.is-opening .hero-clock { animation: hz-rise-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.home-stage.is-opening .hz-why-link { animation: hz-rise-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.1s backwards; }
+.home-stage.is-opening #sj-form { animation: hz-search-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.08s backwards; }
+.home-stage.is-opening .hzb-quick-btn { animation: hz-chip-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.home-stage.is-opening .hzb-quick-btn:nth-child(1) { animation-delay: 0.18s; }
+.home-stage.is-opening .hzb-quick-btn:nth-child(2) { animation-delay: 0.24s; }
+.home-stage.is-opening .hzb-quick-btn:nth-child(3) { animation-delay: 0.3s; }
+.home-stage.is-opening #hz-savings { animation: hz-rise-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.26s backwards; }
+.home-stage.is-opening #hz-dash { animation: hz-rise-in 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.32s backwards; }
+
+@keyframes hz-rise-in {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes hz-logo-in {
+  0% { opacity: 0; transform: translateY(18px) scale(0.94); filter: blur(10px); }
+  60% { opacity: 1; filter: blur(0); }
+  100% { opacity: 1; transform: none; filter: none; }
+}
+
+@keyframes hz-word-in {
+  0% { opacity: 0; transform: translateY(10px) scale(0.96); }
+  100% { opacity: 1; transform: none; }
+}
+
+@keyframes hz-mark-in {
+  0% { opacity: 0; transform: scale(0.6) rotate(-22deg); filter: blur(6px); }
+  55% { opacity: 1; }
+  100% { opacity: 1; transform: none; filter: none; }
+}
+
+@keyframes hz-search-in {
+  0% { opacity: 0; transform: translateY(14px) scale(0.94); }
+  55% { transform: translateY(0) scale(1.015); }
+  100% { opacity: 1; transform: none; }
+}
+
+@keyframes hz-chip-in {
+  0% { opacity: 0; transform: translateY(10px) scale(0.86); }
+  60% { opacity: 1; transform: translateY(0) scale(1.04); }
+  100% { opacity: 1; transform: none; }
+}
+
+/* the freshly added tab pill pops in with a short flash */
+@keyframes hzb-tab-open {
+  0% { opacity: 0; transform: translateY(-8px) scale(0.84); }
+  55% {
+    opacity: 1;
+    transform: translateY(0) scale(1.06);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 24%, transparent),
+      0 0 22px color-mix(in srgb, var(--accent) 18%, transparent);
+  }
+  100% { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hz-newtab-fx.is-open > span { animation: none !important; }
+  .home-stage.is-opening .home-logo,
+  .home-stage.is-opening .home-logo-mark,
+  .home-stage.is-opening .logo-word,
+  .home-stage.is-opening .hero-clock,
+  .home-stage.is-opening .hz-why-link,
+  .home-stage.is-opening #sj-form,
+  .home-stage.is-opening .hzb-quick-btn,
+  .home-stage.is-opening #hz-savings,
+  .home-stage.is-opening #hz-dash { animation: none !important; }
+}
