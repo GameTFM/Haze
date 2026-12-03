@@ -197,6 +197,7 @@
     root.style.setProperty("--hz-ui-scale", String(scale));
     root.style.setProperty("--hz-page-zoom", String(Math.max(0.5, Math.min(2, Number(prefs.pageZoom || 100) / 100))));
     root.classList.toggle("hz-reduce", !!prefs.reducedMotion);
+    root.classList.toggle("hz-no-newtab-motion", prefs.newTabMotion === false);
     root.classList.toggle("hz-lite", !!prefs.performanceMode);
     root.classList.toggle("hz-corners-square", prefs.corners === "square");
     root.classList.toggle("hz-corners-soft", prefs.corners === "soft");
@@ -699,6 +700,7 @@
           "</div>" +
           '<label class="hz-toggle"><input type="checkbox" data-pref="soundEffects" /><span><b>Interface sounds</b><small>A quiet click on primary controls.</small></span></label>' +
           '<label class="hz-toggle"><input type="checkbox" data-pref="cursorTrail" /><span><b>Cursor glow</b><small>A soft accent light follows the pointer.</small></span></label>' +
+          '<label class="hz-toggle"><input type="checkbox" data-pref="newTabMotion" checked /><span><b>New tab animations</b><small>Fog burst, rings, sparks and the staggered entrance. Plays even when your system asks for reduced motion.</small></span></label>' +
           '<label class="hz-toggle"><input type="checkbox" data-pref="reducedMotion" /><span><b>Reduced motion</b><small>Disable transitions and ambient animation.</small></span></label>' +
           '<label class="hz-toggle"><input type="checkbox" data-pref="loadFavicons" checked /><span><b>Remote favicons</b><small>Load site icons from Google’s favicon service. Turn off to reduce image requests.</small></span></label>',
           "hz-card-effects"

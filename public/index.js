@@ -4486,6 +4486,23 @@ let particlesStarted = false;
   });
   if (s.opaqueMode) document.documentElement.classList.add("opaque-mode");
 
+  // new tab burst: opt-out here or in the settings centre, never forced off by
+  // the OS-level reduced-motion flag (the old CSS media query did exactly that)
+  const newTabMotionToggle = $haze("newtab-motion-toggle");
+  const syncNewTabMotion = (on) => {
+    document.documentElement.classList.toggle("hz-no-newtab-motion", !on);
+    if (newTabMotionToggle) newTabMotionToggle.checked = on;
+  };
+  syncNewTabMotion(loadSettings().newTabMotion !== false);
+  newTabMotionToggle?.addEventListener("change", () => {
+    saveSettings({ newTabMotion: newTabMotionToggle.checked });
+    syncNewTabMotion(newTabMotionToggle.checked);
+  });
+  document.addEventListener("haze:prefs", (event) => {
+    const detail = event.detail || {};
+    if ("newTabMotion" in detail) syncNewTabMotion(detail.newTabMotion !== false);
+  });
+
 })();
 
 // quick jump dropdown in Settings -> Browsing
