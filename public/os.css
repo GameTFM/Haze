@@ -422,7 +422,9 @@ body.hz-os:has(.view-home.active) .di { display: none; }
   background: rgba(3, 3, 6, 0.62);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  animation: hz-fade-in 0.2s ease;
+  /* no opacity animation here: background tabs freeze CSS animations on their
+     first frame, which left this full-screen scrim invisible at opacity 0
+     while it still swallowed every click on the page */
 }
 .hz-sheet[hidden] { display: none; }
 
@@ -498,8 +500,9 @@ body.hz-os:has(.view-home.active) .di { display: none; }
 }
 
 @keyframes hz-sheet-in {
-  from { opacity: 0; transform: translateY(14px) scale(0.975); }
-  to { opacity: 1; transform: none; }
+  /* transform only — a frozen animation must never hide the card */
+  from { transform: translateY(14px) scale(0.975); }
+  to { transform: none; }
 }
 
 /* --------------------------------------------------------------------------

@@ -227,7 +227,12 @@ const dayFill = $("hero-clock-day-fill");
    -------------------------------------------------------------------------- */
 
 $("hz-dock-palette")?.addEventListener("click", openPalette);
-$("hz-dock-help")?.addEventListener("click", () => openSheet());
+$("hz-dock-help")?.addEventListener("click", () => {
+  const el = $("hz-sheet");
+  if (!el) return;
+  if (el.hidden) openSheet();
+  else closeSheet();
+});
 $("hz-dock-theme")?.addEventListener("click", () => nextTheme());
 
 function nextTheme() {
