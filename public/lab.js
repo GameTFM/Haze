@@ -1129,7 +1129,6 @@
       const note = hint("Paste a GitHub repo or file link. You get a live-site link that runs it with real content types, plus its jsDelivr CDN copy.");
       let current = "";
       let cdnUrl = "";
-      let rebuild = null;
       const ENTRY = [
         "index.html",
         "public/index.html",
@@ -1325,36 +1324,24 @@
           }
         }
 
-        const target = entry || (path ? path + "/" : "");
         const isPage = !!entry && /\.html?$/i.test(entry);
-        const buildFile = () => fileBase(ref) + target;
-        const buildPlay = () =>
-          location.origin +
-          "/play.html?repo=" + encodeURIComponent(parsed.owner + "/" + parsed.repo) +
-          "&ref=" + encodeURIComponent(ref) +
-          "&entry=" + encodeURIComponent(entry) +
-          "&mirror=" + encodeURIComponent(mirror);
+        const wantsFile = !isPage && looksLikeFile;
+        const fileUrl = wantsFile ? fileBase(ref) + path : "";
+        const playUrl = isPage
+          ? location.origin + "/gh/" + parsed.owner + "/" + parsed.repo + "@" + ref + "/" + entry
+          : "";
+        show(playUrl, fileUrl);
 
-        rebuild = () => {
-          mirror = MIRRORS[Math.floor(Math.random() * MIRRORS.length)];
-          show(isPage ? buildPlay() : "", buildFile());
-        };
-        show(isPage ? buildPlay() : "", buildFile());
-
-        const res = await probe(buildFile());
         if (isPage) {
+          setNote("Hosted on this site \u2014 opens as a real page, assets come from the repo mirror.", "good");
+        } else if (wantsFile) {
+          const res = await probe(fileUrl);
           setNote(
-            "Play runs " + entry + " with its assets from " + mirror + "." +
-              (res.ok ? " The mirror serves the file as " + res.type + "." : ""),
-            "good"
-          );
-        } else if (entry) {
-          setNote(
-            "That path is a file, not a page" + (res.ok ? " — the mirror serves it as " + res.type + "." : "."),
+            (res.ok ? "200 \u00b7 " + res.type + " \u2014 " : "") + "that is a file, not a page, so the link opens the file itself.",
             res.ok ? "good" : "bad"
           );
         } else {
-          setNote("No index.html found in this repo — the mirror link is the file listing.", "bad");
+          setNote("No index.html found in this repo \u2014 nothing to run. Try the folder that holds the game's page.", "bad");
         }
       }
 
@@ -1376,7 +1363,6 @@
           button("Open", () => {
             if (current) window.open(current, "_blank", "noopener");
           }),
-          button("New mirror", () => rebuild?.()),
           copyBtn(() => cdnUrl, "Copy file")
         ),
         result,
