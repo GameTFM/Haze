@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Play · haze</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    display: flex;
+    flex-direction: column;
+    background: #08080c;
+    color: #f2f2f7;
+    font: 13px/1.4 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: none;
+    padding: 7px 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    background: #0c0c12;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #8fc63d; box-shadow: 0 0 10px rgba(143, 198, 61, .85); }
+  #label { font-weight: 600; letter-spacing: .01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #mirror { color: #8a8a99; font-family: ui-monospace, Consolas, monospace; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .spacer { flex: 1; }
+  header a, header button {
+    flex: none;
+    padding: 5px 10px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 8px;
+    background: transparent;
+    color: #d9d9e3;
+    font: inherit;
+    font-size: 12px;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  header a:hover, header button:hover { border-color: rgba(255, 255, 255, 0.32); color: #fff; }
+  #stage { position: relative; flex: 1; min-height: 0; }
+  iframe { width: 100%; height: 100%; border: 0; background: #000; display: block; }
+  #state {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    gap: 10px;
+    padding: 28px;
+    text-align: center;
+    background: #08080c;
+  }
+  #state[hidden] { display: none; }
+  #state h1 { margin: 0; font-size: 1.05rem; font-weight: 650; }
+  #state p { margin: 0; max-width: 60ch; color: #9a9aa8; line-height: 1.55; }
+  #state code { color: #cfcfda; font-family: ui-monospace, Consolas, monospace; font-size: 11.5px; overflow-wrap: anywhere; }
+  #state a { color: #8fc63d; }
+  @media (max-width: 620px) { #mirror { display: none; } }
+</style>
+</head>
+<body>
+<header>
+  <span class="dot" aria-hidden="true"></span>
+  <span id="label">loading…</span>
+  <span id="mirror"></span>
+  <span class="spacer"></span>
+  <a id="source" href="#" target="_blank" rel="noopener">source</a>
+  <button id="reload" type="button">reload</button>
+</header>
+<div id="stage">
+  <iframe id="frame" title="game" sandbox="allow-scripts allow-same-origin allow-forms allow-modals allow-popups allow-pointer-lock allow-downloads"></iframe>
+  <div id="state"><h1>Loading…</h1><p id="state-text"></p></div>
+</div>
+<script>
+(() => {
+  const MIRRORS = [
+    "jsdelivr.b-cdn.net",
+    "cdn.jsdelivr.net",
+    "fastly.jsdelivr.net",
+    "gcore.jsdelivr.net",
+    "testingcf.jsdelivr.net",
+  ];
+  const params = new URLSearchParams(location.search);
+  const repo = String(params.get("repo") || "").trim();
+  const ref = String(params.get("ref") || "main").trim();
+  const entry = String(params.get("entry") || "index.html").trim();
+  const askedMirror = String(params.get("mirror") || "").trim();
+
+  const frame = document.getElementById("frame");
+  const state = document.getElementById("state");
+  const stateText = document.getElementById("state-text");
+  const label = document.getElementById("label");
+  const mirrorEl = document.getElementById("mirror");
+  const source = document.getElementById("source");
+  const reload = document.getElementById("reload");
+
+  const validRepo = /^[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+$/.test(repo);
+  const validRef = /^[A-Za-z0-9._/-]{1,120}$/.test(ref) && !ref.includes("..");
+  const validEntry = /^[A-Za-z0-9._%/ -]{1,240}$/.test(entry) && !entry.includes("..");
+  const mirror = MIRRORS.includes(askedMirror) ? askedMirror : MIRRORS[0];
+
+  function fail(title, detail, link) {
+    state.hidden = false;
+    state.querySelector("h1").textContent = title;
+    stateText.textContent = detail || "";
+    if (link) {
+      const a = document.createElement("a");
+      a.href = link;
+      a.target = "_blank";
+      a.rel = "noopener";
+      a.textContent = link;
+      const p = document.createElement("p");
+      p.append(a);
+      stateText.append(document.createElement("br"), p);
+    }
+  }
+
+  if (!validRepo || !validRef || !validEntry) {
+    fail("That link is incomplete", "A play link needs repo=owner/name&ref=branch&entry=index.html.");
+    return;
+  }
+
+  const base = "https://" + mirror + "/gh/" + repo + "@" + ref + "/";
+  const pageUrl = base + entry;
+  const dir = pageUrl.slice(0, pageUrl.lastIndexOf("/") + 1);
+  const sourceUrl = "https://github.com/" + repo + "/blob/" + ref + "/" + entry;
+
+  label.textContent = repo + "@" + ref;
+  mirrorEl.textContent = mirror;
+  source.href = sourceUrl;
+  document.title = repo.split("/")[1] + " · haze";
+
+  // root-absolute asset paths (/style.css) do not exist on the CDN origin, and a
+  // page-level <base href="/"> would win over ours, so drop it first
+  function rewrite(html) {
+    const cleaned = html.replace(/<base\b[^>]*>/gi, "");
+    const withBase = /<head[^>]*>/i.test(cleaned)
+      ? cleaned.replace(/<head([^>]*)>/i, '<head$1><base href="' + dir + '">')
+      : '<base href="' + dir + '">' + cleaned;
+    return withBase.replace(/(\s(?:src|href)\s*=\s*["'])\/(?!\/)/gi, "$1" + dir);
+  }
+
+  async function load() {
+    state.hidden = false;
+    state.querySelector("h1").textContent = "Loading…";
+    stateText.textContent = pageUrl;
+    frame.removeAttribute("srcdoc");
+    try {
+      const res = await fetch(pageUrl, { cache: "no-store" });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const html = await res.text();
+      if (!/<html|<!doctype|<head|<body/i.test(html.slice(0, 400))) {
+        throw new Error("That file is not a web page.");
+      }
+      frame.srcdoc = rewrite(html);
+      state.hidden = true;
+    } catch (err) {
+      fail(
+        "Could not load this page",
+        String(err && err.message ? err.message : err) + " — check the repo is public and the branch and entry path exist.",
+        pageUrl
+      );
+    }
+  }
+
+  frame.addEventListener("load", () => {
+    if (frame.getAttribute("srcdoc")) {
+      state.hidden = true;
+      try { document.title = frame.contentDocument?.title || document.title; } catch {}
+    }
+  });
+  reload.addEventListener("click", load);
+
+  load();
+})();
+</script>
+</body>
+</html>

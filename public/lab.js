@@ -1120,8 +1120,8 @@
     id: "jsdelivr",
     cat: "code",
     icon: "⇗",
-    name: "Repo live link",
-    desc: "Paste a GitHub repo or file link to run it as a site, with its jsDelivr CDN copy.",
+    name: "Game link gen",
+    desc: "Paste a GitHub repo and get a play link that runs it plus rotating jsDelivr mirrors.",
     render(body) {
       const source = input("", "https://github.com/GameTFM/Haze");
       const refInput = input("", "main, a tag or a commit — optional");
@@ -1129,6 +1129,7 @@
       const note = hint("Paste a GitHub repo or file link. You get a live-site link that runs it with real content types, plus its jsDelivr CDN copy.");
       let current = "";
       let cdnUrl = "";
+      let rebuild = null;
       const ENTRY = [
         "index.html",
         "public/index.html",
@@ -1145,9 +1146,9 @@
         note.className = "lab-hint" + (kind ? " is-" + kind : "");
       };
 
-      const show = (site, cdn) => {
-        cdnUrl = cdn || "";
-        current = site || cdnUrl;
+      const show = (play, file) => {
+        cdnUrl = file || "";
+        current = play || cdnUrl;
         result.textContent = "";
         const line = (label, url) => {
           if (!url) return;
@@ -1155,8 +1156,8 @@
           row.append(el("a", { class: "lab-link", href: url, target: "_blank", rel: "noopener", text: url }));
           result.append(row);
         };
-        line("site  ", site);
-        line("files ", cdn);
+        line("play ", play);
+        line("file ", file);
       };
 
       function parse(value) {
@@ -1270,8 +1271,15 @@
 
         const path = (parsed.path || "").replace(/\/+$/, "");
         const looksLikeFile = /\.[a-z0-9]{2,6}$/i.test(path);
-        const ghBase = (branch) => "https://raw.githack.com/" + parsed.owner + "/" + parsed.repo + "/" + branch + "/";
-        const jsdBase = (branch) => "https://cdn.jsdelivr.net/gh/" + parsed.owner + "/" + parsed.repo + "@" + branch + "/";
+        const MIRRORS = [
+          "jsdelivr.b-cdn.net",
+          "cdn.jsdelivr.net",
+          "fastly.jsdelivr.net",
+          "gcore.jsdelivr.net",
+          "testingcf.jsdelivr.net",
+        ];
+        let mirror = MIRRORS[Math.floor(Math.random() * MIRRORS.length)];
+        const fileBase = (branch) => "https://" + mirror + "/gh/" + parsed.owner + "/" + parsed.repo + "@" + branch + "/";
 
         // one GitHub API call lists the whole tree, so the entry page is found
         // without guessing (raw.githack blocks HEAD, so it cannot be probed)
@@ -1306,12 +1314,9 @@
           return under[0] || "";
         };
 
-        const pagesUrl = info.pages && !path && !typedRef
-          ? "https://" + parsed.owner.toLowerCase() + ".github.io/" + parsed.repo + "/"
-          : "";
         setNote("Looking for an entry page…");
-        let entry = pagesUrl ? "" : await findEntry(ref);
-        if (!entry && !pagesUrl && guessed) {
+        let entry = await findEntry(ref);
+        if (!entry && guessed) {
           const alt = ref === "master" ? "main" : "master";
           const second = await findEntry(alt);
           if (second) {
@@ -1320,26 +1325,36 @@
           }
         }
 
-        const site = pagesUrl || (entry && /\.html?$/i.test(entry) ? ghBase(ref) + entry : "");
-        const files = jsdBase(ref) + (entry || (path ? path + "/" : ""));
-        show(site, files);
+        const target = entry || (path ? path + "/" : "");
+        const isPage = !!entry && /\.html?$/i.test(entry);
+        const buildFile = () => fileBase(ref) + target;
+        const buildPlay = () =>
+          location.origin +
+          "/play.html?repo=" + encodeURIComponent(parsed.owner + "/" + parsed.repo) +
+          "&ref=" + encodeURIComponent(ref) +
+          "&entry=" + encodeURIComponent(entry) +
+          "&mirror=" + encodeURIComponent(mirror);
 
-        const res = await probe(files);
-        if (site) {
+        rebuild = () => {
+          mirror = MIRRORS[Math.floor(Math.random() * MIRRORS.length)];
+          show(isPage ? buildPlay() : "", buildFile());
+        };
+        show(isPage ? buildPlay() : "", buildFile());
+
+        const res = await probe(buildFile());
+        if (isPage) {
           setNote(
-            (pagesUrl
-              ? "GitHub Pages is enabled — using the published site."
-              : "Entry page: " + entry + " — open it and confirm “Open the page” once.") +
-              (res.ok ? " jsDelivr serves the file as " + res.type + "." : ""),
+            "Play runs " + entry + " with its assets from " + mirror + "." +
+              (res.ok ? " The mirror serves the file as " + res.type + "." : ""),
             "good"
           );
         } else if (entry) {
           setNote(
-            "That path is a file, not a page" + (res.ok ? " — jsDelivr serves it as " + res.type + "." : "."),
+            "That path is a file, not a page" + (res.ok ? " — the mirror serves it as " + res.type + "." : "."),
             res.ok ? "good" : "bad"
           );
         } else {
-          setNote("No index.html found in this repo — showing the jsDelivr file listing instead.", "bad");
+          setNote("No index.html found in this repo — the mirror link is the file listing.", "bad");
         }
       }
 
@@ -1356,12 +1371,13 @@
         field("GitHub repo, file or npm package", source),
         field("Branch, tag or commit", refInput),
         actions(
-          button("Make links", make, true),
-          copyBtn(() => current, "Copy link"),
-          button("Open site", () => {
+          button("Make link", make, true),
+          copyBtn(() => current, "Copy play link"),
+          button("Open", () => {
             if (current) window.open(current, "_blank", "noopener");
           }),
-          copyBtn(() => cdnUrl, "Copy jsDelivr")
+          button("New mirror", () => rebuild?.()),
+          copyBtn(() => cdnUrl, "Copy file")
         ),
         result,
         note
