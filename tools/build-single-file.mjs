@@ -6,12 +6,18 @@
  * output:
  *   public/haze-site.html  the whole site (index.html + every local style,
  *                          script, icon and the games/AI pages) in one file
- *   public/haze.svg        a standalone SVG document that boots that same file
+ *   public/haze.svg        an SVG document that boots that same file
  *
  * The browsing engine (/scramjet, /uv, /baremux, /epoxy, /controller) is left as
  * script tags pointing at the site root: a service worker and its wasm can only
  * be fetched from a real URL, so they cannot live inside an HTML document.
  * Serve haze-site.html from the site root and the engine resolves as usual.
+ *
+ * haze.svg frames haze-site.html by URL rather than embedding its bytes. A
+ * srcdoc document has the URL about:srcdoc and the origin "null", and scramjet
+ * builds every proxy URL against location.href, so a site opened from an
+ * embedded copy dies with "Failed to construct 'URL': Invalid URL". Framing the
+ * real file keeps the SVG tiny and the proxy working.
  */
 import { readFileSync, writeFileSync, statSync, mkdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -158,20 +164,13 @@ single = single.replace(
 mkdirSync(join(pub), { recursive: true });
 writeFileSync(join(pub, "haze-site.html"), single.replace(/\r?\n?$/, "\n"));
 
-const literal = JSON.stringify(single)
-  .replace(/\u2028/g, "\\u2028")
-  .replace(/\u2029/g, "\\u2029");
-
 const svg = `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" style="background:#07070a">
   <title>Haze</title>
-  <desc>The Haze web app, running from a standalone SVG document.</desc>
+  <desc>The Haze web app, running from the single-file build.</desc>
   <foreignObject x="0" y="0" width="100%" height="100%">
-    <iframe xmlns="http://www.w3.org/1999/xhtml" id="hz-app" title="Haze" style="display:block;width:100%;height:100%;border:0;background:#07070a"></iframe>
+    <iframe xmlns="http://www.w3.org/1999/xhtml" id="hz-app" title="Haze" src="haze-site.html" style="display:block;width:100%;height:100%;border:0;background:#07070a"></iframe>
   </foreignObject>
-  <script type="application/ecmascript"><![CDATA[
-document.getElementById("hz-app").srcdoc = ${literal};
-]]></script>
 </svg>
 `;
 

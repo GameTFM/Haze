@@ -10,7 +10,8 @@
   "scripts": {
     "start": "node server.js",
     "start:infisical": "infisical run --env=dev -- node server.js",
-    "build:worker": "esbuild worker.js --bundle --format=esm --platform=neutral --external:cloudflare:sockets --outfile=worker.bundle.js"
+    "build:worker": "esbuild worker.js --bundle --format=esm --platform=neutral --external:cloudflare:sockets --outfile=worker.bundle.js",
+    "build:single": "node tools/build-single-file.mjs"
   },
   "pnpm": {
     "onlyBuiltDependencies": [
