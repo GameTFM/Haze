@@ -700,6 +700,9 @@ single = single.replace(
 auditLeftovers(single);
 auditStyleUrls(single);
 
+/* LF everywhere: a CRLF checkout and an LF checkout must produce the same
+   bytes, so the committed artifact and the served one never drift. */
+single = single.replace(/\r\n/g, "\n");
 writeFileSync(join(pub, "haze-site.html"), single.replace(/\r?\n?$/, "\n"));
 writeFileSync(join(pub, "haze.html"), stubHtml(LIVE_ORIGIN));
 
