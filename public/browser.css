@@ -56,9 +56,9 @@
 
 .hzb-brand-word {
   color: inherit;
-  font-size: 0.98rem;
-  font-weight: 600;
-  letter-spacing: -0.03em;
+  font-size: 0.96rem;
+  font-weight: 650;
+  letter-spacing: -0.025em;
 }
 
 .hzb-tabs {
@@ -83,10 +83,10 @@
   display: flex;
   align-items: center;
   gap: 7px;
-  padding: 0 8px 0 10px;
+  padding: 0 7px 0 9px;
   border: 1px solid transparent;
-  border-radius: 9px;
-  background: color-mix(in srgb, var(--bg-elev) 58%, transparent);
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--bg-elev) 48%, transparent);
   color: var(--muted);
   font: inherit;
   font-size: 0.72rem;
@@ -101,10 +101,10 @@
 }
 
 .hzb-tab.is-active {
-  background: color-mix(in srgb, var(--panel) 92%, transparent);
+  background: color-mix(in srgb, var(--panel) 88%, transparent);
   border-color: color-mix(in srgb, var(--border) 95%, transparent);
   color: var(--text);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 7%, transparent);
+  box-shadow: none;
 }
 
 @keyframes hzb-tab-open {
@@ -166,29 +166,44 @@
 .hzb-new,
 .hzb-ic-btn {
   flex: none;
-  width: 31px;
-  height: 31px;
+  width: 30px;
+  height: 30px;
   display: grid;
   place-items: center;
   padding: 0;
   border: 1px solid transparent;
-  border-radius: 8px;
+  border-radius: 6px;
   background: transparent;
   color: var(--muted);
   font: inherit;
-  font-size: 1.02rem;
   cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
 }
 
 .hzb-new:hover,
 .hzb-ic-btn:hover {
-  background: color-mix(in srgb, var(--text) 8%, transparent);
-  border-color: var(--border);
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  border-color: transparent;
   color: var(--text);
 }
 
 .hzb-ic-btn svg,
+.hzb-new svg,
 .hzb-nav button svg { width: 16px; height: 16px; }
+
+.hzb-new svg { width: 15px; height: 15px; }
+
+.hzb-chrome svg { stroke-width: 1.6; }
+
+.hzb-new:focus-visible,
+.hzb-ic-btn:focus-visible,
+.hzb-nav button:focus-visible,
+.hzb-copilot-btn:focus-visible,
+.hzb-account-btn:focus-visible,
+.hzb-vpn:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent) 52%, transparent);
+  outline-offset: 2px;
+}
 
 .hzb-toolbar {
   flex: 1;
@@ -196,7 +211,7 @@
   min-height: 0;
 }
 
-.hzb-nav { display: flex; align-items: center; gap: 2px; flex: none; }
+.hzb-nav { display: flex; align-items: center; gap: 1px; flex: none; }
 
 .hzb-nav button {
   width: 30px;
@@ -205,32 +220,37 @@
   place-items: center;
   padding: 0;
   border: 0;
-  border-radius: 7px;
+  border-radius: 6px;
   background: transparent;
   color: var(--muted);
   cursor: pointer;
 }
 
-.hzb-nav button:hover { background: color-mix(in srgb, var(--text) 8%, transparent); color: var(--text); }
+.hzb-nav button:hover { background: color-mix(in srgb, var(--text) 6%, transparent); color: var(--text); }
 .hzb-nav button:disabled { opacity: 0.28; cursor: default; background: none; }
 
 .hzb-address {
   flex: 1;
   min-width: 0;
-  height: 36px;
+  height: 34px;
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 0 5px 0 12px;
-  border: 1px solid color-mix(in srgb, var(--border) 95%, transparent);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--bg-elev) 80%, transparent);
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  gap: 7px;
+  padding: 0 4px 0 10px;
+  border: 1px solid color-mix(in srgb, var(--border) 92%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--bg-elev) 52%, transparent);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.hzb-address:hover {
+  border-color: color-mix(in srgb, var(--text) 18%, var(--border));
 }
 
 .hzb-address:focus-within {
-  border-color: color-mix(in srgb, var(--accent) 62%, var(--border));
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 8%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 46%, var(--border));
+  background: color-mix(in srgb, var(--bg-elev) 72%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 7%, transparent);
 }
 
 .hzb-address > svg { flex: none; width: 14px; height: 14px; color: var(--muted); }
@@ -251,17 +271,18 @@
 
 .hzb-go {
   flex: none;
-  width: 27px;
-  height: 27px;
+  width: 24px;
+  height: 24px;
   display: grid;
   place-items: center;
   border: 0;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--text) 9%, transparent);
+  border-radius: 6px;
+  background: transparent;
   color: var(--muted);
   cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease;
 }
-.hzb-go:hover { color: var(--text); background: color-mix(in srgb, var(--text) 15%, transparent); }
+.hzb-go:hover { color: var(--text); background: color-mix(in srgb, var(--text) 8%, transparent); }
 .hzb-go svg { width: 13px; height: 13px; }
 
 .hzb-meta {

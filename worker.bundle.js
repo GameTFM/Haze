@@ -1354,6 +1354,9 @@ async function youtubeResolve(q) {
 }
 var GAMES_MIRROR = "https://cdn.jsdelivr.net/gh/freebuisness";
 var GAMES_FILE_RE = /^[a-z0-9_-]+\.html$/i;
+var GAMES_OVERRIDES = {
+  "435-fix.html": "https://slay3rzz.github.io/fc4e8813-3c89-4a21-bd68-18eb126e4e38/content/v6p9d9t4.ssl.hwcdn.net/html/1643267/"
+};
 async function gamesZonesText() {
   const r = await fetch(`${GAMES_MIRROR}/assets@main/zones.json`, {
     signal: AbortSignal.timeout(12e3),
@@ -1430,11 +1433,55 @@ async function readBody(request) {
     return {};
   }
 }
+var AI_DAILY_LIMIT = 200;
+var aiSchemaReady = false;
+function aiKeyFor(request, env, headerName, envName) {
+  const sent = String(request.headers.get(headerName) || "").trim();
+  if (sent) return { key: /^[A-Za-z0-9._-]{10,256}$/.test(sent) ? sent : "", source: "user" };
+  const secret = String(env && env[envName] || "").trim();
+  return { key: /^[A-Za-z0-9._-]{10,256}$/.test(secret) ? secret : "", source: "server" };
+}
+async function aiGuard(request, env, source) {
+  if (source !== "server") return null;
+  if (env.APP_ORIGIN && !isSameOriginRequest(request, env.APP_ORIGIN)) {
+    return json2({ error: "Cross-origin request refused." }, 403);
+  }
+  const user = await currentUser(request, env);
+  if (!user) {
+    return json2({
+      error: "Sign in to use Haze's hosted AI models, or add your own key in Models to keep going without an account."
+    }, 401);
+  }
+  if (!env.DB) return json2({ error: "Hosted AI needs account storage on this deployment." }, 503);
+  try {
+    if (!aiSchemaReady) {
+      await env.DB.prepare(
+        "CREATE TABLE IF NOT EXISTS haze_ai_usage (sub TEXT NOT NULL, day TEXT NOT NULL, count INTEGER NOT NULL, PRIMARY KEY(sub, day))"
+      ).run();
+      aiSchemaReady = true;
+    }
+    const day = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
+    const row = await env.DB.prepare("SELECT count FROM haze_ai_usage WHERE sub = ? AND day = ?").bind(user.sub, day).first();
+    if (Number(row && row.count) >= AI_DAILY_LIMIT) {
+      return json2({ error: "Daily hosted-AI limit reached. Add your own key in Models for unlimited use." }, 429);
+    }
+    await env.DB.prepare(
+      "INSERT INTO haze_ai_usage (sub, day, count) VALUES (?, ?, 1) ON CONFLICT(sub, day) DO UPDATE SET count = count + 1"
+    ).bind(user.sub, day).run();
+  } catch (e) {
+    console.error("haze ai quota:", e?.message || e);
+    return json2({ error: "Could not check the hosted-AI limit right now." }, 503);
+  }
+  return null;
+}
 var routes = {
   // ---- vercel ai gateway relay (one key, ~500 models across every vendor) ----
   // The key never reaches the browser: it lives in Sites → Secrets as
   // AI_GATEWAY_API_KEY and is swapped in here.
   async gwModels(request, env) {
+    if (env.APP_ORIGIN && !isSameOriginRequest(request, env.APP_ORIGIN)) {
+      return json2({ error: "Cross-origin request refused." }, 403);
+    }
     const key = String(env && env.AI_GATEWAY_API_KEY || "").trim();
     if (!key) return json2({ error: "AI Gateway key is not set (Sites \u2192 Secrets \u2192 AI_GATEWAY_API_KEY)." }, 501);
     try {
@@ -1454,6 +1501,8 @@ var routes = {
     if (request.method !== "POST") return json2({ error: "POST only." }, 405);
     const key = String(env && env.AI_GATEWAY_API_KEY || "").trim();
     if (!key) return json2({ error: "Vercel AI Gateway is not configured on this deployment yet (add AI_GATEWAY_API_KEY in Sites \u2192 Secrets)." }, 501);
+    const blocked = await aiGuard(request, env, "server");
+    if (blocked) return blocked;
     const body = await readBody(request);
     const model = String(body && body.model || "");
     const messages2 = body && body.messages;
@@ -1491,8 +1540,9 @@ var routes = {
   // The browser sends its locally-stored key in the x-airforce-key header;
   // we swap it into Authorization upstream and stream the answer straight back.
   async afModels(request, env) {
-    const key = afKey(request, env);
-    if (!key) return json2({ error: "Add your airforce key in Models \u2192 Airforce." }, 401);
+    const auth = aiKeyFor(request, env, "x-airforce-key", "AIRFORCE_API_KEY");
+    if (!auth.key) return json2({ error: "Add your airforce key in Models \u2192 Airforce." }, 401);
+    const key = auth.key;
     try {
       const r = await fetch("https://api.airforce/v1/models", {
         headers: { Authorization: "Bearer " + key },
@@ -1506,8 +1556,11 @@ var routes = {
   },
   async afChat(request, env) {
     if (request.method !== "POST") return json2({ error: "POST only." }, 405);
-    const key = afKey(request, env);
-    if (!key) return json2({ error: "Add your airforce key in Models \u2192 Airforce." }, 401);
+    const auth = aiKeyFor(request, env, "x-airforce-key", "AIRFORCE_API_KEY");
+    if (!auth.key) return json2({ error: "Add your airforce key in Models \u2192 Airforce." }, 401);
+    const blocked = await aiGuard(request, env, auth.source);
+    if (blocked) return blocked;
+    const key = auth.key;
     const body = await readBody(request);
     const { model, messages: messages2 } = body || {};
     if (!Array.isArray(messages2) || !messages2.length) return json2({ error: "messages required" }, 400);
@@ -1532,9 +1585,11 @@ var routes = {
   // Browser-sent key wins (x-openrouter-key), then the owner's server secret.
   async orChat(request, env) {
     if (request.method !== "POST") return json2({ error: "POST only." }, 405);
-    const h = String(request.headers.get("x-openrouter-key") || "").trim();
-    const key = /^[\w.-]{10,256}$/.test(h) ? h : String(env && env.OPENROUTER_API_KEY || "").trim();
+    const auth = aiKeyFor(request, env, "x-openrouter-key", "OPENROUTER_API_KEY");
+    const key = auth.key;
     if (!key) return json2({ error: "Create a free key at openrouter.ai/settings/keys, then paste it in Models \u2192 OpenRouter (it stays in your browser)." }, 401);
+    const blocked = await aiGuard(request, env, auth.source);
+    if (blocked) return blocked;
     const body = await readBody(request);
     const { model, messages: messages2 } = body || {};
     if (!Array.isArray(messages2) || !messages2.length) return json2({ error: "messages required" }, 400);
@@ -1598,6 +1653,8 @@ var routes = {
     if (request.method !== "POST") return json2({ error: "POST only." }, 405);
     const key = String(env && env.GEMINI_API_KEY || "").trim();
     if (!key) return json2({ error: "Gemini is not configured on this site." }, 401);
+    const blocked = await aiGuard(request, env, "server");
+    if (blocked) return blocked;
     const body = await readBody(request);
     const { model, messages: gmMsgs } = body || {};
     if (!Array.isArray(gmMsgs) || !gmMsgs.length) return json2({ error: "messages required" }, 400);
@@ -1659,9 +1716,11 @@ var routes = {
   // Browser-sent key wins (x-groq-key, free at console.groq.com/keys), then server secret.
   async gqChat(request, env) {
     if (request.method !== "POST") return json2({ error: "POST only." }, 405);
-    const h = String(request.headers.get("x-groq-key") || "").trim();
-    const key = /^[\w.-]{10,256}$/.test(h) ? h : String(env && env.GROQ_API_KEY || "").trim();
+    const auth = aiKeyFor(request, env, "x-groq-key", "GROQ_API_KEY");
+    const key = auth.key;
     if (!key) return json2({ error: "Create a free key at console.groq.com/keys, then paste it in Models \u2192 Groq (it stays in your browser)." }, 401);
+    const blocked = await aiGuard(request, env, auth.source);
+    if (blocked) return blocked;
     const body = await readBody(request);
     const { model, messages: messages3 } = body || {};
     if (!Array.isArray(messages3) || !messages3.length) return json2({ error: "messages required" }, 400);
@@ -1686,9 +1745,11 @@ var routes = {
   // Browser-sent key wins (x-deepseek-key, from platform.deepseek.com/api_keys), then server secret.
   async dsChat(request, env) {
     if (request.method !== "POST") return json2({ error: "POST only." }, 405);
-    const h = String(request.headers.get("x-deepseek-key") || "").trim();
-    const key = /^[\w.-]{10,256}$/.test(h) ? h : String(env && env.DEEPSEEK_API_KEY || "").trim();
+    const auth = aiKeyFor(request, env, "x-deepseek-key", "DEEPSEEK_API_KEY");
+    const key = auth.key;
     if (!key) return json2({ error: "Add a DeepSeek API key: get one at platform.deepseek.com/api_keys, then paste it in Models \u2192 DeepSeek (it stays in your browser)." }, 401);
+    const blocked = await aiGuard(request, env, auth.source);
+    if (blocked) return blocked;
     const body = await readBody(request);
     const { model, messages: messages4 } = body || {};
     if (!Array.isArray(messages4) || !messages4.length) return json2({ error: "messages required" }, 400);
@@ -1713,9 +1774,11 @@ var routes = {
   // Browser-sent key wins (x-ollama-key, from ollama.com/settings/keys), then server secret.
   async olChat(request, env) {
     if (request.method !== "POST") return json2({ error: "POST only." }, 405);
-    const h = String(request.headers.get("x-ollama-key") || "").trim();
-    const key = /^[\w._-]{10,256}$/.test(h) ? h : String(env && env.OLLAMA_API_KEY || "").trim();
+    const auth = aiKeyFor(request, env, "x-ollama-key", "OLLAMA_API_KEY");
+    const key = auth.key;
     if (!key) return json2({ error: "Add an Ollama API key: get one at ollama.com/settings/keys, then paste it in Models \u2192 Ollama (it stays in your browser)." }, 401);
+    const blocked = await aiGuard(request, env, auth.source);
+    if (blocked) return blocked;
     const body = await readBody(request);
     const { model, messages: messages5 } = body || {};
     if (!Array.isArray(messages5) || !messages5.length) return json2({ error: "messages required" }, 400);
@@ -1957,6 +2020,27 @@ var routes = {
   async gamesPlay(file) {
     const f = String(file || "").toLowerCase();
     if (!GAMES_FILE_RE.test(f)) return new Response("bad game file", { status: 400 });
+    const override = GAMES_OVERRIDES[f];
+    if (override) {
+      try {
+        const r = await fetch(override + "index.html", {
+          signal: AbortSignal.timeout(12e3),
+          headers: { "User-Agent": UA }
+        });
+        if (!r.ok) throw new Error(`upstream ${r.status}`);
+        let html = await r.text();
+        html = html.replace(/<script[^>]*static\.itch\.io[^>]*>\s*<\/script>/gi, "");
+        const base = `<base href="${override}">`;
+        html = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, (m) => m + base) : base + html;
+        return new Response(html, {
+          headers: {
+            "Content-Type": "text/html; charset=utf-8",
+            "Cache-Control": "no-store"
+          }
+        });
+      } catch {
+      }
+    }
     try {
       const r = await fetch(`${GAMES_MIRROR}/html@main/${encodeURIComponent(f)}`, {
         signal: AbortSignal.timeout(12e3),
@@ -1974,7 +2058,7 @@ var routes = {
     }
   },
   // ---- AI relay ----
-  async aiRelay(request) {
+  async aiRelay(request, env) {
     if (request.method !== "POST") return json2({ error: "POST only." }, 405);
     const body = await readBody(request);
     const { model, messages: messages2 } = body || {};
@@ -1983,9 +2067,11 @@ var routes = {
     const wanted = typeof model === "string" && /^[\w.-]{1,64}$/.test(model) ? model : "openai-fast";
     const rawToken = typeof body.token === "string" ? body.token.trim() : "";
     const token = /^[A-Za-z0-9._~-]{20,256}$/.test(rawToken) ? rawToken : "";
-    const callUpstream = (m) => fetch("https://text.pollinations.ai/", {
+    const pollKey = String(env && env.POLLINATIONS_API_KEY || "").trim();
+    const auth = token || (/^[A-Za-z0-9._~-]{20,256}$/.test(pollKey) ? pollKey : "");
+    const callUpstream = (m) => fetch("https://text.pollinations.ai/openai", {
       method: "POST",
-      headers: token ? { "Content-Type": "application/json", Authorization: "Bearer " + token } : { "Content-Type": "application/json" },
+      headers: auth ? { "Content-Type": "application/json", Authorization: "Bearer " + auth } : { "Content-Type": "application/json" },
       body: JSON.stringify({ model: m, messages: messages2, stream: true, referrer: "haze" }),
       signal: AbortSignal.timeout(6e4)
     });
@@ -2033,16 +2119,24 @@ var routes = {
     return json2({ online: onlineCid.size, now }, 200, { "Cache-Control": "no-store" });
   }
 };
-function afKey(request, env) {
-  const h = String(request.headers.get("x-airforce-key") || "").trim();
-  if (/^[\w.-]{10,256}$/.test(h)) return h;
-  const s = String(env && env.AIRFORCE_API_KEY || "").trim();
-  return /^[\w.-]{10,256}$/.test(s) ? s : "";
-}
 var ONLINE_TTL = 75e3;
 var onlineCid = /* @__PURE__ */ new Map();
 var WISP_TD = new TextDecoder();
 var WISP_TC = new TextEncoder();
+var WISP_PORTS = /* @__PURE__ */ new Set([80, 443, 8080, 8443]);
+var WISP_MAX_STREAMS = 48;
+var WISP_MAX_CONNS_PER_IP = 8;
+var WISP_HANDSHAKE_MS = 1e4;
+var wispConns = /* @__PURE__ */ new Map();
+function wispHostBlocked(host) {
+  const h = String(host || "").toLowerCase().replace(/^\[|\]$/g, "");
+  if (!h) return true;
+  if (h === "localhost" || h.endsWith(".localhost") || h.endsWith(".local") || h.endsWith(".internal")) return true;
+  if (/^127\./.test(h) || /^10\./.test(h) || /^169\.254\./.test(h) || /^192\.168\./.test(h)) return true;
+  if (/^172\.(1[6-9]|2\d|3[01])\./.test(h)) return true;
+  if (h === "::1" || /^f[cd][0-9a-f]{2}:/i.test(h) || /^fe80:/i.test(h)) return true;
+  return false;
+}
 function wispFrame(type, streamId, payload) {
   var p = payload || new Uint8Array(0);
   var out = new Uint8Array(5 + p.length);
@@ -2070,23 +2164,16 @@ function wispGrant(n) {
   return p;
 }
 var WispProxy = class {
-  logFrame(bytes) {
-    if (bytes.length < 5) return;
-    var t = bytes[0], id = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(1, true);
-    var names = { 1: "CONNECT", 2: "DATA", 3: "CONTINUE", 4: "CLOSE", 5: "INFO" };
-    if (t === 1 && bytes.length >= 8) {
-      var dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-      console.log("[wisp] CONNECT stream", id, "->", WISP_TD.decode(bytes.subarray(8)).trim() + ":" + dv.getUint16(6, true), "streamType", dv.getUint8(5));
-    } else {
-      console.log("[wisp]", names[t] || t, "stream", id);
-    }
-  }
   constructor(ws) {
     this.ws = ws;
     this.streams = /* @__PURE__ */ new Map();
     this.opening = /* @__PURE__ */ new Map();
     this.received = 0;
     this.granted = false;
+    this.closed = false;
+    this.handshakeTimer = setTimeout(() => {
+      if (!this.granted) this.cleanup();
+    }, WISP_HANDSHAKE_MS);
     ws.addEventListener("message", (event) => {
       this.onFrame(event.data).catch((e) => console.log("[wisp] msg err", e?.message || e));
     });
@@ -2105,7 +2192,6 @@ var WispProxy = class {
         if (arr.length === 0 && data && data.size) arr = new Uint8Array(await data.arrayBuffer());
       }
       if (!arr || !arr.length) return;
-      this.logFrame(arr);
       this.route(arr);
     } catch (e) {
       console.log("[wisp] parse err", e?.message || e);
@@ -2121,6 +2207,9 @@ var WispProxy = class {
     }
   }
   cleanup() {
+    if (this.closed) return;
+    this.closed = true;
+    clearTimeout(this.handshakeTimer);
     for (var [id, s] of [...this.streams.entries()]) {
       this.streams.delete(id);
       try {
@@ -2148,16 +2237,26 @@ var WispProxy = class {
     if (bytes.length < 5) return;
     var pkt = wispParse(bytes);
     if (pkt.type === 5) {
+      clearTimeout(this.handshakeTimer);
       this.send(5, 0, new Uint8Array([2, 0]));
       return;
     }
     if (!this.granted) {
       this.granted = true;
+      clearTimeout(this.handshakeTimer);
       this.grant(0, 128);
     }
     if (pkt.type === 1) {
       if (pkt.streamType !== 1) {
         this.closeStream(pkt.streamId, 65);
+        return;
+      }
+      if (!WISP_PORTS.has(pkt.port)) {
+        this.closeStream(pkt.streamId, 65);
+        return;
+      }
+      if (wispHostBlocked(pkt.host)) {
+        this.closeStream(pkt.streamId, 66);
         return;
       }
       this.openStream(pkt.streamId, pkt.host, pkt.port);
@@ -2182,7 +2281,11 @@ var WispProxy = class {
     }
   }
   async openStream(id, host, port) {
-    console.log("[wisp] openStream", id, host + ":" + port);
+    if (this.closed) return;
+    if (this.streams.size + this.opening.size >= WISP_MAX_STREAMS) {
+      this.closeStream(id, 65);
+      return;
+    }
     if (this.streams.has(id) || this.opening.has(id)) return;
     var pend = [];
     this.opening.set(id, pend);
@@ -2195,7 +2298,6 @@ var WispProxy = class {
         new Promise((_, reject) => setTimeout(() => reject(new Error("connect timeout")), 8e3))
       ]);
       writer = socket.writable.getWriter();
-      console.log("[wisp] openStream ready", id);
     } catch (e) {
       console.log("[wisp] openStream failed", id, e?.message || e);
       this.opening.delete(id);
@@ -2242,14 +2344,39 @@ var WispProxy = class {
     })();
   }
 };
-async function handleWisp(request, ctx) {
+async function handleWisp(request, ctx, env) {
   if ((request.headers.get("Upgrade") || "").toLowerCase() !== "websocket") {
     return new Response("Expected websocket upgrade", { status: 426 });
   }
+  const expected = String(env && env.APP_ORIGIN || "").replace(/\/$/, "");
+  const origin = String(request.headers.get("Origin") || "");
+  if (expected && origin !== expected) {
+    return new Response("Origin not allowed", { status: 403 });
+  }
+  const user = await currentUser(request, env);
+  if (!user) {
+    return new Response("Sign in to use the Wisp tunnel", { status: 401 });
+  }
+  const ip = String(request.headers.get("cf-connecting-ip") || "local").slice(0, 64);
+  const open = wispConns.get(ip) || 0;
+  if (open >= WISP_MAX_CONNS_PER_IP) {
+    return new Response("Too many tunnel connections", { status: 429 });
+  }
+  wispConns.set(ip, open + 1);
+  let released = false;
+  const release = () => {
+    if (released) return;
+    released = true;
+    const left = (wispConns.get(ip) || 1) - 1;
+    if (left > 0) wispConns.set(ip, left);
+    else wispConns.delete(ip);
+  };
   var pair = new WebSocketPair();
   var [client, server] = Object.values(pair);
   server.accept();
   var proxy = new WispProxy(server);
+  server.addEventListener("close", release);
+  server.addEventListener("error", release);
   if (ctx && ctx.waitUntil) {
     ctx.waitUntil(new Promise((resolve) => {
       server.addEventListener("close", resolve);
@@ -2678,7 +2805,7 @@ var worker_default = {
     if (p === "/games/zones.json") return routes.gamesZones();
     if (p.startsWith("/games/play/"))
       return routes.gamesPlay(decodeURIComponent(p.slice("/games/play/".length).split("/")[0]));
-    if (p === "/ai/relay") return routes.aiRelay(request);
+    if (p === "/ai/relay") return routes.aiRelay(request, env);
     if (p === "/ai/airforce/models") return routes.afModels(request, env);
     if (p === "/ai/airforce") return routes.afChat(request, env);
     if (p === "/ai/openrouter") return routes.orChat(request, env);
@@ -2696,7 +2823,7 @@ var worker_default = {
     if (p === "/api/account/data") return accountSave(request, env);
     if (p.startsWith("/gh/")) return ghProxy(request, url);
     if (p === "/wisp/" || p.startsWith("/wisp/"))
-      return handleWisp(request, ctx);
+      return handleWisp(request, ctx, env);
     return env.ASSETS.fetch(request);
   }
 };

@@ -940,6 +940,14 @@ button { -webkit-tap-highlight-color: transparent; }
 
 .g-badge.ext { border-color: rgba(215, 255, 114, 0.34); color: var(--lime); }
 
+.g-badge.rank {
+  border-color: rgba(215, 255, 114, 0.55);
+  background: var(--lime);
+  color: #0b0d05;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
 .g-badge.ext::before {
   content: "";
   width: 4px;

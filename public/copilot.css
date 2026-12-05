@@ -10,48 +10,57 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 0 9px 0 8px;
-  border: 1px solid color-mix(in srgb, var(--border) 82%, transparent);
-  border-radius: 999px;
-  background:
-    linear-gradient(120deg, color-mix(in srgb, #b79bff 15%, transparent), color-mix(in srgb, #5fe0c0 9%, transparent)),
-    color-mix(in srgb, var(--bg-elev) 72%, transparent);
-  color: var(--text);
+  padding: 0 7px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
   font: inherit;
-  font-size: 0.68rem;
-  font-weight: 650;
-  letter-spacing: 0.01em;
+  font-size: 0.67rem;
+  font-weight: 600;
+  letter-spacing: 0.005em;
   cursor: pointer;
-  transition: border-color .18s ease, background .18s ease, transform .18s ease;
+  transition: background-color .14s ease, color .14s ease, border-color .14s ease;
 }
 
 .hzb-copilot-btn:hover,
 .hzb-copilot-btn[aria-expanded="true"] {
-  border-color: color-mix(in srgb, #b79bff 55%, var(--border));
-  background:
-    linear-gradient(120deg, color-mix(in srgb, #b79bff 24%, transparent), color-mix(in srgb, #5fe0c0 14%, transparent)),
-    color-mix(in srgb, var(--bg-elev) 92%, transparent);
+  border-color: var(--border);
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  color: var(--text);
 }
 
-.hzb-copilot-btn:active { transform: translateY(1px); }
+.hzb-copilot-btn:active { transform: none; }
 
 .hzb-copilot-spark {
-  color: #c9b9ff;
-  font-size: 0.82rem;
+  width: 14px;
+  height: 14px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: currentColor;
+  font-size: 0;
   line-height: 1;
-  text-shadow: 0 0 12px rgba(183, 155, 255, .65);
+  text-shadow: none;
+}
+
+.hzb-copilot-spark svg {
+  width: 14px;
+  height: 14px;
+  display: block;
 }
 
 .hzb-copilot-btn kbd {
   margin-left: 1px;
   padding: 1px 4px;
-  border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
+  border: 1px solid color-mix(in srgb, var(--border) 75%, transparent);
   border-radius: 4px;
-  background: color-mix(in srgb, var(--panel) 55%, transparent);
+  background: transparent;
   color: var(--muted);
   font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
   font-size: 0.54rem;
   font-weight: 500;
+  line-height: 1.4;
 }
 
 /* ---------- floating panel ---------- */
@@ -849,3 +858,86 @@
   -webkit-text-fill-color: currentColor;
 }
 .hz-cp-title .hz-cp-orb svg { width: 18px; height: 18px; display: block; }
+
+/* ---------- actions and the optional laptop bridge ---------- */
+.hz-cp-bridge {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px 11px;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 72%, transparent);
+  background: color-mix(in srgb, var(--bg-elev) 38%, transparent);
+}
+.hz-cp-bridge[hidden] { display: none; }
+.hz-cp-bridge-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.hz-cp-bridge-head strong { font-size: 0.7rem; letter-spacing: -0.01em; }
+.hz-cp-bridge-head span { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); font-size: 0.58rem; }
+.hz-cp-bridge-head i { width: 6px; height: 6px; border-radius: 50%; background: #8a8a8a; }
+.hz-cp-bridge.is-on .hz-cp-bridge-head i { background: #51d88a; box-shadow: 0 0 8px rgba(81, 216, 138, .5); }
+.hz-cp-bridge.is-bad .hz-cp-bridge-head i { background: #ff7a7a; }
+.hz-cp-bridge p { margin: 0; color: var(--muted); font-size: 0.58rem; line-height: 1.45; }
+.hz-cp-bridge code { padding: 1px 4px; border-radius: 4px; background: color-mix(in srgb, var(--panel) 70%, transparent); font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: .92em; }
+.hz-cp-bridge-row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 5px; }
+.hz-cp-bridge-row input {
+  min-width: 0;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid color-mix(in srgb, var(--border) 85%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--panel) 50%, transparent);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.6rem;
+}
+.hz-cp-bridge-row button,
+.hz-cp-bridge-foot button {
+  min-height: 28px;
+  padding: 0 9px;
+  border: 1px solid color-mix(in srgb, var(--border) 85%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--panel) 44%, transparent);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.6rem;
+  cursor: pointer;
+}
+.hz-cp-bridge-row button { border-color: color-mix(in srgb, #b79bff 42%, var(--border)); background: color-mix(in srgb, #b79bff 15%, transparent); }
+.hz-cp-bridge-row button:hover,
+.hz-cp-bridge-foot button:hover { border-color: color-mix(in srgb, #b79bff 55%, var(--border)); }
+.hz-cp-bridge-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.hz-cp-bridge-foot button { min-height: 24px; color: var(--muted); font-size: 0.56rem; }
+.hz-cp-bridge-foot span { color: var(--muted); font-size: 0.54rem; text-align: right; }
+.hz-cp-action {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 7px 8px;
+  border: 1px solid color-mix(in srgb, #b79bff 26%, var(--border));
+  border-radius: 10px;
+  background: color-mix(in srgb, #b79bff 7%, transparent);
+}
+.hz-cp-action-copy { flex: 1; min-width: 0; color: var(--muted); font-size: 0.56rem; }
+.hz-cp-action-status { color: var(--muted); font-size: 0.54rem; text-align: right; }
+.hz-cp-action.is-done { opacity: .62; }
+.hz-cp-action.is-bad { border-color: color-mix(in srgb, #ff7a7a 45%, var(--border)); }
+.hz-cp-run {
+  flex: none;
+  min-height: 27px;
+  padding: 0 10px;
+  border: 1px solid color-mix(in srgb, #b79bff 42%, var(--border));
+  border-radius: 8px;
+  background: color-mix(in srgb, #b79bff 16%, transparent);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.6rem;
+  cursor: pointer;
+}
+.hz-cp-run:hover { border-color: color-mix(in srgb, #b79bff 65%, var(--border)); }
+.hz-cp-run:disabled { opacity: .6; cursor: default; }
+@media (max-width: 520px) {
+  .hz-cp-bridge-row { grid-template-columns: 1fr; }
+  .hz-cp-bridge-foot { align-items: flex-start; flex-direction: column; }
+  .hz-cp-bridge-foot span { text-align: left; }
+}

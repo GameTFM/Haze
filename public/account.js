@@ -140,7 +140,12 @@
         ? "Account sign-in unavailable"
         : "Sign in to save your Haze";
     accountBtn.setAttribute("aria-label", accountBtn.title);
-    accountAvatar.textContent = signed ? initialOf(user) : "?";
+    if (signed) {
+      accountAvatar.textContent = initialOf(user);
+    } else {
+      accountAvatar.innerHTML =
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.2"/><path d="M5.5 19c1-3.2 3.4-5 6.5-5s5.5 1.8 6.5 5"/></svg>';
+    }
     if (authTitle) authTitle.textContent = signed ? "Your Haze" : "Sign in to Haze";
     if (signin && signinHref) signin.setAttribute("href", signinHref);
     if (authProviders) authProviders.hidden = state.unavailable;

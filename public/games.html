@@ -106,8 +106,29 @@
       var FAVS_KEY = "haze-games-favs";
       var PAGE_KEY = "haze-games-page";
       var PER_PAGE = 36;
+      // Curated "most popular" picks, resolved against the live catalog by id
+      // first and name second so a renamed entry still shows up.
+      var POPULAR = [
+        { id: "435", name: "A Small World Cup" },
+        { id: "58", name: "1v1.LoL" },
+        { id: "33", name: "Retro Bowl" },
+        { id: "198", name: "Slope" },
+        { id: "177", name: "Run 3" },
+        { id: "181", name: "Minecraft 1.8.8" },
+        { id: "851", name: "Grand Theft Auto 3" },
+        { id: "38", name: "Five Nights at Freddy's" },
+        { id: "82", name: "Cookie Clicker" },
+        { id: "114", name: "2048" },
+        { id: "96", name: "Moto X3M" },
+        { id: "173", name: "Drift Hunters" },
+        { id: "272", name: "Basketball Stars" },
+        { id: "10", name: "Temple Run 2" },
+        { id: "90", name: "Granny" },
+        { id: "75", name: "Bloons TD 5" }
+      ];
       var zones = [];
       var games = [];
+      var popular = [];
       var sections = document.getElementById("g-sections");
       var status = document.getElementById("g-status");
       var count = document.getElementById("g-count");
@@ -201,6 +222,25 @@
         document.getElementById("g-hero-play").onclick = function () { openGame(g); };
       }
 
+      function buildPopular() {
+        var byName = {};
+        for (var i = 0; i < games.length; i++) {
+          var key = String(games[i].name || "").trim().toLowerCase();
+          if (key && !byName[key]) byName[key] = games[i];
+        }
+        var out = [];
+        var seen = {};
+        for (var j = 0; j < POPULAR.length; j++) {
+          var pick = POPULAR[j];
+          var g = byId[pick.id] || byName[pick.name.toLowerCase()];
+          if (g && !seen[g.id]) {
+            seen[g.id] = true;
+            out.push(g);
+          }
+        }
+        return out;
+      }
+
       function heroStep(d) {
         if (!featured.length) return;
         heroIdx = (heroIdx + d + featured.length) % featured.length;
@@ -227,6 +267,7 @@
 
       function cardHtml(g, meta) {
         var badges = "";
+        if (meta.rank) badges += '<span class="g-badge rank">#' + meta.rank + "</span>";
         if (g && g.external) badges += '<span class="g-badge ext">WebGPU</span>';
         if (meta.plays > 0) badges += '<span class="g-badge">\u25b6 ' + meta.plays + "</span>";
         if (meta.last) {
@@ -252,7 +293,7 @@
         );
       }
 
-      function section(title, list, clearLabel, rail) {
+      function section(title, list, clearLabel, rail, ranked) {
         var wrap = document.createElement("div");
         var h = document.createElement("div");
         h.className = "g-section-title";
@@ -265,9 +306,10 @@
         var recents = recentMap();
         var favs = favList();
         grid.innerHTML = list
-          .map(function (g) {
+          .map(function (g, i) {
             var meta = recents[g.id] || {};
             meta.fav = favs.indexOf(String(g.id)) !== -1;
+            if (ranked) meta.rank = i + 1;
             return cardHtml(g, meta);
           })
           .join("");
@@ -358,8 +400,11 @@
         }
         status.hidden = true;
 
-        // recents + favorites strips (only on the unfiltered, first-page view)
+        // most popular + recents + favorites strips (only on the unfiltered view)
         if (!q && !favMode) {
+          if (popular.length) {
+            sections.appendChild(section("\u25b2 Most popular", popular, null, true, true));
+          }
           var recentGames = Object.keys(recents)
             .sort(function (a, b) { return (recents[b].last || 0) - (recents[a].last || 0); })
             .map(function (id) { return byId[id]; })
@@ -608,6 +653,7 @@
           while (featured.length < 7 && pool.length) {
             featured.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
           }
+          popular = buildPopular();
           heroIdx = 0;
           renderHero();
           render();

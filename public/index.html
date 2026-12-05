@@ -92,12 +92,12 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9 4.5v15"/><path d="M6 8h.01M6 12h.01"/></svg>
       </button>
       <div class="hzb-tabs" id="hzb-tabs" role="tablist" aria-label="Browser tabs"></div>
-      <button class="hzb-new" id="hzb-new" type="button" title="New tab" aria-label="New tab">+</button>
+      <button class="hzb-new" id="hzb-new" type="button" title="New tab" aria-label="New tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M12 5.5v13M5.5 12h13"/></svg></button>
       <button class="hzb-ic-btn" id="hzb-apps" type="button" title="Apps, AI and games" aria-label="Open apps">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1.6"/><rect x="14" y="3.5" width="6.5" height="6.5" rx="1.6"/><rect x="3.5" y="14" width="6.5" height="6.5" rx="1.6"/><rect x="14" y="14" width="6.5" height="6.5" rx="1.6"/></svg>
       </button>
       <button class="hzb-copilot-btn" id="hzb-copilot" type="button" title="Ask Haze Copilot (Alt+J)" aria-label="Open Haze Copilot" aria-haspopup="dialog" aria-expanded="false" aria-controls="hz-copilot">
-        <span class="hzb-copilot-spark" aria-hidden="true">✦</span>
+        <span class="hzb-copilot-spark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H9l-5 4v-4.2A2.5 2.5 0 0 1 4 14V6.5Z"/></svg></span>
         <span class="hzb-copilot-label">Ask</span>
         <kbd>⌥J</kbd>
       </button>
@@ -229,8 +229,25 @@
         <strong>Ask Haze</strong>
       </span>
       <div class="hz-cp-head-actions">
+        <button class="hz-cp-mini" id="hz-cp-laptop" type="button" title="Connect this laptop" aria-label="Connect this laptop" aria-expanded="false">▭</button>
         <button class="hz-cp-mini" id="hz-cp-new" type="button" title="New chat" aria-label="New chat">+</button>
         <button class="hz-cp-mini" id="hz-cp-close" type="button" title="Close" aria-label="Close Haze Copilot">×</button>
+      </div>
+    </div>
+    <div class="hz-cp-bridge" id="hz-cp-bridge" hidden>
+      <div class="hz-cp-bridge-head">
+        <strong>Laptop bridge</strong>
+        <span id="hz-cp-bridge-status"><i></i>Not connected</span>
+      </div>
+      <p>Run <code>node haze-agent/agent.mjs</code> on this computer, then paste the token it prints. The token stays in this browser.</p>
+      <div class="hz-cp-bridge-row">
+        <input id="hz-cp-bridge-url" type="text" value="http://127.0.0.1:8799" spellcheck="false" aria-label="Bridge address" />
+        <input id="hz-cp-bridge-token" type="password" placeholder="Bridge token" autocomplete="off" aria-label="Bridge token" />
+        <button id="hz-cp-bridge-save" type="button">Connect</button>
+      </div>
+      <div class="hz-cp-bridge-foot">
+        <button id="hz-cp-bridge-test" type="button">Test bridge</button>
+        <span id="hz-cp-bridge-note">Opens URLs, apps and folders only.</span>
       </div>
     </div>
     <div class="hz-cp-scroll" id="hz-cp-scroll">

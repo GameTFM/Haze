@@ -3626,9 +3626,9 @@ html[data-theme="haze"] .hz-boot-ok { color: #1f7a4d; }
 
 .hzb-brand-word {
   color: inherit;
-  font-size: 0.98rem;
-  font-weight: 600;
-  letter-spacing: -0.03em;
+  font-size: 0.96rem;
+  font-weight: 650;
+  letter-spacing: -0.025em;
 }
 
 .hzb-tabs {
@@ -3653,10 +3653,10 @@ html[data-theme="haze"] .hz-boot-ok { color: #1f7a4d; }
   display: flex;
   align-items: center;
   gap: 7px;
-  padding: 0 8px 0 10px;
+  padding: 0 7px 0 9px;
   border: 1px solid transparent;
-  border-radius: 9px;
-  background: color-mix(in srgb, var(--bg-elev) 58%, transparent);
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--bg-elev) 48%, transparent);
   color: var(--muted);
   font: inherit;
   font-size: 0.72rem;
@@ -3671,10 +3671,10 @@ html[data-theme="haze"] .hz-boot-ok { color: #1f7a4d; }
 }
 
 .hzb-tab.is-active {
-  background: color-mix(in srgb, var(--panel) 92%, transparent);
+  background: color-mix(in srgb, var(--panel) 88%, transparent);
   border-color: color-mix(in srgb, var(--border) 95%, transparent);
   color: var(--text);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 7%, transparent);
+  box-shadow: none;
 }
 
 @keyframes hzb-tab-open {
@@ -3736,29 +3736,44 @@ html[data-theme="haze"] .hz-boot-ok { color: #1f7a4d; }
 .hzb-new,
 .hzb-ic-btn {
   flex: none;
-  width: 31px;
-  height: 31px;
+  width: 30px;
+  height: 30px;
   display: grid;
   place-items: center;
   padding: 0;
   border: 1px solid transparent;
-  border-radius: 8px;
+  border-radius: 6px;
   background: transparent;
   color: var(--muted);
   font: inherit;
-  font-size: 1.02rem;
   cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
 }
 
 .hzb-new:hover,
 .hzb-ic-btn:hover {
-  background: color-mix(in srgb, var(--text) 8%, transparent);
-  border-color: var(--border);
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  border-color: transparent;
   color: var(--text);
 }
 
 .hzb-ic-btn svg,
+.hzb-new svg,
 .hzb-nav button svg { width: 16px; height: 16px; }
+
+.hzb-new svg { width: 15px; height: 15px; }
+
+.hzb-chrome svg { stroke-width: 1.6; }
+
+.hzb-new:focus-visible,
+.hzb-ic-btn:focus-visible,
+.hzb-nav button:focus-visible,
+.hzb-copilot-btn:focus-visible,
+.hzb-account-btn:focus-visible,
+.hzb-vpn:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent) 52%, transparent);
+  outline-offset: 2px;
+}
 
 .hzb-toolbar {
   flex: 1;
@@ -3766,7 +3781,7 @@ html[data-theme="haze"] .hz-boot-ok { color: #1f7a4d; }
   min-height: 0;
 }
 
-.hzb-nav { display: flex; align-items: center; gap: 2px; flex: none; }
+.hzb-nav { display: flex; align-items: center; gap: 1px; flex: none; }
 
 .hzb-nav button {
   width: 30px;
@@ -3775,32 +3790,37 @@ html[data-theme="haze"] .hz-boot-ok { color: #1f7a4d; }
   place-items: center;
   padding: 0;
   border: 0;
-  border-radius: 7px;
+  border-radius: 6px;
   background: transparent;
   color: var(--muted);
   cursor: pointer;
 }
 
-.hzb-nav button:hover { background: color-mix(in srgb, var(--text) 8%, transparent); color: var(--text); }
+.hzb-nav button:hover { background: color-mix(in srgb, var(--text) 6%, transparent); color: var(--text); }
 .hzb-nav button:disabled { opacity: 0.28; cursor: default; background: none; }
 
 .hzb-address {
   flex: 1;
   min-width: 0;
-  height: 36px;
+  height: 34px;
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 0 5px 0 12px;
-  border: 1px solid color-mix(in srgb, var(--border) 95%, transparent);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--bg-elev) 80%, transparent);
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  gap: 7px;
+  padding: 0 4px 0 10px;
+  border: 1px solid color-mix(in srgb, var(--border) 92%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--bg-elev) 52%, transparent);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.hzb-address:hover {
+  border-color: color-mix(in srgb, var(--text) 18%, var(--border));
 }
 
 .hzb-address:focus-within {
-  border-color: color-mix(in srgb, var(--accent) 62%, var(--border));
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 8%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 46%, var(--border));
+  background: color-mix(in srgb, var(--bg-elev) 72%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 7%, transparent);
 }
 
 .hzb-address > svg { flex: none; width: 14px; height: 14px; color: var(--muted); }
@@ -3821,17 +3841,18 @@ html[data-theme="haze"] .hz-boot-ok { color: #1f7a4d; }
 
 .hzb-go {
   flex: none;
-  width: 27px;
-  height: 27px;
+  width: 24px;
+  height: 24px;
   display: grid;
   place-items: center;
   border: 0;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--text) 9%, transparent);
+  border-radius: 6px;
+  background: transparent;
   color: var(--muted);
   cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease;
 }
-.hzb-go:hover { color: var(--text); background: color-mix(in srgb, var(--text) 15%, transparent); }
+.hzb-go:hover { color: var(--text); background: color-mix(in srgb, var(--text) 8%, transparent); }
 .hzb-go svg { width: 13px; height: 13px; }
 
 .hzb-meta {
@@ -4701,41 +4722,41 @@ html.hz-no-newtab-motion .hzb-tab.is-opening { animation: none !important; }
   flex: none;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   height: 30px;
-  padding: 0 10px;
-  border: 1px solid color-mix(in srgb, var(--border) 92%, transparent);
-  border-radius: 999px;
+  padding: 0 9px;
+  border: 1px solid color-mix(in srgb, var(--border) 78%, transparent);
+  border-radius: 7px;
   background: transparent;
   color: var(--muted);
   font: inherit;
-  font-size: 0.62rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
+  font-size: 0.59rem;
+  font-weight: 650;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
   cursor: pointer;
+  transition: border-color 0.14s ease, color 0.14s ease, background-color 0.14s ease;
 }
 
 .hzb-vpn:hover {
   color: var(--text);
-  border-color: color-mix(in srgb, var(--text) 22%, var(--border));
+  border-color: color-mix(in srgb, var(--text) 20%, var(--border));
+  background: color-mix(in srgb, var(--text) 4%, transparent);
 }
 
 .hzb-vpn i {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   background: #f59e0b;
-  box-shadow: 0 0 0 3px color-mix(in srgb, #f59e0b 14%, transparent);
 }
 
 .hzb-vpn.is-on i {
   background: #22c55e;
-  box-shadow: 0 0 0 3px color-mix(in srgb, #22c55e 14%, transparent);
 }
 
 .hzb-vpn.is-bad i {
   background: #ef4444;
-  box-shadow: 0 0 0 3px color-mix(in srgb, #ef4444 14%, transparent);
 }
 
 .hzb-shield {
@@ -4744,23 +4765,27 @@ html.hz-no-newtab-motion .hzb-tab.is-opening { animation: none !important; }
 }
 
 .hzb-shield.is-on {
-  color: var(--accent);
+  color: var(--text);
 }
+
+.hzb-shield-badge[hidden] { display: none; }
 
 .hzb-shield-badge {
   position: absolute;
-  top: -3px;
-  right: -7px;
-  min-width: 14px;
-  height: 14px;
+  top: -4px;
+  right: -6px;
+  min-width: 13px;
+  height: 13px;
   padding: 0 3px;
   display: grid;
   place-items: center;
   border-radius: 999px;
   background: var(--accent);
-  color: var(--bg);
-  font-size: 0.52rem;
+  color: var(--accent-contrast);
+  box-shadow: 0 0 0 2px var(--bg);
+  font-size: 0.48rem;
   font-weight: 800;
+  font-variant-numeric: tabular-nums;
   line-height: 1;
 }
 
@@ -4837,35 +4862,48 @@ html.hz-no-newtab-motion .hzb-tab.is-opening { animation: none !important; }
   padding: 0;
   display: grid;
   place-items: center;
-  border: 1px solid color-mix(in srgb, var(--border) 88%, transparent);
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--bg-elev) 55%, transparent);
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
   color: var(--muted);
   cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease;
 }
 
 .hzb-account-btn:hover,
 .hzb-account-btn.is-user {
   color: var(--text);
-  border-color: color-mix(in srgb, var(--text) 28%, var(--border));
-  background: color-mix(in srgb, var(--bg-elev) 92%, transparent);
+  background: color-mix(in srgb, var(--text) 6%, transparent);
 }
 
 .hzb-account-avatar {
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
   display: grid;
   place-items: center;
   overflow: hidden;
+  border: 1px solid var(--border);
   border-radius: 50%;
-  background: var(--accent);
-  color: var(--accent-contrast);
-  font-size: 0.62rem;
-  font-weight: 800;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.58rem;
+  font-weight: 700;
   line-height: 1;
+  transition: border-color 0.14s ease, color 0.14s ease, background-color 0.14s ease;
 }
 
-.hzb-account-avatar svg { width: 14px; height: 14px; }
+.hzb-account-btn:hover .hzb-account-avatar {
+  border-color: color-mix(in srgb, var(--text) 28%, var(--border));
+  color: var(--text);
+}
+
+.hzb-account-btn.is-user .hzb-account-avatar {
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.hzb-account-avatar svg { width: 12px; height: 12px; }
 
 .hz-account-backdrop {
   position: fixed;
@@ -5319,48 +5357,57 @@ html.hz-no-newtab-motion .hzb-tab.is-opening { animation: none !important; }
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 0 9px 0 8px;
-  border: 1px solid color-mix(in srgb, var(--border) 82%, transparent);
-  border-radius: 999px;
-  background:
-    linear-gradient(120deg, color-mix(in srgb, #b79bff 15%, transparent), color-mix(in srgb, #5fe0c0 9%, transparent)),
-    color-mix(in srgb, var(--bg-elev) 72%, transparent);
-  color: var(--text);
+  padding: 0 7px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
   font: inherit;
-  font-size: 0.68rem;
-  font-weight: 650;
-  letter-spacing: 0.01em;
+  font-size: 0.67rem;
+  font-weight: 600;
+  letter-spacing: 0.005em;
   cursor: pointer;
-  transition: border-color .18s ease, background .18s ease, transform .18s ease;
+  transition: background-color .14s ease, color .14s ease, border-color .14s ease;
 }
 
 .hzb-copilot-btn:hover,
 .hzb-copilot-btn[aria-expanded="true"] {
-  border-color: color-mix(in srgb, #b79bff 55%, var(--border));
-  background:
-    linear-gradient(120deg, color-mix(in srgb, #b79bff 24%, transparent), color-mix(in srgb, #5fe0c0 14%, transparent)),
-    color-mix(in srgb, var(--bg-elev) 92%, transparent);
+  border-color: var(--border);
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  color: var(--text);
 }
 
-.hzb-copilot-btn:active { transform: translateY(1px); }
+.hzb-copilot-btn:active { transform: none; }
 
 .hzb-copilot-spark {
-  color: #c9b9ff;
-  font-size: 0.82rem;
+  width: 14px;
+  height: 14px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: currentColor;
+  font-size: 0;
   line-height: 1;
-  text-shadow: 0 0 12px rgba(183, 155, 255, .65);
+  text-shadow: none;
+}
+
+.hzb-copilot-spark svg {
+  width: 14px;
+  height: 14px;
+  display: block;
 }
 
 .hzb-copilot-btn kbd {
   margin-left: 1px;
   padding: 1px 4px;
-  border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
+  border: 1px solid color-mix(in srgb, var(--border) 75%, transparent);
   border-radius: 4px;
-  background: color-mix(in srgb, var(--panel) 55%, transparent);
+  background: transparent;
   color: var(--muted);
   font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
   font-size: 0.54rem;
   font-weight: 500;
+  line-height: 1.4;
 }
 
 /* ---------- floating panel ---------- */
@@ -6158,6 +6205,89 @@ html.hz-no-newtab-motion .hzb-tab.is-opening { animation: none !important; }
   -webkit-text-fill-color: currentColor;
 }
 .hz-cp-title .hz-cp-orb svg { width: 18px; height: 18px; display: block; }
+
+/* ---------- actions and the optional laptop bridge ---------- */
+.hz-cp-bridge {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px 11px;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 72%, transparent);
+  background: color-mix(in srgb, var(--bg-elev) 38%, transparent);
+}
+.hz-cp-bridge[hidden] { display: none; }
+.hz-cp-bridge-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.hz-cp-bridge-head strong { font-size: 0.7rem; letter-spacing: -0.01em; }
+.hz-cp-bridge-head span { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); font-size: 0.58rem; }
+.hz-cp-bridge-head i { width: 6px; height: 6px; border-radius: 50%; background: #8a8a8a; }
+.hz-cp-bridge.is-on .hz-cp-bridge-head i { background: #51d88a; box-shadow: 0 0 8px rgba(81, 216, 138, .5); }
+.hz-cp-bridge.is-bad .hz-cp-bridge-head i { background: #ff7a7a; }
+.hz-cp-bridge p { margin: 0; color: var(--muted); font-size: 0.58rem; line-height: 1.45; }
+.hz-cp-bridge code { padding: 1px 4px; border-radius: 4px; background: color-mix(in srgb, var(--panel) 70%, transparent); font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: .92em; }
+.hz-cp-bridge-row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 5px; }
+.hz-cp-bridge-row input {
+  min-width: 0;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid color-mix(in srgb, var(--border) 85%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--panel) 50%, transparent);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.6rem;
+}
+.hz-cp-bridge-row button,
+.hz-cp-bridge-foot button {
+  min-height: 28px;
+  padding: 0 9px;
+  border: 1px solid color-mix(in srgb, var(--border) 85%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--panel) 44%, transparent);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.6rem;
+  cursor: pointer;
+}
+.hz-cp-bridge-row button { border-color: color-mix(in srgb, #b79bff 42%, var(--border)); background: color-mix(in srgb, #b79bff 15%, transparent); }
+.hz-cp-bridge-row button:hover,
+.hz-cp-bridge-foot button:hover { border-color: color-mix(in srgb, #b79bff 55%, var(--border)); }
+.hz-cp-bridge-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.hz-cp-bridge-foot button { min-height: 24px; color: var(--muted); font-size: 0.56rem; }
+.hz-cp-bridge-foot span { color: var(--muted); font-size: 0.54rem; text-align: right; }
+.hz-cp-action {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 7px 8px;
+  border: 1px solid color-mix(in srgb, #b79bff 26%, var(--border));
+  border-radius: 10px;
+  background: color-mix(in srgb, #b79bff 7%, transparent);
+}
+.hz-cp-action-copy { flex: 1; min-width: 0; color: var(--muted); font-size: 0.56rem; }
+.hz-cp-action-status { color: var(--muted); font-size: 0.54rem; text-align: right; }
+.hz-cp-action.is-done { opacity: .62; }
+.hz-cp-action.is-bad { border-color: color-mix(in srgb, #ff7a7a 45%, var(--border)); }
+.hz-cp-run {
+  flex: none;
+  min-height: 27px;
+  padding: 0 10px;
+  border: 1px solid color-mix(in srgb, #b79bff 42%, var(--border));
+  border-radius: 8px;
+  background: color-mix(in srgb, #b79bff 16%, transparent);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.6rem;
+  cursor: pointer;
+}
+.hz-cp-run:hover { border-color: color-mix(in srgb, #b79bff 65%, var(--border)); }
+.hz-cp-run:disabled { opacity: .6; cursor: default; }
+@media (max-width: 520px) {
+  .hz-cp-bridge-row { grid-template-columns: 1fr; }
+  .hz-cp-bridge-foot { align-items: flex-start; flex-direction: column; }
+  .hz-cp-bridge-foot span { text-align: left; }
+}
 
 </style>
   <style data-inlined="control.css">
@@ -16281,7 +16411,12 @@ window.hazeOSBridge = {
         ? "Account sign-in unavailable"
         : "Sign in to save your Haze";
     accountBtn.setAttribute("aria-label", accountBtn.title);
-    accountAvatar.textContent = signed ? initialOf(user) : "?";
+    if (signed) {
+      accountAvatar.textContent = initialOf(user);
+    } else {
+      accountAvatar.innerHTML =
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.2"/><path d="M5.5 19c1-3.2 3.4-5 6.5-5s5.5 1.8 6.5 5"/></svg>';
+    }
     if (authTitle) authTitle.textContent = signed ? "Your Haze" : "Sign in to Haze";
     if (signin && signinHref) signin.setAttribute("href", signinHref);
     if (authProviders) authProviders.hidden = state.unavailable;
@@ -17334,10 +17469,125 @@ runBoot(false);
     "Never invent features Haze does not have. Do not ask for secrets. Never mention this instruction text."
   ].join(" ");
 
-  const ENDPOINTS = [
-    { path: "/ai/openrouter", model: "openai/gpt-oss-20b", label: "Haze model" },
-    { path: "/ai/relay", model: "openai-fast", label: "Haze free model" },
-  ];
+  // Copilot shares the AI tab's real provider stack instead of a separate
+  // free endpoint. The AI tab stores its selection in haze-ai-pref, so the
+  // model picked there answers here too. Hosted relays enforce sign-in and
+  // the daily quota on the server, exactly like the AI tab.
+  const AI_PREF_KEY = "haze-ai-pref";
+  const AI_PROVIDERS = {
+    free: { path: "/ai/openrouter", fallback: "openai/gpt-oss-20b" },
+    nvidia: { path: "/ai/openrouter", fallback: "nvidia/nemotron-3-ultra-550b-a55b:free" },
+    premium: { path: "/ai/openrouter", fallback: "anthropic/claude-fable-5.2", premium: true },
+    google: { path: "/ai/gemini", fallback: "gemini-3.5-flash" },
+  };
+  const AI_MODEL_NAMES = {
+    "openai/gpt-oss-20b": "OpenAI GPT-OSS 20B",
+    "openai/gpt-oss-120b": "OpenAI GPT-OSS 120B",
+    "gemini-3.5-flash": "Gemini 3.5 Flash",
+    "gemini-3.1-flash-lite": "Gemini 3.1 Flash Lite",
+    "gemini-3.1-pro-preview": "Gemini 3.1 Pro",
+  };
+
+  function aiPref() {
+    try {
+      return JSON.parse(localStorage.getItem(AI_PREF_KEY) || "{}") || {};
+    } catch {
+      return {};
+    }
+  }
+
+  function modelLabel(id) {
+    if (AI_MODEL_NAMES[id]) return AI_MODEL_NAMES[id];
+    const tail = String(id || "").split("/").pop().replace(/:free$/, "").replace(/[-_]+/g, " ").trim();
+    return tail.replace(/\b[a-z]/g, (letter) => letter.toUpperCase()) || "Haze AI";
+  }
+
+  function aiEndpoints() {
+    const pref = aiPref();
+    const pid = String(pref.provider || "free");
+    const chosen = AI_PROVIDERS[pid];
+    const list = [];
+    const seen = new Set();
+    const add = (endpoint) => {
+      if (!endpoint?.path || !endpoint.model) return;
+      const key = endpoint.path + "|" + endpoint.model;
+      if (seen.has(key)) return;
+      seen.add(key);
+      list.push(endpoint);
+    };
+    if (chosen) {
+      const model = clean(pref[pid], 96) || chosen.fallback;
+      add({ path: chosen.path, model, label: modelLabel(model), premium: !!chosen.premium });
+    }
+    // The AI tab's free shelf, used only when the selected model is unavailable.
+    add({ path: "/ai/gemini", model: "gemini-3.5-flash", label: "Gemini 3.5 Flash" });
+    add({ path: "/ai/openrouter", model: "openai/gpt-oss-20b", label: "OpenAI GPT-OSS 20B" });
+    return list;
+  }
+
+  const ACTION_PROMPT = [
+    "You can perform one action for the user when they explicitly ask for it.",
+    "When an action would help, end the reply with exactly one fenced block and nothing after it:",
+    "```haze-action",
+    '{"type":"open_url","url":"https://www.youtube.com/","label":"Open YouTube"}',
+    "```",
+    "Allowed types: open_url (http or https only), open_view (home, apps, games, music, ai, chat, settings, terminal, lab, library), new_tab, close_tab, search (query), and local.",
+    'A local action looks like {"type":"local","action":"open_app","app":"notepad","label":"Open Notepad"}. Local actions are limited to open_url, open_app (notepad, calculator, explorer, settings, terminal), open_folder (downloads, desktop, documents) and lock.',
+    "Only propose an action the user explicitly asked for. Use only a URL the user gave or a well-known site they named. Never say the action is already done; the user confirms it."
+  ].join("\n");
+
+  const ACTION_SITES = {
+    youtube: "https://www.youtube.com/",
+    yt: "https://www.youtube.com/",
+    discord: "https://discord.com/app",
+    spotify: "https://open.spotify.com/",
+    google: "https://www.google.com/",
+    gmail: "https://mail.google.com/",
+    github: "https://github.com/",
+    reddit: "https://www.reddit.com/",
+    twitch: "https://www.twitch.tv/",
+    x: "https://x.com/",
+    twitter: "https://x.com/",
+    instagram: "https://www.instagram.com/",
+    tiktok: "https://www.tiktok.com/",
+    roblox: "https://www.roblox.com/",
+    wikipedia: "https://www.wikipedia.org/",
+    netflix: "https://www.netflix.com/",
+    chatgpt: "https://chatgpt.com/",
+    duckduckgo: "https://duckduckgo.com/",
+  };
+
+  const ACTION_VIEWS = {
+    home: "home",
+    apps: "apps",
+    games: "games",
+    arcade: "games",
+    music: "music",
+    ai: "ai",
+    chat: "chat",
+    settings: "settings",
+    terminal: "terminal",
+    lab: "lab",
+    library: "library",
+  };
+
+  const ACTION_APPS = {
+    notepad: "Notepad",
+    calculator: "Calculator",
+    explorer: "File Explorer",
+    settings: "Settings",
+    terminal: "Terminal",
+  };
+
+  const ACTION_FOLDERS = {
+    downloads: "Downloads",
+    desktop: "Desktop",
+    documents: "Documents",
+  };
+
+  const BRIDGE_DEFAULT = "http://127.0.0.1:8799";
+  const BRIDGE_URL_KEY = "haze-bridge-url";
+  const BRIDGE_TOKEN_KEY = "haze-bridge-token";
 
   const state = {
     open: false,
@@ -17616,7 +17866,7 @@ runBoot(false);
     body.append(who, bubble, note);
     row.append(avatar, body);
     messagesEl.appendChild(row);
-    return { row, bubble, note };
+    return { row, bubble, note, body };
   }
 
   function updateAssistant(message, text, note, streaming) {
@@ -17669,6 +17919,7 @@ runBoot(false);
     return [
       { role: "system", content: SYSTEM_PROMPT },
       { role: "system", content: "Current Haze shell context (JSON):\n" + JSON.stringify(context) },
+      { role: "system", content: ACTION_PROMPT },
       ...state.messages.slice(-8).map((message) => ({ role: message.role, content: message.content })),
     ];
   }
@@ -17705,17 +17956,24 @@ runBoot(false);
   }
 
   async function requestAnswer() {
+    let firstError = null;
     let lastError = null;
-    for (const endpoint of ENDPOINTS) {
+    const endpoints = aiEndpoints();
+    for (const endpoint of endpoints) {
       const controller = new AbortController();
       state.controller = controller;
       const timer = setTimeout(() => controller.abort(), 120000);
       let partial = "";
       try {
-        const response = await fetch(api(endpoint.path), {
+        const response = await fetch(endpoint.url || api(endpoint.path), {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ model: endpoint.model, messages: buildMessages(), stream: true }),
+          body: JSON.stringify({
+            model: endpoint.model,
+            messages: buildMessages(),
+            stream: true,
+            ...(endpoint.premium ? { max_tokens: 512 } : {}),
+          }),
           signal: controller.signal,
         });
         if (!response.ok) {
@@ -17727,13 +17985,44 @@ runBoot(false);
           } catch {}
           throw new Error(String(detail || "HTTP " + response.status).slice(0, 220));
         }
-        const text = await readStream(response, (value) => {
-          partial = value;
-          if (state.pending) updateAssistant(state.pending, value, "", true);
-        });
-        if (text.trim()) return { text: text.trim(), note: endpoint.label };
+        const type = response.headers.get("content-type") || "";
+        let text = "";
+        if (type.includes("text/event-stream")) {
+          text = await readStream(response, (value) => {
+            partial = value;
+            if (state.pending) updateAssistant(state.pending, value, "", true);
+          });
+        } else {
+          // Some providers answer a streaming request with one JSON document or
+          // plain text; accept that instead of returning an empty answer.
+          const raw = await response.text();
+          try {
+            const parsed = JSON.parse(raw);
+            text =
+              parsed?.choices?.[0]?.message?.content ||
+              parsed?.choices?.[0]?.text ||
+              parsed?.output_text ||
+              raw;
+          } catch {
+            text = raw;
+          }
+          partial = text;
+          if (state.pending) updateAssistant(state.pending, text, "", false);
+        }
+        if (text.trim()) {
+          const parsed = extractAction(text);
+          const cleanText = parsed.text.trim();
+          if (cleanText || parsed.action) {
+            return {
+              text: cleanText || "I can do that — confirm the action below.",
+              note: endpoint.label,
+              action: parsed.action,
+            };
+          }
+        }
         throw new Error("The model returned an empty answer.");
       } catch (error) {
+        if (!firstError) firstError = error;
         lastError = error;
         if (error?.name === "AbortError") {
           error.partial = partial;
@@ -17749,7 +18038,7 @@ runBoot(false);
         if (state.controller === controller) state.controller = null;
       }
     }
-    throw lastError || new Error("No model answered.");
+    throw firstError || lastError || new Error("No model answered.");
   }
 
   function localPick(ctx) {
@@ -17757,30 +18046,306 @@ runBoot(false);
     return "**" + pick.name + "** — " + pick.blurb;
   }
 
-  function localAnswer(question, ctx) {
-    const q = String(question || "").toLowerCase();
-    if (/overview|what.*doing|summar|context|next move/.test(q)) {
-      let answer = "You're in **" + ctx.viewLabel + "** with **" + ctx.tabs.length +
-        (ctx.tabs.length === 1 ? " tab" : " tabs") + "** open. " +
-        (ctx.adblock ? "The shield is on" : "The shield is off") +
-        (ctx.focus ? ", focus mode is on" : "") + ".";
-      if (ctx.games.length) answer += " I can see " + ctx.games.length + " games in the arcade.";
-      if (ctx.music) answer += " You're playing **" + ctx.music + "**.";
-      return answer + " Next move: " + localPick(ctx);
+  function httpUrl(value) {
+    try {
+      const url = new URL(String(value || "").trim());
+      return /^https?:$/.test(url.protocol) ? url.href : "";
+    } catch {
+      return "";
     }
-    if (/why|unique|different|use it|reason/.test(q)) {
-      return "Haze is not another start page. It is **one tab for the whole internet**: browser tabs, apps, games, music, AI, chat and a terminal sit in the same workspace. The Copilot can use that workspace as context, and the ad blocker, tunnel, focus mode and account sync are built in instead of bolted on. Start with **Games → Surprise me** if you want the shortest proof.";
+  }
+
+  function normalizeAction(raw) {
+    if (!raw || typeof raw !== "object") return null;
+    const type = clean(raw.type, 24).toLowerCase();
+    if (type === "open_url") {
+      const url = httpUrl(raw.url);
+      return url ? { type, url, label: clean(raw.label, 60) || "Open link" } : null;
     }
-    if (/focus|plan|productiv|30|minute/.test(q)) {
-      return "Try a **30-minute Haze focus block**: turn on Focus mode, put today's one task in the todo widget, and give the timer 25 minutes. Use the last five to write the next step in notes. If a tab is not part of the task, close it instead of parking it.";
+    if (type === "open_view") {
+      const view = ACTION_VIEWS[clean(raw.view, 24).toLowerCase()];
+      return view ? { type, view, label: clean(raw.label, 60) || "Open " + view } : null;
     }
-    if (/theme|look|wallpaper|cozy|appearance/.test(q)) {
-      return "Open **Settings → Theme** and try the white theme against the black default. Add a gradient wallpaper and turn on blur if you want the workspace to feel softer. Your choice syncs when you sign in.";
+    if (type === "new_tab") return { type, label: clean(raw.label, 60) || "New tab" };
+    if (type === "close_tab") return { type, label: clean(raw.label, 60) || "Close this tab" };
+    if (type === "search") {
+      const query = clean(raw.query, 200);
+      return query ? { type, query, label: clean(raw.label, 60) || "Search for " + query.slice(0, 38) } : null;
     }
-    if (/good|best|pick|recommend|choose|which|what should/.test(q)) {
-      return "My pick: " + localPick(ctx) + " If you want a second option, open **Apps** and pick the first tool that matches the task in front of you.";
+    if (type === "local") {
+      const action = clean(raw.action, 24).toLowerCase();
+      if (action === "open_url") {
+        const url = httpUrl(raw.url);
+        return url ? { type, action, url, label: clean(raw.label, 60) || "Open link on laptop" } : null;
+      }
+      if (action === "open_app") {
+        const app = clean(raw.app, 24).toLowerCase();
+        return ACTION_APPS[app]
+          ? { type, action, app, label: clean(raw.label, 60) || "Open " + ACTION_APPS[app] }
+          : null;
+      }
+      if (action === "open_folder") {
+        const folder = clean(raw.folder, 24).toLowerCase();
+        return ACTION_FOLDERS[folder]
+          ? { type, action, folder, label: clean(raw.label, 60) || "Open " + ACTION_FOLDERS[folder] }
+          : null;
+      }
+      if (action === "lock") return { type, action, label: "Lock this laptop" };
     }
-    return "I can help you choose what to open, plan a focus block, or explain what is in this workspace. " + localPick(ctx);
+    return null;
+  }
+
+  function extractAction(text) {
+    const value = String(text || "");
+    const tagged = value.match(/```haze-action\s*([\s\S]*?)```/i);
+    if (tagged) {
+      let action = null;
+      try { action = normalizeAction(JSON.parse(tagged[1].trim())); } catch { action = null; }
+      return { text: value.replace(tagged[0], "").trim(), action };
+    }
+    const generic = value.match(/```json\s*([\s\S]*?)```/i);
+    if (generic) {
+      try {
+        const action = normalizeAction(JSON.parse(generic[1].trim()));
+        if (action) return { text: value.replace(generic[0], "").trim(), action };
+      } catch {}
+    }
+    return { text: value, action: null };
+  }
+
+  function inferAction(question) {
+    const raw = String(question || "").trim();
+    if (!raw) return null;
+    const q = raw.toLowerCase().replace(/[.!?]+$/, "");
+    const open = q.match(/^(?:please\s+|can you\s+|could you\s+|will you\s+)?open\s+(?:the\s+)?(.+)$/);
+    if (open) {
+      const target = open[1]
+        .replace(/\s+on\s+(?:my|this)\s+laptop$/, "")
+        .replace(/\s+(?:in a new tab|in a tab|for me|please)$/, "")
+        .trim();
+      if (ACTION_VIEWS[target]) return { type: "open_view", view: ACTION_VIEWS[target], label: "Open " + target };
+      if (ACTION_APPS[target]) return { type: "local", action: "open_app", app: target, label: "Open " + ACTION_APPS[target] };
+      if (ACTION_SITES[target]) return { type: "open_url", url: ACTION_SITES[target], label: "Open " + target };
+      const inline = target.match(/https?:\/\/\S+/);
+      if (inline) {
+        const url = httpUrl(inline[0]);
+        if (url) return { type: "open_url", url, label: "Open link" };
+      }
+    }
+    if (/^(?:new tab|open a new tab|open new tab)$/.test(q)) return { type: "new_tab", label: "New tab" };
+    if (/^close (?:this |the )?tab$/.test(q)) return { type: "close_tab", label: "Close this tab" };
+    const search = q.match(/^(?:search|look up|google)\s+(?:for\s+)?(.+)$/);
+    if (search) {
+      const query = search[1].trim();
+      return query ? { type: "search", query, label: "Search for " + query.slice(0, 38) } : null;
+    }
+    return null;
+  }
+
+  function openBrowserUrl(url) {
+    if (window.hazeBrowser && typeof window.hazeBrowser.openUrl === "function") {
+      window.hazeBrowser.openUrl(url);
+      return true;
+    }
+    if (typeof window.hazeLaunch === "function") {
+      window.hazeLaunch(url);
+      return true;
+    }
+    return false;
+  }
+
+  function switchView(view) {
+    if (typeof window.hazeBrowser?.go === "function") {
+      window.hazeBrowser.go(view);
+      return true;
+    }
+    if (typeof window.hazeGo === "function") {
+      window.hazeGo(view);
+      return true;
+    }
+    const dock = document.querySelector('.hz-dock-app[data-dock-view="' + view + '"]');
+    if (dock) { dock.click(); return true; }
+    return false;
+  }
+
+  async function executeAction(action) {
+    if (!action) return { ok: false, message: "Nothing to run." };
+    if (action.type === "open_url") {
+      return openBrowserUrl(action.url)
+        ? { ok: true, message: "Opened in a new tab" }
+        : { ok: false, message: "The browser is not ready." };
+    }
+    if (action.type === "open_view") {
+      return switchView(action.view)
+        ? { ok: true, message: "Switched view" }
+        : { ok: false, message: "That view is not available." };
+    }
+    if (action.type === "new_tab") {
+      if (typeof window.hazeBrowser?.newTab === "function") {
+        window.hazeBrowser.newTab();
+        return { ok: true, message: "New tab" };
+      }
+      return { ok: false, message: "The browser is not ready." };
+    }
+    if (action.type === "close_tab") {
+      const active = window.hazeBrowser?.active?.();
+      if (active && typeof window.hazeBrowser?.closeTab === "function") {
+        window.hazeBrowser.closeTab(active.id);
+        return { ok: true, message: "Tab closed" };
+      }
+      return { ok: false, message: "No active tab." };
+    }
+    if (action.type === "search") {
+      const engine = document.getElementById("sj-search-engine")?.value || "https://duckduckgo.com/?q=%s";
+      const url = httpUrl(engine.replace("%s", encodeURIComponent(action.query)));
+      return url && openBrowserUrl(url)
+        ? { ok: true, message: "Search opened" }
+        : { ok: false, message: "Could not open that search." };
+    }
+    if (action.type === "local") return runLocal(action);
+    return { ok: false, message: "Unknown action." };
+  }
+
+  async function runLocal(action) {
+    if (!bridgeToken()) {
+      showBridge();
+      return { ok: false, message: "Connect the laptop bridge first." };
+    }
+    const payload = { action: action.action };
+    if (action.action === "open_url") payload.url = action.url;
+    if (action.action === "open_app") payload.app = action.app;
+    if (action.action === "open_folder") payload.folder = action.folder;
+    const result = await bridgeFetch("/act", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (!result.ok) {
+      return { ok: false, message: result.data?.error || result.error || "The bridge refused that action." };
+    }
+    return { ok: true, message: result.data?.message || "Done on this laptop." };
+  }
+
+  function renderAction(message, action) {
+    if (!message?.body || !action || message.body.querySelector(".hz-cp-action")) return;
+    const card = document.createElement("div");
+    card.className = "hz-cp-action";
+    const copy = document.createElement("span");
+    copy.className = "hz-cp-action-copy";
+    copy.textContent = action.type === "local" ? "Local action" : "Browser action";
+    const run = document.createElement("button");
+    run.type = "button";
+    run.className = "hz-cp-run";
+    run.textContent = action.label || "Run";
+    const status = document.createElement("span");
+    status.className = "hz-cp-action-status";
+    card.append(copy, run, status);
+    run.addEventListener("click", async () => {
+      run.disabled = true;
+      status.textContent = "Working…";
+      const result = await executeAction(action);
+      run.disabled = false;
+      card.classList.toggle("is-done", result.ok);
+      card.classList.toggle("is-bad", !result.ok);
+      status.textContent = result.message || "";
+      run.textContent = result.ok ? "Done" : (action.label || "Try again");
+      if (result.ok && action.type !== "local") setTimeout(closePanel, 450);
+    });
+    message.body.appendChild(card);
+    scrollToBottom();
+  }
+
+  function bridgeUrl() {
+    return (stored(BRIDGE_URL_KEY) || BRIDGE_DEFAULT).replace(/\/+$/, "");
+  }
+
+  function bridgeToken() {
+    return stored(BRIDGE_TOKEN_KEY);
+  }
+
+  function loopbackUrl(value) {
+    try {
+      const url = new URL(String(value || "").trim());
+      if (!/^https?:$/.test(url.protocol)) return "";
+      if (!["127.0.0.1", "localhost", "[::1]"].includes(url.hostname)) return "";
+      return url.origin;
+    } catch {
+      return "";
+    }
+  }
+
+  async function bridgeFetch(path, options = {}) {
+    const base = loopbackUrl(bridgeUrl());
+    if (!base) return { ok: false, status: 0, error: "Bridge address must be loopback." };
+    const token = bridgeToken();
+    const headers = { ...(options.headers || {}) };
+    if (token) headers.Authorization = "Bearer " + token;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 4000);
+    try {
+      const response = await fetch(base + path, {
+        ...options,
+        headers,
+        signal: controller.signal,
+        cache: "no-store",
+      });
+      let data = null;
+      try { data = await response.json(); } catch {}
+      return { ok: response.ok, status: response.status, data };
+    } catch (error) {
+      return {
+        ok: false,
+        status: 0,
+        error: String(error?.name === "AbortError" ? "The bridge did not answer." : error?.message || error),
+      };
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  function setBridgeState(kind, text) {
+    const bridge = $("hz-cp-bridge");
+    const status = $("hz-cp-bridge-status");
+    if (!bridge) return;
+    bridge.classList.toggle("is-on", kind === "on");
+    bridge.classList.toggle("is-bad", kind === "bad");
+    if (status) {
+      status.textContent = "";
+      const dot = document.createElement("i");
+      status.append(dot, document.createTextNode(text));
+    }
+  }
+
+  async function checkBridge() {
+    if (!bridgeToken()) {
+      setBridgeState("off", "Not connected");
+      return false;
+    }
+    const result = await bridgeFetch("/health");
+    if (result.ok && result.data?.ok) {
+      setBridgeState("on", "Connected" + (result.data.platform ? " · " + result.data.platform : ""));
+      return true;
+    }
+    setBridgeState("bad", "No bridge at that address");
+    return false;
+  }
+
+  function showBridge() {
+    const bridge = $("hz-cp-bridge");
+    if (!bridge) return;
+    const urlInput = $("hz-cp-bridge-url");
+    if (urlInput && !urlInput.value) urlInput.value = bridgeUrl();
+    bridge.hidden = false;
+    $("hz-cp-laptop")?.setAttribute("aria-expanded", "true");
+    if (bridgeToken()) checkBridge();
+    setTimeout(() => $("hz-cp-bridge-token")?.focus(), 30);
+  }
+
+  function hideBridge() {
+    const bridge = $("hz-cp-bridge");
+    if (!bridge) return;
+    bridge.hidden = true;
+    $("hz-cp-laptop")?.setAttribute("aria-expanded", "false");
   }
 
   function submitQuestion(question, shown) {
@@ -17798,7 +18363,9 @@ runBoot(false);
     scrollToBottom();
     requestAnswer()
       .then((result) => {
+        const action = result.action || inferAction(text);
         updateAssistant(pending, result.text, result.note || "", false);
+        if (action) renderAction(pending, action);
         state.messages.push({ role: "assistant", content: result.text });
       })
       .catch((error) => {
@@ -17807,8 +18374,13 @@ runBoot(false);
           updateAssistant(pending, partial ? partial + "\n\n**Stopped.**" : "Stopped.", "", false);
           return;
         }
-        const fallback = localAnswer(text, state.context);
-        updateAssistant(pending, fallback, "Quick local take — the live model is unavailable right now.", false);
+        const inferred = inferAction(text);
+        const detail = String(error?.message || "No model answered.").slice(0, 240);
+        const fallback = inferred && /^(?:please\s+|can you\s+|could you\s+|will you\s+)?(?:open|new tab|close|search|look up|google)\b/i.test(text)
+          ? "Haze AI didn't answer: " + detail + " The action below is still ready if you want it."
+          : "Haze AI didn't answer: " + detail;
+        updateAssistant(pending, fallback, "Live model unavailable", false);
+        if (inferred) renderAction(pending, inferred);
         state.messages.push({ role: "assistant", content: fallback });
       })
       .finally(() => {
@@ -17827,6 +18399,7 @@ runBoot(false);
     renderOverview();
     renderSuggestions();
     if (state.messages.length === 0) renderOverview();
+    if (bridgeToken()) checkBridge();
     const ask = options && options.ask;
     setTimeout(() => {
       if (ask) submitQuestion(ask);
@@ -18006,6 +18579,55 @@ runBoot(false);
       closeWhy();
       goToView("home");
       setTimeout(() => $("sj-address")?.focus(), 120);
+    }
+  });
+
+  $("hz-cp-laptop")?.addEventListener("click", () => {
+    const bridge = $("hz-cp-bridge");
+    if (!bridge) return;
+    if (bridge.hidden) showBridge();
+    else hideBridge();
+  });
+
+  $("hz-cp-bridge-save")?.addEventListener("click", async () => {
+    const note = $("hz-cp-bridge-note");
+    const base = loopbackUrl($("hz-cp-bridge-url")?.value || "");
+    if (!base) {
+      if (note) note.textContent = "Use a loopback address, such as http://127.0.0.1:8799.";
+      setBridgeState("bad", "Invalid address");
+      return;
+    }
+    const token = ($("hz-cp-bridge-token")?.value || "").trim();
+    try {
+      localStorage.setItem(BRIDGE_URL_KEY, base);
+      if (token) localStorage.setItem(BRIDGE_TOKEN_KEY, token);
+      else localStorage.removeItem(BRIDGE_TOKEN_KEY);
+    } catch {}
+    if ($("hz-cp-bridge-token")) $("hz-cp-bridge-token").value = "";
+    const ok = await checkBridge();
+    if (note) note.textContent = ok
+      ? "Connected. The token stays in this browser."
+      : "No bridge answered. Start it and try again.";
+    if (!ok && !token) setBridgeState("off", "Token required");
+  });
+
+  $("hz-cp-bridge-test")?.addEventListener("click", async () => {
+    const note = $("hz-cp-bridge-note");
+    if (!bridgeToken()) {
+      if (note) note.textContent = "Paste the token first.";
+      return;
+    }
+    const result = await bridgeFetch("/act", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "ping" }),
+    });
+    if (result.ok && result.data?.ok) {
+      if (note) note.textContent = "Bridge answered. Ready for actions.";
+      setBridgeState("on", "Connected" + (result.data.platform ? " · " + result.data.platform : ""));
+    } else {
+      if (note) note.textContent = result.data?.error || result.error || "The bridge refused the test.";
+      setBridgeState("bad", "Test failed");
     }
   });
 
@@ -24359,12 +24981,12 @@ window.hazeOS.vm = {
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9 4.5v15"/><path d="M6 8h.01M6 12h.01"/></svg>
       </button>
       <div class="hzb-tabs" id="hzb-tabs" role="tablist" aria-label="Browser tabs"></div>
-      <button class="hzb-new" id="hzb-new" type="button" title="New tab" aria-label="New tab">+</button>
+      <button class="hzb-new" id="hzb-new" type="button" title="New tab" aria-label="New tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M12 5.5v13M5.5 12h13"/></svg></button>
       <button class="hzb-ic-btn" id="hzb-apps" type="button" title="Apps, AI and games" aria-label="Open apps">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1.6"/><rect x="14" y="3.5" width="6.5" height="6.5" rx="1.6"/><rect x="3.5" y="14" width="6.5" height="6.5" rx="1.6"/><rect x="14" y="14" width="6.5" height="6.5" rx="1.6"/></svg>
       </button>
       <button class="hzb-copilot-btn" id="hzb-copilot" type="button" title="Ask Haze Copilot (Alt+J)" aria-label="Open Haze Copilot" aria-haspopup="dialog" aria-expanded="false" aria-controls="hz-copilot">
-        <span class="hzb-copilot-spark" aria-hidden="true">✦</span>
+        <span class="hzb-copilot-spark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H9l-5 4v-4.2A2.5 2.5 0 0 1 4 14V6.5Z"/></svg></span>
         <span class="hzb-copilot-label">Ask</span>
         <kbd>⌥J</kbd>
       </button>
@@ -24496,8 +25118,25 @@ window.hazeOS.vm = {
         <strong>Ask Haze</strong>
       </span>
       <div class="hz-cp-head-actions">
+        <button class="hz-cp-mini" id="hz-cp-laptop" type="button" title="Connect this laptop" aria-label="Connect this laptop" aria-expanded="false">▭</button>
         <button class="hz-cp-mini" id="hz-cp-new" type="button" title="New chat" aria-label="New chat">+</button>
         <button class="hz-cp-mini" id="hz-cp-close" type="button" title="Close" aria-label="Close Haze Copilot">×</button>
+      </div>
+    </div>
+    <div class="hz-cp-bridge" id="hz-cp-bridge" hidden>
+      <div class="hz-cp-bridge-head">
+        <strong>Laptop bridge</strong>
+        <span id="hz-cp-bridge-status"><i></i>Not connected</span>
+      </div>
+      <p>Run <code>node haze-agent/agent.mjs</code> on this computer, then paste the token it prints. The token stays in this browser.</p>
+      <div class="hz-cp-bridge-row">
+        <input id="hz-cp-bridge-url" type="text" value="http://127.0.0.1:8799" spellcheck="false" aria-label="Bridge address" />
+        <input id="hz-cp-bridge-token" type="password" placeholder="Bridge token" autocomplete="off" aria-label="Bridge token" />
+        <button id="hz-cp-bridge-save" type="button">Connect</button>
+      </div>
+      <div class="hz-cp-bridge-foot">
+        <button id="hz-cp-bridge-test" type="button">Test bridge</button>
+        <span id="hz-cp-bridge-note">Opens URLs, apps and folders only.</span>
       </div>
     </div>
     <div class="hz-cp-scroll" id="hz-cp-scroll">
@@ -25902,6 +26541,14 @@ button { -webkit-tap-highlight-color: transparent; }
 
 .g-badge.ext { border-color: rgba(215, 255, 114, 0.34); color: var(--lime); }
 
+.g-badge.rank {
+  border-color: rgba(215, 255, 114, 0.55);
+  background: var(--lime);
+  color: #0b0d05;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
 .g-badge.ext::before {
   content: &quot;&quot;;
   width: 4px;
@@ -26367,8 +27014,29 @@ button { -webkit-tap-highlight-color: transparent; }
       var FAVS_KEY = &quot;haze-games-favs&quot;;
       var PAGE_KEY = &quot;haze-games-page&quot;;
       var PER_PAGE = 36;
+      // Curated &quot;most popular&quot; picks, resolved against the live catalog by id
+      // first and name second so a renamed entry still shows up.
+      var POPULAR = [
+        { id: &quot;435&quot;, name: &quot;A Small World Cup&quot; },
+        { id: &quot;58&quot;, name: &quot;1v1.LoL&quot; },
+        { id: &quot;33&quot;, name: &quot;Retro Bowl&quot; },
+        { id: &quot;198&quot;, name: &quot;Slope&quot; },
+        { id: &quot;177&quot;, name: &quot;Run 3&quot; },
+        { id: &quot;181&quot;, name: &quot;Minecraft 1.8.8&quot; },
+        { id: &quot;851&quot;, name: &quot;Grand Theft Auto 3&quot; },
+        { id: &quot;38&quot;, name: &quot;Five Nights at Freddy's&quot; },
+        { id: &quot;82&quot;, name: &quot;Cookie Clicker&quot; },
+        { id: &quot;114&quot;, name: &quot;2048&quot; },
+        { id: &quot;96&quot;, name: &quot;Moto X3M&quot; },
+        { id: &quot;173&quot;, name: &quot;Drift Hunters&quot; },
+        { id: &quot;272&quot;, name: &quot;Basketball Stars&quot; },
+        { id: &quot;10&quot;, name: &quot;Temple Run 2&quot; },
+        { id: &quot;90&quot;, name: &quot;Granny&quot; },
+        { id: &quot;75&quot;, name: &quot;Bloons TD 5&quot; }
+      ];
       var zones = [];
       var games = [];
+      var popular = [];
       var sections = document.getElementById(&quot;g-sections&quot;);
       var status = document.getElementById(&quot;g-status&quot;);
       var count = document.getElementById(&quot;g-count&quot;);
@@ -26462,6 +27130,25 @@ button { -webkit-tap-highlight-color: transparent; }
         document.getElementById(&quot;g-hero-play&quot;).onclick = function () { openGame(g); };
       }
 
+      function buildPopular() {
+        var byName = {};
+        for (var i = 0; i < games.length; i++) {
+          var key = String(games[i].name || &quot;&quot;).trim().toLowerCase();
+          if (key &amp;&amp; !byName[key]) byName[key] = games[i];
+        }
+        var out = [];
+        var seen = {};
+        for (var j = 0; j < POPULAR.length; j++) {
+          var pick = POPULAR[j];
+          var g = byId[pick.id] || byName[pick.name.toLowerCase()];
+          if (g &amp;&amp; !seen[g.id]) {
+            seen[g.id] = true;
+            out.push(g);
+          }
+        }
+        return out;
+      }
+
       function heroStep(d) {
         if (!featured.length) return;
         heroIdx = (heroIdx + d + featured.length) % featured.length;
@@ -26488,6 +27175,7 @@ button { -webkit-tap-highlight-color: transparent; }
 
       function cardHtml(g, meta) {
         var badges = &quot;&quot;;
+        if (meta.rank) badges += '<span class=&quot;g-badge rank&quot;>#' + meta.rank + &quot;</span>&quot;;
         if (g &amp;&amp; g.external) badges += '<span class=&quot;g-badge ext&quot;>WebGPU</span>';
         if (meta.plays > 0) badges += '<span class=&quot;g-badge&quot;>\u25b6 ' + meta.plays + &quot;</span>&quot;;
         if (meta.last) {
@@ -26513,7 +27201,7 @@ button { -webkit-tap-highlight-color: transparent; }
         );
       }
 
-      function section(title, list, clearLabel, rail) {
+      function section(title, list, clearLabel, rail, ranked) {
         var wrap = document.createElement(&quot;div&quot;);
         var h = document.createElement(&quot;div&quot;);
         h.className = &quot;g-section-title&quot;;
@@ -26526,9 +27214,10 @@ button { -webkit-tap-highlight-color: transparent; }
         var recents = recentMap();
         var favs = favList();
         grid.innerHTML = list
-          .map(function (g) {
+          .map(function (g, i) {
             var meta = recents[g.id] || {};
             meta.fav = favs.indexOf(String(g.id)) !== -1;
+            if (ranked) meta.rank = i + 1;
             return cardHtml(g, meta);
           })
           .join(&quot;&quot;);
@@ -26619,8 +27308,11 @@ button { -webkit-tap-highlight-color: transparent; }
         }
         status.hidden = true;
 
-        // recents + favorites strips (only on the unfiltered, first-page view)
+        // most popular + recents + favorites strips (only on the unfiltered view)
         if (!q &amp;&amp; !favMode) {
+          if (popular.length) {
+            sections.appendChild(section(&quot;\u25b2 Most popular&quot;, popular, null, true, true));
+          }
           var recentGames = Object.keys(recents)
             .sort(function (a, b) { return (recents[b].last || 0) - (recents[a].last || 0); })
             .map(function (id) { return byId[id]; })
@@ -26869,6 +27561,7 @@ button { -webkit-tap-highlight-color: transparent; }
           while (featured.length < 7 &amp;&amp; pool.length) {
             featured.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
           }
+          popular = buildPopular();
           heroIdx = 0;
           renderHero();
           render();
