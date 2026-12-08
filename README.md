@@ -10,7 +10,7 @@ Black & white web proxy with a **choice of engine** — **Scramjet v2** (default
 - **`public/haze.svg`** is a full-window frame for `public/haze-site.html`; open the two together, since a lone SVG has nothing to load.
 - A 20×20 pointer, a smaller hotspot and the rest of the black-first UI fit the same workspace.
 
-The Cloudflare manifest points at the bundled `worker.bundle.js`; after editing `worker.js`, run `pnpm install` and `pnpm build:worker` before redeploying. After editing `public/index.html` or any file it inlines, run `pnpm build:single` so `public/haze-site.html` and `public/haze.html` match the source.
+The Cloudflare manifest points at the bundled `worker.bundle.js`; after editing `worker.js`, run `pnpm install` and `pnpm build:worker` before redeploying. After editing `public/index.html` or any file it inlines, run `pnpm build:single` so `public/haze-site.html`, `public/haze.html` and `public/haze.svg` match the source.
 
 ## Run it
 
