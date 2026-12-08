@@ -161,7 +161,13 @@ const extOf = (path) => path.slice(path.lastIndexOf(".")).toLowerCase();
 function dataUri(path) {
   const ext = extOf(path);
   const mime = MIME[ext] || "application/octet-stream";
-  return `data:${mime};base64,${readFileSync(path).toString("base64")}`;
+  /* Text-encoded SVG is normalized to LF so a CRLF checkout builds the same
+     bytes: git may hand back either line ending, but the data URI must not
+     change from machine to machine. Binary assets keep their bytes. */
+  const bytes = ext === ".svg"
+    ? Buffer.from(readFileSync(path, "utf8").replace(/\r\n/g, "\n"), "utf8")
+    : readFileSync(path);
+  return `data:${mime};base64,${bytes.toString("base64")}`;
 }
 
 /* url() in a stylesheet can point at an image a downloaded copy cannot fetch.

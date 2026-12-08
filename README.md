@@ -7,10 +7,10 @@ Black & white web proxy with a **choice of engine** — **Scramjet v2** (default
 - **Haze Copilot** sits beside the browser controls. It reads the Haze shell (active view, tab hostnames, quick links, app/game names, focus/ad-block/tunnel state) and streams answers from the free model routes. Ask **“Which one is good?”** for a specific pick based on where you are, or open it with **Alt+J**. It never claims to read inside proxied sites.
 - **Why Haze?** is a built-in feature tour and live dashboard — a real explanation of what the workspace does instead of a marketing page.
 - **Freebuff account sync** keeps theme, notes, todos, quick links and focus mode across devices when the Cloudflare Worker is configured with Freebuff auth and D1. Other hosts simply hide the account action; Haze still works locally.
-- **`public/haze.svg`** is a self-contained 1200×630 brand card that opens directly in any browser.
+- **`public/haze.svg`** is a full-window frame for `public/haze-site.html`; open the two together, since a lone SVG has nothing to load.
 - A 20×20 pointer, a smaller hotspot and the rest of the black-first UI fit the same workspace.
 
-The Cloudflare manifest points at the bundled `worker.bundle.js`; after editing `worker.js`, run `pnpm install` and `pnpm build:worker` before redeploying.
+The Cloudflare manifest points at the bundled `worker.bundle.js`; after editing `worker.js`, run `pnpm install` and `pnpm build:worker` before redeploying. After editing `public/index.html` or any file it inlines, run `pnpm build:single` so `public/haze-site.html` and `public/haze.html` match the source.
 
 ## Run it
 
