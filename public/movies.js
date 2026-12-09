@@ -18,8 +18,6 @@
    ========================================================================== */
 
 (() => {
-  if (window.hazeMovies) return;
-
   const view = document.querySelector(".view-movies");
   if (!view) return;
 
@@ -110,6 +108,21 @@
   const LABELS = { classics: "films", openflix: "picks", anime: "anime", films: "titles", list: "saved" };
 
   const openflixCatalog = () => (Array.isArray(window.HAZE_OPENFLIX) ? window.HAZE_OPENFLIX : []);
+
+  /* the declaration carried by the archive upload, never an assumption */
+  const OPENFLIX_LICENSES = {
+    ccpd: { label: "Creative Commons Public Domain", note: "declared by this Internet Archive upload" },
+    pdm: { label: "Public Domain Mark 1.0", note: "declared by this Internet Archive upload" },
+    none: { label: "No licence declared", note: "this upload states no licence; the film is still widely listed as public domain" },
+  };
+
+  function openflixLicense(item) {
+    const lic = OPENFLIX_LICENSES[item.license] || OPENFLIX_LICENSES.none;
+    const label = item.licenseUrl
+      ? '<a href="' + esc(item.licenseUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(lic.label) + " ↗</a>"
+      : esc(lic.label);
+    return label + " — " + esc(lic.note) + ". Check before reuse.";
+  }
 
   function readKey() {
     try {
@@ -234,8 +247,8 @@
       badge: row.kind === "Serial" ? "Serial" : "OpenFlix",
       genre: row.genre || "",
       kind: row.kind || "Film",
-      license: row.license || "",
-      attribution: row.attribution || "",
+      license: row.license || "none",
+      licenseUrl: row.licenseUrl || "",
     };
   }
 
@@ -495,7 +508,8 @@
           .map(openflixItem);
         addItems(items, false);
         if (moreBtn) moreBtn.hidden = true;
-        state.total = items.length;
+        /* the shelf total is the catalogue, not the filtered subset */
+        state.total = openflixCatalog().length;
         if (!items.length) {
           setEmpty("<strong>No pick matches “" + esc(state.query) + "”.</strong>Try a genre, or clear the search.");
         }
@@ -547,7 +561,7 @@
           state.source === "classics"
             ? "Showing " + num(state.items.length) + " of " + num(state.total) + " Internet Archive films."
             : state.source === "openflix"
-            ? state.items.length + " of " + num(state.total) + " OpenFlix picks, each with its own licence note."
+            ? "Showing " + state.items.length + " of " + num(state.total) + " OpenFlix picks."
             : state.source === "anime"
             ? "Showing " + num(state.items.length) + " of " + num(state.total) + " anime titles."
             : "Showing " + num(state.items.length) + " of " + num(state.total) + " titles."
@@ -675,21 +689,21 @@
   }
 
   async function renderOpenflixDetail(item, token) {
-    /* a saved row keeps only the basics: take the licence text back from the
+    /* a saved row keeps only the basics: take the licence fields back from the
        catalogue so the credit is never missing */
     const row = openflixCatalog().find((entry) => entry.id === item.id);
     const base = row ? openflixItem(row) : item;
     if (token !== detailToken) return;
+    const playLabel = base.kind === "Serial" ? "▶ Play chapter" : "▶ Play film";
     const actions =
-      '<button type="button" class="is-play" data-mv-play="' + esc(base.id) + '">▶ Play film</button>' +
+      '<button type="button" class="is-play" data-mv-play="' + esc(base.id) + '">' + playLabel + "</button>" +
       saveButton(base) +
       '<a href="https://archive.org/details/' + encodeURIComponent(base.id) + '" target="_blank" rel="noopener noreferrer">Internet Archive page ↗</a>';
     const extra =
       '<div class="mv-section"><h4>Licence and credit</h4>' +
-      '<p class="mv-note">' + esc(base.license || "Licence note comes from OpenFlix.") + "</p>" +
-      '<p class="mv-note">' + esc(base.attribution || "Internet Archive upload; selection from OpenFlix.") +
-      ' Catalogue selection from <a href="https://github.com/AhmedMuraat/OpenFlix" target="_blank" rel="noopener noreferrer">OpenFlix ↗</a>, MIT licence. ' +
-      "Haze checked this Internet Archive copy for a working player." +
+      '<p class="mv-note">' + openflixLicense(base) + "</p>" +
+      '<p class="mv-note">Selection from <a href="https://github.com/AhmedMuraat/OpenFlix" target="_blank" rel="noopener noreferrer">OpenFlix ↗</a>, MIT licence. ' +
+      "The Internet Archive serves this copy, and Haze only embeds its player." +
       "</p></div>";
     sheetBody.innerHTML = heroHtml(base, "", [base.year, base.kind, base.genre], base.overview, [base.genre, base.kind].filter(Boolean), actions, extra);
   }
