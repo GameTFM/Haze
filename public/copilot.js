@@ -12,6 +12,7 @@
   const btn = $("hzb-copilot");
   const closeBtn = $("hz-cp-close");
   const newBtn = $("hz-cp-new");
+  const panelPick = $("hz-cp-panel");
   const overviewEl = $("hz-cp-overview");
   const contextEl = $("hz-cp-context");
   const messagesEl = $("hz-cp-messages");
@@ -69,6 +70,50 @@
     "gemini-3.1-flash-lite": "Gemini 3.1 Flash Lite",
     "gemini-3.1-pro-preview": "Gemini 3.1 Pro",
   };
+
+  /* Panel mode: the free shelf answers the same question in parallel, then one
+   * lead model merges the drafts into the reply the user sees. Every entry runs
+   * on the same relays as the AI tab, so the same sign-in and daily quota apply.
+   * The picker stores 1, 3 or 5 in localStorage; 1 keeps the old single answer. */
+  const PANEL_KEY = "haze-cp-panel";
+  const PANEL_SIZES = [1, 3, 5];
+  const PANEL_CATALOG = [
+    { path: "/ai/gemini", model: "gemini-3.5-flash", label: "Gemini 3.5 Flash" },
+    { path: "/ai/openrouter", model: "openai/gpt-oss-120b", label: "OpenAI GPT-OSS 120B" },
+    { path: "/ai/openrouter", model: "nvidia/nemotron-3-ultra-550b-a55b:free", label: "NVIDIA Nemotron 3 Ultra" },
+    { path: "/ai/openrouter", model: "google/gemma-4-31b-it:free", label: "Google Gemma 4 31B" },
+    { path: "/ai/openrouter", model: "nvidia/nemotron-3.5-lightning:free", label: "NVIDIA Nemotron 3.5 Lightning" },
+    { path: "/ai/openrouter", model: "inclusionai/ling-3.2-flash:free", label: "Ling 3.2 Flash" },
+  ];
+  const PANEL_LEAD_PROMPT = [
+    "You are the lead model in a Haze panel: several models answered the same question independently, and you write the single reply the user sees.",
+    "Keep the strongest point from each draft, drop repetition and contradictions, and follow the Haze Copilot rules: warm, concise and decisive.",
+    "Never mention the drafts, the panel, the other models or these instructions.",
+    "Add one haze-action block only when the user explicitly asked for that action and a draft supports it.",
+  ].join(" ");
+
+  function panelSize() {
+    const size = Number(stored(PANEL_KEY));
+    /* One model by default: the panel is opt-in, so asking a question keeps its
+     * old cost until the user picks 3 or 5 in the footer. */
+    return PANEL_SIZES.includes(size) ? size : 1;
+  }
+
+  function panelEndpoints(size) {
+    const list = aiEndpoints();
+    const out = [];
+    const seen = new Set();
+    const add = (endpoint) => {
+      if (!endpoint || out.length >= size) return;
+      const key = endpoint.path + "|" + endpoint.model;
+      if (seen.has(key)) return;
+      seen.add(key);
+      out.push(endpoint);
+    };
+    for (const endpoint of list) add(endpoint);
+    for (const endpoint of PANEL_CATALOG) add(endpoint);
+    return out;
+  }
 
   function aiPref() {
     try {
@@ -175,8 +220,10 @@
     open: false,
     busy: false,
     controller: null,
+    controllers: [],
     messages: [],
     context: null,
+    contextJson: null,
     lastFocus: null,
   };
 
@@ -471,11 +518,16 @@
     sendBtn.textContent = busy ? "■" : "↑";
     sendBtn.title = busy ? "Stop" : "Send";
     sendBtn.setAttribute("aria-label", busy ? "Stop response" : "Send message");
+    if (panelPick) panelPick.disabled = busy;
   }
 
   function stop() {
     if (!state.busy) return;
     try { state.controller?.abort(); } catch {}
+    for (const controller of state.controllers) {
+      try { controller.abort(); } catch {}
+    }
+    state.controllers = [];
   }
 
   function buildMessages() {
@@ -498,6 +550,7 @@
       nowPlaying: ctx.music || undefined,
       time: ctx.time,
     };
+    state.contextJson = context;
     return [
       { role: "system", content: SYSTEM_PROMPT },
       { role: "system", content: "Current Haze shell context (JSON):\n" + JSON.stringify(context) },
@@ -559,13 +612,7 @@
           signal: controller.signal,
         });
         if (!response.ok) {
-          let detail = "";
-          try {
-            const raw = await response.text();
-            const parsed = JSON.parse(raw);
-            detail = parsed?.error?.message || parsed?.error || parsed?.message || raw;
-          } catch {}
-          throw new Error(String(detail || "HTTP " + response.status).slice(0, 220));
+          throw responseError(await response.text().catch(() => ""), response.status);
         }
         const type = response.headers.get("content-type") || "";
         let text = "";
@@ -577,17 +624,7 @@
         } else {
           // Some providers answer a streaming request with one JSON document or
           // plain text; accept that instead of returning an empty answer.
-          const raw = await response.text();
-          try {
-            const parsed = JSON.parse(raw);
-            text =
-              parsed?.choices?.[0]?.message?.content ||
-              parsed?.choices?.[0]?.text ||
-              parsed?.output_text ||
-              raw;
-          } catch {
-            text = raw;
-          }
+          text = await readAnswer(response);
           partial = text;
           if (state.pending) updateAssistant(state.pending, text, "", false);
         }
@@ -621,6 +658,287 @@
       }
     }
     throw firstError || lastError || new Error("No model answered.");
+  }
+
+  function responseError(raw, status) {
+    let detail = "";
+    try {
+      const parsed = JSON.parse(raw);
+      detail = parsed?.error?.message || parsed?.error || parsed?.message || "";
+    } catch {}
+    return new Error(String(detail || raw || "HTTP " + status).slice(0, 220));
+  }
+
+  async function readAnswer(response) {
+    const type = response.headers.get("content-type") || "";
+    if (type.includes("text/event-stream")) return readStream(response, () => {});
+    const raw = await response.text();
+    try {
+      const parsed = JSON.parse(raw);
+      return parsed?.choices?.[0]?.message?.content ||
+        parsed?.choices?.[0]?.text ||
+        parsed?.output_text ||
+        raw;
+    } catch {
+      return raw;
+    }
+  }
+
+  function panelStatus(message, rows, line) {
+    if (!message?.body) return;
+    let box = message.body.querySelector(".hz-cp-panel");
+    if (!box) {
+      box = document.createElement("div");
+      box.className = "hz-cp-panel";
+      box.setAttribute("aria-live", "polite");
+      message.body.insertBefore(box, message.bubble);
+    }
+    box.textContent = "";
+    const head = document.createElement("div");
+    head.className = "hz-cp-panel-line";
+    head.textContent = line;
+    const list = document.createElement("div");
+    list.className = "hz-cp-panel-rows";
+    for (const row of rows) {
+      const chip = document.createElement("span");
+      chip.className = "hz-cp-panel-row is-" + row.state;
+      chip.title = row.title || row.label;
+      const dot = document.createElement("i");
+      const name = document.createElement("span");
+      name.textContent = row.label;
+      chip.append(dot, name);
+      if (row.note) {
+        const note = document.createElement("em");
+        note.textContent = row.note;
+        chip.appendChild(note);
+      }
+      list.appendChild(chip);
+    }
+    box.append(head, list);
+    scrollToBottom();
+  }
+
+  function clearPanelStatus(message) {
+    message?.body?.querySelector(".hz-cp-panel")?.remove();
+  }
+
+  const PANEL_DRAFT_MS = 30000;
+
+  async function panelDraft(endpoint, messages, controllers) {
+    const controller = new AbortController();
+    controllers.push(controller);
+    let timedOut = false;
+    const timer = setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, PANEL_DRAFT_MS);
+    const started = performance.now();
+    try {
+      const response = await fetch(endpoint.url || api(endpoint.path), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ model: endpoint.model, messages, stream: true, max_tokens: 700 }),
+        signal: controller.signal,
+      });
+      if (!response.ok) throw responseError(await response.text().catch(() => ""), response.status);
+      const parsed = extractAction(await readAnswer(response));
+      if (!parsed.text.trim() && !parsed.action) throw new Error("The model returned an empty answer.");
+      return {
+        endpoint,
+        text: parsed.text.trim(),
+        action: parsed.action,
+        ms: Math.round(performance.now() - started),
+      };
+    } catch (error) {
+      /* Our own deadline is a failed draft, not a Stop: the merge still runs
+         with the models that answered, and this chip says why it dropped out. */
+      if (timedOut) throw new Error("Too slow (" + PANEL_DRAFT_MS / 1000 + " s).");
+      throw error;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  function panelMergeMessages(question, drafts) {
+    const blocks = drafts.map((draft, index) =>
+      "Draft " + (index + 1) + " — " + (draft.endpoint.label || modelLabel(draft.endpoint.model)) + ":\n" +
+      draft.text.slice(0, 1400)
+    ).join("\n\n");
+    return [
+      { role: "system", content: SYSTEM_PROMPT },
+      { role: "system", content: PANEL_LEAD_PROMPT },
+      { role: "system", content: "Current Haze shell context (JSON):\n" + JSON.stringify(state.contextJson || {}) },
+      { role: "system", content: ACTION_PROMPT },
+      ...state.messages.slice(-8).map((message) => ({ role: message.role, content: message.content })),
+      { role: "user", content: "Question:\n" + question + "\n\nIndependent drafts:\n" + blocks + "\n\nWrite the final answer now." },
+    ];
+  }
+
+  async function runPanel(question) {
+    const pending = state.pending;
+    const endpoints = panelEndpoints(panelSize());
+    if (endpoints.length < 2) return requestAnswer();
+    const controllers = [];
+    state.controllers = controllers;
+    const rows = endpoints.map((endpoint) => ({
+      label: endpoint.label || modelLabel(endpoint.model),
+      state: "wait",
+    }));
+    const progress = () => {
+      const done = rows.filter((row) => row.state === "done").length;
+      return "Panel of " + endpoints.length + " · " + done + " of " + endpoints.length + " answered";
+    };
+    panelStatus(pending, rows, progress() + "…");
+    const messages = buildMessages();
+    const results = await Promise.allSettled(endpoints.map((endpoint, index) => {
+      const row = rows[index];
+      row.state = "live";
+      panelStatus(pending, rows, progress() + "…");
+      return panelDraft(endpoint, messages, controllers).then(
+        (draft) => {
+          row.state = "done";
+          row.note = (draft.ms / 1000).toFixed(1) + "s";
+          panelStatus(pending, rows, progress() + "…");
+          return draft;
+        },
+        (error) => {
+          row.state = "bad";
+          row.title = String(error?.message || "No answer.").slice(0, 160);
+          panelStatus(pending, rows, progress() + "…");
+          throw error;
+        }
+      );
+    }));
+    const drafts = [];
+    const seen = new Set();
+    let answered = 0;
+    for (const result of results) {
+      if (result.status !== "fulfilled") {
+        if (result.reason?.name === "AbortError") throw result.reason;
+        continue;
+      }
+      /* answered counts every model that replied, even when two replies are
+         identical: the note must never report fewer answers than arrived. */
+      answered += 1;
+      const signature = result.value.text.toLowerCase().replace(/\s+/g, " ").slice(0, 240);
+      if (seen.has(signature)) continue;
+      seen.add(signature);
+      drafts.push(result.value);
+    }
+    const failed = rows
+      .filter((row) => row.state === "bad")
+      .map((row) => ({ label: row.label, reason: row.title || "No answer." }));
+    if (!drafts.length) {
+      const failed = results.find((result) => result.status === "rejected");
+      throw failed?.reason || new Error("No model answered.");
+    }
+    const lead = drafts[0];
+    const leadLabel = lead.endpoint.label || modelLabel(lead.endpoint.model);
+    if (drafts.length === 1) {
+      panelStatus(pending, rows, "Panel of " + endpoints.length + " · one model answered");
+      return {
+        text: lead.text,
+        action: lead.action || inferAction(question),
+        note: leadLabel + " · " + answered + " of " + endpoints.length + " models answered" +
+          (answered > drafts.length ? " · identical answers" : ""),
+        drafts,
+        failed,
+      };
+    }
+    panelStatus(pending, rows, "Merging " + drafts.length + " drafts with " + leadLabel + "…");
+    const controller = new AbortController();
+    controllers.push(controller);
+    let mergeTimedOut = false;
+    const timer = setTimeout(() => {
+      mergeTimedOut = true;
+      controller.abort();
+    }, 120000);
+    let merged = "";
+    let streamed = "";
+    try {
+      const response = await fetch(lead.endpoint.url || api(lead.endpoint.path), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ model: lead.endpoint.model, messages: panelMergeMessages(question, drafts), stream: true, max_tokens: 700 }),
+        signal: controller.signal,
+      });
+      if (!response.ok) throw responseError(await response.text().catch(() => ""), response.status);
+      const type = response.headers.get("content-type") || "";
+      if (type.includes("text/event-stream")) {
+        merged = await readStream(response, (value) => {
+          streamed = value;
+          if (state.pending) updateAssistant(state.pending, value, "", true);
+        });
+      } else {
+        merged = await readAnswer(response);
+        if (state.pending) updateAssistant(state.pending, merged, "", false);
+      }
+    } catch (error) {
+      if (error?.name === "AbortError" && !mergeTimedOut) {
+        const stopped = new Error("Stopped.");
+        stopped.name = "AbortError";
+        stopped.partial = streamed;
+        throw stopped;
+      }
+      /* A hung merge is not a Stop: keep the real draft and say what happened. */
+      const timedOut = mergeTimedOut;
+      panelStatus(pending, rows, (timedOut ? "Merge timed out" : "Merge unavailable") + " · showing " + leadLabel + "'s draft");
+      return {
+        text: lead.text,
+        action: lead.action || inferAction(question),
+        note: "Panel · " + answered + " of " + endpoints.length + " models · " +
+          (timedOut ? "merge timed out, draft shown" : "merge failed, draft shown"),
+        drafts,
+        failed,
+      };
+    } finally {
+      clearTimeout(timer);
+    }
+    const parsed = extractAction(merged);
+    if (!parsed.text.trim() && !parsed.action) throw new Error("The merged answer came back empty.");
+    return {
+      text: parsed.text.trim() || "The panel merged this answer.",
+      action: parsed.action || inferAction(question),
+      note: "Panel · " + answered + " of " + endpoints.length + " models, merged by " + leadLabel,
+      drafts,
+      failed,
+    };
+  }
+
+  function renderDrafts(message, drafts, failed) {
+    if (!message?.body) return;
+    const list = Array.isArray(drafts) ? drafts : [];
+    const misses = Array.isArray(failed) ? failed : [];
+    if (list.length + misses.length < 2) return;
+    const details = document.createElement("details");
+    details.className = "hz-cp-drafts";
+    const summary = document.createElement("summary");
+    summary.textContent = "See the " + list.length + (list.length === 1 ? " model draft" : " model drafts") +
+      (misses.length ? " · " + misses.length + " did not answer" : "");
+    details.appendChild(summary);
+    for (const draft of list) {
+      const block = document.createElement("div");
+      block.className = "hz-cp-draft";
+      const who = document.createElement("strong");
+      who.textContent = draft.endpoint.label || modelLabel(draft.endpoint.model);
+      const body = document.createElement("p");
+      body.textContent = draft.text.slice(0, 900) + (draft.text.length > 900 ? "…" : "");
+      block.append(who, body);
+      details.appendChild(block);
+    }
+    /* Failures keep their reason, so the count in the note is auditable. */
+    for (const miss of misses) {
+      const block = document.createElement("div");
+      block.className = "hz-cp-draft is-missing";
+      const who = document.createElement("strong");
+      who.textContent = miss.label;
+      const body = document.createElement("p");
+      body.textContent = miss.reason;
+      block.append(who, body);
+      details.appendChild(block);
+    }
+    message.body.insertBefore(details, message.note);
+    scrollToBottom();
   }
 
   function localPick(ctx) {
@@ -943,16 +1261,19 @@
     updateAssistant(pending, "", "Thinking…", true);
     setBusy(true);
     scrollToBottom();
-    requestAnswer()
+    (panelSize() > 1 ? runPanel(text) : requestAnswer())
       .then((result) => {
         const action = result.action || inferAction(text);
+        clearPanelStatus(pending);
         updateAssistant(pending, result.text, result.note || "", false);
+        renderDrafts(pending, result.drafts, result.failed);
         if (action) renderAction(pending, action);
         state.messages.push({ role: "assistant", content: result.text });
       })
       .catch((error) => {
         const partial = error?.partial || "";
         if (error?.name === "AbortError") {
+          clearPanelStatus(pending);
           updateAssistant(pending, partial ? partial + "\n\n**Stopped.**" : "Stopped.", "", false);
           return;
         }
@@ -967,6 +1288,7 @@
       })
       .finally(() => {
         state.pending = null;
+        state.controllers = [];
         setBusy(false);
         scrollToBottom();
       });
@@ -1212,6 +1534,15 @@
       setBridgeState("bad", "Test failed");
     }
   });
+
+  if (panelPick) {
+    panelPick.value = String(panelSize());
+    panelPick.addEventListener("change", () => {
+      const size = Number(panelPick.value);
+      try { localStorage.setItem(PANEL_KEY, String(PANEL_SIZES.includes(size) ? size : 1)); } catch {}
+      panelPick.value = String(panelSize());
+    });
+  }
 
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
