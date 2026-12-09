@@ -26,6 +26,8 @@ window.HAZE_OPENFLIX = [
     synopsis: "Seven strangers fight to survive a terrifying night in a rural farmhouse.",
     license: "ccpd",
     licenseUrl: "http://creativecommons.org/licenses/publicdomain/",
+    /* the older catalogue copy, whose item page plays a 10 second DVD menu */
+    legacyIds: ["night_of_the_living_dead_dvd"],
   },
   {
     id: "his_girl_friday",

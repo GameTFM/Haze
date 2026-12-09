@@ -3,10 +3,13 @@
 /* ==========================================================================
    haze cinema — the movies view
    --------------------------------------------------------------------------
-   Three real catalogues, no invented results:
+   Four real catalogues, no invented results:
 
    Classics  Internet Archive's feature_films collection: classic pictures,
              mostly public domain, that open on the Archive. No key.
+   OpenFlix  eight public-domain picks from OpenFlix's licence-recorded
+             catalogue, each played on the Archive item whose upload declares
+             its licence. No key.
    Anime     AniList's public GraphQL API: covers, scores, trailers and the
              official streaming links each title lists. No key.
    Films/TV  TMDB, with the viewer's own free v3 key stored in this browser.
@@ -111,6 +114,24 @@
 
   const openflixCatalog = () => (Array.isArray(window.HAZE_OPENFLIX) ? window.HAZE_OPENFLIX : []);
 
+  /* a catalogue id can change when a better upload turns up; follow the old
+     id so a saved row still finds its film */
+  function openflixRow(id) {
+    return openflixCatalog().find((row) => row.id === id || (Array.isArray(row.legacyIds) && row.legacyIds.includes(id))) || null;
+  }
+
+  /* one place builds the archive link and the exact promise it makes */
+  const ARCHIVE_PLAY_NOTE = "This opens the item page on the Internet Archive in a new tab — press play there.";
+  function archivePlayLink(id, label) {
+    return (
+      '<a class="is-play" href="https://archive.org/details/' +
+      encodeURIComponent(id) +
+      '" target="_blank" rel="noopener noreferrer">' +
+      esc(label) +
+      " ↗</a>"
+    );
+  }
+
   /* the declaration carried by the archive upload, never an assumption */
   const OPENFLIX_LICENSES = {
     ccpd: { label: "Creative Commons Public Domain", note: "declared by this Internet Archive upload" },
@@ -148,7 +169,30 @@
   function readList() {
     try {
       const value = JSON.parse(localStorage.getItem(LIST_STORE) || "[]");
-      return Array.isArray(value) ? value.filter((item) => item && item.key && item.title) : [];
+      if (!Array.isArray(value)) return [];
+      const out = [];
+      const seen = new Set();
+      let changed = false;
+      for (const item of value) {
+        if (!item || !item.key || !item.title) continue;
+        let row = item;
+        /* move a saved row to the catalogue's current id for the same film */
+        if (item.source === "openflix") {
+          const match = openflixRow(item.id);
+          if (match && match.id !== item.id) {
+            row = Object.assign({}, item, { id: match.id, key: "openflix:" + match.id });
+            changed = true;
+          }
+        }
+        if (seen.has(row.key)) {
+          changed = true;
+          continue;
+        }
+        seen.add(row.key);
+        out.push(row);
+      }
+      if (changed) writeList(out);
+      return out;
     } catch {
       return [];
     }
@@ -608,7 +652,7 @@
     if (event.key !== "Tab") return;
     /* keep Tab inside the sheet: the page behind it stays put */
     const sheet = modal.querySelector(".mv-sheet");
-    const nodes = [...sheet.querySelectorAll('a[href], button:not([disabled]), iframe, [tabindex]:not([tabindex="-1"])')].filter(
+    const nodes = [...sheet.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])')].filter(
       (node) => node.offsetParent !== null
     );
     if (!nodes.length) return;
@@ -692,19 +736,16 @@
   async function renderOpenflixDetail(item, token) {
     /* a saved row keeps only the basics: take the licence fields back from the
        catalogue so the credit is never missing */
-    const row = openflixCatalog().find((entry) => entry.id === item.id);
+    const row = openflixRow(item.id);
     const base = row ? openflixItem(row) : item;
     if (token !== detailToken) return;
     const playLabel = base.kind === "Serial" ? "▶ Play chapter" : "▶ Play film";
-    const page = "https://archive.org/details/" + encodeURIComponent(base.id);
-    const actions =
-      '<a class="is-play" href="' + esc(page) + '" target="_blank" rel="noopener noreferrer">' + playLabel + " ↗</a>" +
-      saveButton(base);
+    const actions = archivePlayLink(base.id, playLabel) + saveButton(base);
     const extra =
       '<div class="mv-section"><h4>Licence and credit</h4>' +
       '<p class="mv-note">' + openflixLicense(base) + "</p>" +
       '<p class="mv-note">Selection from <a href="https://github.com/AhmedMuraat/OpenFlix" target="_blank" rel="noopener noreferrer">OpenFlix ↗</a>, MIT licence. ' +
-      "Playback opens on the Internet Archive in a new tab, where the Archive serves the film. Haze hosts no film and embeds no player." +
+      ARCHIVE_PLAY_NOTE + " Haze hosts no film and embeds no player." +
       "</p></div>";
     sheetBody.innerHTML = heroHtml(base, "", [base.year, base.kind, base.genre], base.overview, [base.genre, base.kind].filter(Boolean), actions, extra);
   }
@@ -728,9 +769,7 @@
     const runtime = first(data.runtime) ? String(first(data.runtime)) : "";
     const creator = stripHtml(first(data.creator)) || "";
     const detail = Object.assign({}, item, { title, year });
-    const actions =
-      '<a class="is-play" href="https://archive.org/details/' + encodeURIComponent(item.id) + '" target="_blank" rel="noopener noreferrer">▶ Play film ↗</a>' +
-      saveButton(detail);
+    const actions = archivePlayLink(item.id, "▶ Play film") + saveButton(detail);
     sheetBody.innerHTML = heroHtml(
       detail,
       "",
@@ -738,7 +777,7 @@
       overview,
       tags,
       actions,
-      '<div class="mv-section"><h4>Playback</h4><p class="mv-note">Playback opens on the Internet Archive in a new tab, where the Archive serves the film. Haze hosts no film. ' +
+      '<div class="mv-section"><h4>Playback</h4><p class="mv-note">' + ARCHIVE_PLAY_NOTE + " Haze hosts no film. " +
         "The Internet Archive marks the <code>feature_films</code> collection as mostly public domain; check the item page for its own rights note.</p></div>"
     );
   }
