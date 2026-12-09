@@ -33,6 +33,22 @@ html[data-theme="haze"] {
 /* the original dark haze, kept as a choice */
 html.hz-custom-theme { color-scheme: dark; }
 
+/* haze cinema — the default room: projector warm, near black, amber light */
+html[data-theme="cinema"] {
+  color-scheme: dark;
+  --bg: #070605; --bg-elev: #100d09; --panel: #15110c; --border: #2c2418;
+  --text: #f7efe1; --muted: #b3a488;
+  --accent: #e9b95c; --accent-contrast: #191006;
+  --glow: rgba(233, 185, 92, 0.15); --grid-line: rgba(233, 185, 92, 0.05);
+}
+html[data-theme="cinema"] body {
+  background:
+    radial-gradient(1200px 560px at 80% -12%, rgba(233, 185, 92, 0.10), transparent 62%),
+    radial-gradient(900px 480px at 6% 106%, rgba(122, 62, 22, 0.22), transparent 62%),
+    linear-gradient(168deg, #0a0806 0%, #14100b 48%, #070605 100%) fixed;
+}
+html[data-theme="cinema"] ::selection { background: rgba(233, 185, 92, 0.28); }
+
 html[data-theme="haze-dark"] {
   color-scheme: dark;
   --bg: #050505; --bg-elev: #0d0d0d; --panel: #101010; --border: #232323;

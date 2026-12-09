@@ -288,7 +288,7 @@ const commands = {
       ["help", "this list"],
       ["neofetch", "system card"],
       ["theme [name]", "switch theme — no name lists them"],
-      ["open [view]", "home · lab · games · apps · cloud · music · ai · chat · settings · terminal"],
+      ["open [view]", "home · movies · lab · games · apps · library · music · ai · chat · settings · terminal"],
       ["matrix", "white rain for a few seconds"],
       ["shortcuts", "keyboard sheet"],
       ["boot", "replay the boot sequence"],

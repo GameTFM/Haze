@@ -170,8 +170,9 @@ function saveSettings(patch) {
 
 /* ---- themes ---- */
 
-const DEFAULT_THEME = "haze-dark";
+const DEFAULT_THEME = "cinema";
 const THEMES = [
+  { id: "cinema", label: "Haze Cinema", from: "#0b0907", to: "#e9b95c" },
   { id: "haze-dark", label: "Haze Dark", from: "#0d0d0d", to: "#2a2a2a" },
   { id: "haze-red", label: "Haze Red", from: "#160608", to: "#ff3b4e" },
   { id: "haze-purple", label: "Haze Purple", from: "#100620", to: "#a563ff" },
@@ -1419,6 +1420,12 @@ document.getElementById("shell-proxy")?.addEventListener("click", openPrivacySet
     if (!localStorage.getItem("haze-theme-default-v2")) {
       if (!theme || theme === "haze") theme = DEFAULT_THEME;
       localStorage.setItem("haze-theme-default-v2", "1");
+    }
+    /* Cinema is the new default look. Move a plain dark or white default over
+       once; a theme chosen after this update stays because the flag stays set. */
+    if (!localStorage.getItem("haze-theme-default-v3")) {
+      if (!theme || theme === "haze-dark" || theme === "haze") theme = DEFAULT_THEME;
+      localStorage.setItem("haze-theme-default-v3", "1");
     }
   } catch {}
   applyTheme(theme || DEFAULT_THEME);
@@ -5451,13 +5458,13 @@ $haze("history-clear-btn")?.addEventListener("click", async () => {
     "twitch.tv": "Twitch",
   };
   const VIEW_LABELS = {
-    home: "New tab", apps: "Apps", lab: "Lab", games: "Games", music: "Music", ai: "AI",
+    home: "New tab", apps: "Apps", lab: "Lab", games: "Games", music: "Music", movies: "Movies", ai: "AI",
     chat: "Chat", settings: "Settings", terminal: "Terminal", library: "Library",
   };
 
   const HAZE_VIEWS = {
     home: "home", newtab: "home", new: "home", start: "home",
-    apps: "apps", app: "apps", lab: "lab", games: "games", music: "music", ai: "ai",
+    apps: "apps", app: "apps", lab: "lab", games: "games", music: "music", movies: "movies", cinema: "movies", film: "movies", films: "movies", ai: "ai",
     chat: "chat", settings: "settings", terminal: "terminal", library: "library",
   };
 
@@ -6355,6 +6362,7 @@ window.hazeOSBridge = {
     { id: "lab", name: "Lab", glyph: "✧", kind: "haze", view: "lab", tone: "cyan", desc: "26 converters, generators and inspectors that run on-device." },
     { id: "games", name: "Games", glyph: "▦", kind: "haze", view: "games", tone: "violet", desc: "Hundreds of browser games with no proxy required." },
     { id: "music", name: "Music", glyph: "♫", kind: "haze", view: "music", tone: "rose", desc: "Search, playlists, queue and liked songs." },
+    { id: "movies", name: "Movies", glyph: "◎", kind: "haze", view: "movies", tone: "amber", desc: "Internet Archive classics play here; anime and new releases link out." },
     { id: "ai", name: "AI", glyph: "✦", kind: "haze", view: "ai", tone: "cyan", desc: "Chat with free and premium models in one place." },
     { id: "chat", name: "Chat", glyph: "◌", kind: "haze", view: "chat", tone: "amber", desc: "The global haze room — join as a guest or with a name." },
     { id: "terminal", name: "Terminal", glyph: ">_", kind: "haze", view: "terminal", tone: "green", desc: "A real local shell with a virtual filesystem." },

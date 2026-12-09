@@ -527,7 +527,15 @@ body.hz-os:has(.view-home.active) .di { display: none; }
 
 @media (max-width: 900px) {
   .hz-hud { display: none; }
-  .hz-dock { bottom: 16px; gap: 2px; padding: 6px; border-radius: 18px; }
+  /* one more dock entry can push the row past a phone: let it scroll instead
+     of clipping the last buttons off the screen */
+  .hz-dock {
+    bottom: 16px; gap: 2px; padding: 6px; border-radius: 18px;
+    overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none;
+  }
+  .hz-dock::-webkit-scrollbar { display: none; }
+  .hz-dock-app { flex: 0 0 auto; }
+  .hz-dock-sep { flex: 0 0 auto; }
   .hz-dock-app { width: 36px; height: 36px; border-radius: 11px; }
   .hz-dock-app svg { width: 17px; height: 17px; }
   .hz-dock-sep { margin: 0 2px; }

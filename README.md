@@ -5,6 +5,7 @@ Black & white web proxy with a **choice of engine** — **Scramjet v2** (default
 ## Haze 5.0
 
 - **Haze Copilot** sits beside the browser controls. It reads the Haze shell (active view, tab hostnames, quick links, app/game names, focus/ad-block/tunnel state) and streams answers from the free model routes. Ask **“Which one is good?”** for a specific pick based on where you are, or open it with **Alt+J**. The footer picker can put 3 or 5 models on one question: each model answers in parallel, then one lead model merges the drafts into the reply. That costs one AI call per model plus one merge. It never claims to read inside proxied sites.
+- **Haze Cinema** is the movies tab: Internet Archive classics, the OpenFlix public-domain picks with a licence note on every title, AniList anime, and TMDB films with your own free key. Archive titles play in the tab; every other title links to its official provider. The default look is the warm **Cinema** theme.
 - **Why Haze?** is a built-in feature tour and live dashboard — a real explanation of what the workspace does instead of a marketing page.
 - **Freebuff account sync** keeps theme, notes, todos, quick links and focus mode across devices when the Cloudflare Worker is configured with Freebuff auth and D1. Other hosts simply hide the account action; Haze still works locally.
 - **`public/haze.svg`** is a full-window frame for `public/haze-site.html`; open the two together, since a lone SVG has nothing to load.
