@@ -636,16 +636,6 @@ body.mv-open { overflow: hidden; }
   background: color-mix(in srgb, var(--mv-gold) 14%, transparent);
 }
 
-.mv-player {
-  margin: 22px 0 0;
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
-  border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: #000;
-}
-.mv-player iframe { width: 100%; height: 100%; border: 0; display: block; }
-
 .mv-section { margin: 26px 0 0; padding-top: 20px; border-top: 1px solid color-mix(in srgb, var(--border) 80%, transparent); }
 .mv-section h4 {
   margin: 0 0 10px;

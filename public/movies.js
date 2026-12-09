@@ -6,15 +6,17 @@
    Three real catalogues, no invented results:
 
    Classics  Internet Archive's feature_films collection: classic pictures,
-             mostly public domain, that play in the page. No key.
+             mostly public domain, that open on the Archive. No key.
    Anime     AniList's public GraphQL API: covers, scores, trailers and the
              official streaming links each title lists. No key.
    Films/TV  TMDB, with the viewer's own free v3 key stored in this browser.
              Metadata, trailers and legal where-to-watch offers only.
 
    Haze never hosts a film and never proxies an unlicensed stream. The play
-   button appears only for Internet Archive items, and every other title links
-   out to the official page.
+   link appears only for Internet Archive items and opens the item page, where
+   the Archive plays the film. Every other title links out to its official page.
+   (The Archive's /embed/ route now serves the item page with no player in it,
+   so an iframe there would show a dead page, not the film.)
    ========================================================================== */
 
 (() => {
@@ -654,7 +656,6 @@
       (tags.length ? '<div class="mv-tag-row">' + tags.map((tag) => '<span class="mv-tag">' + esc(tag) + "</span>").join("") + "</div>" : "") +
       '<div class="mv-actions">' + actions + "</div>" +
       "</div></div></div>" +
-      '<div id="mv-player-slot"></div>' +
       (extra || "")
     );
   }
@@ -695,15 +696,15 @@
     const base = row ? openflixItem(row) : item;
     if (token !== detailToken) return;
     const playLabel = base.kind === "Serial" ? "▶ Play chapter" : "▶ Play film";
+    const page = "https://archive.org/details/" + encodeURIComponent(base.id);
     const actions =
-      '<button type="button" class="is-play" data-mv-play="' + esc(base.id) + '">' + playLabel + "</button>" +
-      saveButton(base) +
-      '<a href="https://archive.org/details/' + encodeURIComponent(base.id) + '" target="_blank" rel="noopener noreferrer">Internet Archive page ↗</a>';
+      '<a class="is-play" href="' + esc(page) + '" target="_blank" rel="noopener noreferrer">' + playLabel + " ↗</a>" +
+      saveButton(base);
     const extra =
       '<div class="mv-section"><h4>Licence and credit</h4>' +
       '<p class="mv-note">' + openflixLicense(base) + "</p>" +
       '<p class="mv-note">Selection from <a href="https://github.com/AhmedMuraat/OpenFlix" target="_blank" rel="noopener noreferrer">OpenFlix ↗</a>, MIT licence. ' +
-      "The Internet Archive serves this copy, and Haze only embeds its player." +
+      "Playback opens on the Internet Archive in a new tab, where the Archive serves the film. Haze hosts no film and embeds no player." +
       "</p></div>";
     sheetBody.innerHTML = heroHtml(base, "", [base.year, base.kind, base.genre], base.overview, [base.genre, base.kind].filter(Boolean), actions, extra);
   }
@@ -728,9 +729,8 @@
     const creator = stripHtml(first(data.creator)) || "";
     const detail = Object.assign({}, item, { title, year });
     const actions =
-      '<button type="button" class="is-play" data-mv-play="' + esc(item.id) + '">▶ Play film</button>' +
-      saveButton(detail) +
-      '<a href="https://archive.org/details/' + encodeURIComponent(item.id) + '" target="_blank" rel="noopener noreferrer">Internet Archive page ↗</a>';
+      '<a class="is-play" href="https://archive.org/details/' + encodeURIComponent(item.id) + '" target="_blank" rel="noopener noreferrer">▶ Play film ↗</a>' +
+      saveButton(detail);
     sheetBody.innerHTML = heroHtml(
       detail,
       "",
@@ -738,7 +738,7 @@
       overview,
       tags,
       actions,
-      '<div class="mv-section"><h4>Play here</h4><p class="mv-note">This picture streams from the Internet Archive, inside the page. ' +
+      '<div class="mv-section"><h4>Playback</h4><p class="mv-note">Playback opens on the Internet Archive in a new tab, where the Archive serves the film. Haze hosts no film. ' +
         "The Internet Archive marks the <code>feature_films</code> collection as mostly public domain; check the item page for its own rights note.</p></div>"
     );
   }
@@ -926,18 +926,6 @@
   if (modal) {
     modal.addEventListener("click", (event) => {
       if (event.target.closest("[data-mv-close]")) closeDetail();
-      const play = event.target.closest("[data-mv-play]");
-      if (play) {
-        const slot = $("mv-player-slot");
-        const id = play.dataset.mvPlay;
-        if (slot && id) {
-          slot.innerHTML =
-            '<div class="mv-player"><iframe src="https://archive.org/embed/' +
-            encodeURIComponent(id) +
-            '?autoplay=1" title="Film player" allow="autoplay; fullscreen" allowfullscreen></iframe></div>';
-          slot.scrollIntoView({ behavior: "smooth", block: "nearest" });
-        }
-      }
       const save = event.target.closest("[data-mv-save]");
       if (save && activeDetail) {
         const on = toggleSaved(activeDetail);

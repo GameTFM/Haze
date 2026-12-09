@@ -17,7 +17,7 @@
 
 window.HAZE_OPENFLIX = [
   {
-    id: "night_of_the_living_dead_dvd",
+    id: "Night.Of.The.Living.Dead_1080p",
     title: "Night of the Living Dead",
     year: 1968,
     kind: "Film",
