@@ -1144,3 +1144,76 @@ html.hz-no-newtab-motion .home-stage.is-opening *,
 html.hz-no-newtab-motion .home-stage.is-opening #sj-form,
 html.hz-no-newtab-motion .home-stage.is-opening #hz-dash,
 html.hz-no-newtab-motion .hzb-tab.is-opening { animation: none !important; }
+
+/* ----- page tools + find bar ----- */
+
+.hzb-find {
+  position: fixed;
+  z-index: 1300;
+  top: calc(var(--hzb-h) + 8px);
+  right: 12px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 38px;
+  padding: 4px 5px 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--bg-elev) 94%, transparent);
+  box-shadow: 0 14px 36px -18px rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+.hzb-find[hidden] { display: none; }
+.hzb-find input {
+  width: 220px;
+  max-width: 32vw;
+  height: 28px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.76rem;
+}
+.hzb-find input::placeholder { color: var(--muted); }
+.hzb-find-count {
+  min-width: 42px;
+  padding: 0 3px;
+  color: var(--muted);
+  font-family: var(--hz-mono, ui-monospace, monospace);
+  font-size: 0.58rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.hzb-find-count.is-empty { color: #ffb0a8; }
+.hzb-find button {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.95rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.hzb-find button:hover { background: color-mix(in srgb, var(--text) 8%, transparent); color: var(--text); }
+.hzb-find button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+.hz-page-menu { width: 238px; }
+.hz-page-menu-item { gap: 8px; }
+.hz-page-menu-key { margin-left: auto; color: var(--muted); font-size: 0.52rem; }
+.hz-page-menu-check { margin-left: auto; color: var(--accent); font-size: 0.7rem; }
+.hz-page-menu-sep { height: 1px; margin: 4px 6px; background: var(--border); }
+
+@media (max-width: 720px) {
+  .hzb-find { top: calc(var(--hzb-h) + 6px); right: 6px; height: 36px; }
+  .hzb-find input { width: 130px; max-width: 28vw; }
+  .hzb-find-count { min-width: 34px; }
+}

@@ -125,6 +125,7 @@
         <button id="hzb-stop" type="button" title="Stop loading" aria-label="Stop loading" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
         <button id="hzb-home" type="button" title="New tab" aria-label="New tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.6v-6H9.6v6H5a1 1 0 0 1-1-1z"/></svg></button>
         <button id="hzb-star" type="button" title="Bookmark this page (Ctrl+D)" aria-label="Bookmark this page" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8L3.5 9.7l5.9-.8L12 3.5z"/></svg></button>
+        <button id="hzb-page-tools" type="button" title="Page tools" aria-label="Page tools" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5z"/><path d="M8 3v18"/><path d="M12 8h4M12 12h4"/></svg></button>
       </div>
       <form class="hzb-address" id="hzb-form" autocomplete="off">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M15.8 15.8L20.5 20.5"/></svg>
@@ -917,6 +918,7 @@
             <button type="button" class="hz-lib-tab is-active" data-lib-tab="bookmarks" role="tab" aria-selected="true">Bookmarks <span id="hz-lib-count-bookmarks">0</span></button>
             <button type="button" class="hz-lib-tab" data-lib-tab="history" role="tab" aria-selected="false">History <span id="hz-lib-count-history">0</span></button>
             <button type="button" class="hz-lib-tab" data-lib-tab="downloads" role="tab" aria-selected="false">Downloads <span id="hz-lib-count-downloads">0</span></button>
+            <button type="button" class="hz-lib-tab" data-lib-tab="reading" role="tab" aria-selected="false">Reading <span id="hz-lib-count-reading">0</span></button>
           </div>
           <div class="hz-lib-body" id="hz-lib-body"></div>
         </div>
@@ -1046,6 +1048,7 @@
               <button id="history-clear-btn" class="ghost-btn" type="button">Clear history</button>
             </div>
             <label class="widget-toggle"><input id="opennew-toggle" type="checkbox" /> Open searches in a real new tab</label>
+            <label class="widget-toggle"><input id="restore-session-toggle" type="checkbox" checked /> Reopen my tabs when Haze starts</label>
             <div class="cloak-custom-row">
               <label class="music-speed-label">Quick jump
                 <select id="quick-jump-select">
@@ -1270,6 +1273,13 @@
 
   <div class="hzb-page" id="hzb-page" hidden>
     <div class="hzb-frame-host" id="hzb-frame-host"></div>
+    <div class="hzb-find" id="hzb-find" hidden>
+      <input id="hzb-find-input" type="text" placeholder="Find in page" aria-label="Find in page" autocomplete="off" spellcheck="false" />
+      <span class="hzb-find-count" id="hzb-find-count" aria-live="polite">0/0</span>
+      <button id="hzb-find-prev" type="button" title="Previous match (Shift+Enter)" aria-label="Previous match">↑</button>
+      <button id="hzb-find-next" type="button" title="Next match (Enter)" aria-label="Next match">↓</button>
+      <button id="hzb-find-close" type="button" title="Close (Esc)" aria-label="Close find bar">×</button>
+    </div>
     <div class="hzb-page-note" id="hzb-page-note" hidden></div>
   </div>
 

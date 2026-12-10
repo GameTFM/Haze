@@ -4712,6 +4712,13 @@ function paletteCommands() {
   } else {
     cmds.push({ label: "Switch to Ultraviolet", run: () => { $haze("proxy-engine-select").value = "ultraviolet"; $haze("proxy-engine-select").dispatchEvent(new Event("change")); } });
   }
+  const activePage = window.hazeBrowser?.active?.();
+  if (activePage?.kind === "url") {
+    cmds.push({ label: "Find in page", run: () => window.hazeBrowser?.find?.() });
+    cmds.push({ label: "Toggle reading view", run: () => window.hazeBrowser?.reader?.() });
+    cmds.push({ label: "Save to reading list", run: () => window.hazeLibrary?.reading?.addCurrent?.() });
+  }
+  cmds.push({ label: "Open reading list", run: () => window.hazeLibrary?.open?.("reading") });
   for (const bm of loadBookmarks().slice(0, 6)) {
     cmds.push({ label: "Open: " + bm.label, run: () => launch(bm.url).catch(() => {}) });
   }
@@ -5452,6 +5459,22 @@ $haze("history-clear-btn")?.addEventListener("click", async () => {
   const fwdBtn = el("hzb-fwd");
   const reloadBtn = el("hzb-reload");
   const stopBtn = el("hzb-stop");
+  const pageToolsBtn = el("hzb-page-tools");
+  const findBar = el("hzb-find");
+  const findInput = el("hzb-find-input");
+  const findCount = el("hzb-find-count");
+  const findPrevBtn = el("hzb-find-prev");
+  const findNextBtn = el("hzb-find-next");
+  const findCloseBtn = el("hzb-find-close");
+  const SESSION_KEY = "haze-session-v1";
+  const SESSION_MAX_TABS = 100;
+  let sessionReady = false;
+  let sessionRestoreStarted = false;
+  let findState = { win: null, doc: null, ranges: [], index: -1, query: "" };
+  let findDebounce = 0;
+  let readerState = null;
+  let pageMenu = null;
+  let pageMenuAway = null;
   if (!tabsEl || !page) return;
 
   const KNOWN = {
@@ -5573,6 +5596,9 @@ $haze("history-clear-btn")?.addEventListener("click", async () => {
   function stopLoading() {
     setLoading(false);
     clearEmbed();
+    hazeFindClose();
+    hazeMenuClose();
+    hazeReaderReset();
     try {
       activeFrame?.destroy?.();
     } catch {}
@@ -5607,7 +5633,7 @@ $haze("history-clear-btn")?.addEventListener("click", async () => {
       window.hazeCloak?.open?.();
       return true;
     }
-    if (route === "bookmarks" || route === "history" || route === "downloads") {
+    if (route === "bookmarks" || route === "history" || route === "downloads" || route === "reading") {
       if (window.hazeLibrary?.open) window.hazeLibrary.open(route);
       else go("library");
       return true;
@@ -5736,6 +5762,7 @@ $haze("history-clear-btn")?.addEventListener("click", async () => {
     }
     freshTabId = null;
     buttonState();
+    if (sessionReady) saveTabSession();
     document.dispatchEvent(new CustomEvent("haze:tabs-changed", { detail: { count: tabs.length } }));
     requestAnimationFrame(() => {
       tabsEl.querySelector(".is-active")?.scrollIntoView({ block: "nearest", inline: "nearest" });
@@ -5846,6 +5873,14 @@ $haze("history-clear-btn")?.addEventListener("click", async () => {
       installYouTubeLinkBridge();
       const frameEl = document.getElementById("sj-frame");
       frameEl?.addEventListener("load", () => setLoading(false), { once: true });
+      if (frameEl && !frameEl.dataset.hazePageGuard) {
+        frameEl.dataset.hazePageGuard = "1";
+        frameEl.addEventListener("load", () => {
+          hazeFindClose();
+          hazeMenuClose();
+          hazeReaderReset();
+        });
+      }
     } catch (error) {
       setLoading(false);
       note("This page could not be opened. " + String(error));
@@ -5866,6 +5901,9 @@ $haze("history-clear-btn")?.addEventListener("click", async () => {
 
   function showView(tab) {
     clearEmbed();
+    hazeFindClose();
+    hazeMenuClose();
+    hazeReaderReset();
     lastFrameTab = null;
     setLoading(false);
     setBrowsing(false);
@@ -5881,6 +5919,9 @@ $haze("history-clear-btn")?.addEventListener("click", async () => {
 
   function showUrl(tab) {
     setBrowsing(true);
+    hazeFindClose();
+    hazeMenuClose();
+    hazeReaderReset();
     paintAddress(tab);
     document.title = tab.label + " · haze";
     paintTabs();
@@ -6105,6 +6146,507 @@ $haze("history-clear-btn")?.addEventListener("click", async () => {
     return showUrl(tab);
   }
 
+  /* ---- tab session restore ---- */
+
+  function saveTabSession() {
+    if (!sessionReady || loadSettings().restoreSession === false || loadSettings().privateMode) return;
+    try {
+      const activeIndex = tabs.findIndex((tab) => tab.id === activeId);
+      const savedTabs = tabs.slice(0, SESSION_MAX_TABS);
+      if (activeIndex >= savedTabs.length && savedTabs.length) {
+        savedTabs[savedTabs.length - 1] = tabs[activeIndex];
+      }
+      const savedActive = activeIndex >= savedTabs.length ? savedTabs.length - 1 : Math.max(0, activeIndex);
+      localStorage.setItem(
+        SESSION_KEY,
+        JSON.stringify({
+          version: 1,
+          active: savedActive,
+          tabs: savedTabs.map((tab) => ({
+            kind: tab.kind,
+            view: tab.view,
+            url: tab.url,
+            label: tab.label,
+            pinned: !!tab.pinned,
+          })),
+        })
+      );
+    } catch {}
+  }
+
+  function loadTabSession() {
+    try {
+      const data = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+      if (!data || !Array.isArray(data.tabs) || !data.tabs.length) return null;
+      return {
+        active: Number.isFinite(data.active) ? data.active : 0,
+        tabs: data.tabs.slice(0, SESSION_MAX_TABS),
+      };
+    } catch {
+      return null;
+    }
+  }
+
+  function normalizeSavedTab(item) {
+    if (!item || typeof item !== "object") return null;
+    if (item.kind === "url" && /^https?:\/\//i.test(item.url || "")) {
+      return { kind: "url", url: item.url, label: labelForUrl(item.url), pinned: !!item.pinned };
+    }
+    if (item.kind === "view" && HAZE_VIEWS[item.view]) {
+      const view = HAZE_VIEWS[item.view];
+      return { kind: "view", view, label: VIEW_LABELS[view] || view, pinned: !!item.pinned };
+    }
+    return null;
+  }
+
+  function bootTabSession(initialHome) {
+    const saved = loadTabSession();
+    if (!saved || loadSettings().restoreSession === false || loadSettings().privateMode) {
+      sessionReady = true;
+      saveTabSession();
+      return;
+    }
+    const restore = () => {
+      if (sessionRestoreStarted) return;
+      sessionRestoreStarted = true;
+      if (loadSettings().restoreSession === false) {
+        sessionReady = true;
+        return;
+      }
+      if (tabs.length !== 1 || tabs[0].id !== initialHome.id || tabs[0].kind !== "view") {
+        sessionReady = true;
+        saveTabSession();
+        return;
+      }
+      const restored = saved.tabs.map(normalizeSavedTab).filter(Boolean);
+      if (!restored.length) {
+        sessionReady = true;
+        saveTabSession();
+        return;
+      }
+      tabs = [];
+      for (const item of restored) makeTab(item);
+      const activeIndex = Math.max(0, Math.min(saved.active, tabs.length - 1));
+      activeId = tabs[activeIndex].id;
+      sessionReady = true;
+      const active = tabs.find((tab) => tab.id === activeId);
+      if (active.kind === "view") showView(active);
+      else showUrl(active);
+      saveTabSession();
+      hazeToast("Restored " + tabs.length + " tab" + (tabs.length === 1 ? "" : "s"), 2200);
+    };
+    if (window.$haze?.ready) setTimeout(restore, 0);
+    else document.addEventListener("haze:proxy-ready", restore, { once: true });
+  }
+
+  /* ---- current page helpers ---- */
+
+  function hazeFrameNow() {
+    const tab = activeTab();
+    if (!tab || tab.kind !== "url") return null;
+    if (document.getElementById("hzb-embed-frame")) return null;
+    const frame = document.getElementById("sj-frame");
+    if (!frame || frame.style.display === "none") return null;
+    return frame;
+  }
+
+  function hazeUrlNow(tab = activeTab()) {
+    if (!tab || tab.kind !== "url") return "";
+    try {
+      const liveFrames = window.$haze?.controller?.frames;
+      if (Array.isArray(liveFrames)) {
+        const live = liveFrames.find((item) => item?.element?.id === "sj-frame") || liveFrames[liveFrames.length - 1];
+        if (live?.url && /^https?:\/\//i.test(live.url)) return live.url;
+      }
+    } catch {}
+    return tab.url || "";
+  }
+
+  function hazeTitleNow() {
+    const frame = hazeFrameNow();
+    try {
+      const title = frame?.contentDocument?.title || "";
+      if (title.trim()) return title.trim().slice(0, 140);
+    } catch {}
+    return "";
+  }
+
+  /* ---- find in page ---- */
+
+  function hazeFindClear() {
+    clearTimeout(findDebounce);
+    findDebounce = 0;
+    if (findState.win) {
+      try { findState.win.CSS?.highlights?.delete("haze-find"); } catch {}
+      try { findState.win.getSelection()?.removeAllRanges(); } catch {}
+      try { findState.win.document.querySelector("style[data-haze-find]")?.remove(); } catch {}
+    }
+    findState = { win: null, doc: null, ranges: [], index: -1, query: "" };
+  }
+
+  function hazeFindCollect(win, doc, query) {
+    const ranges = [];
+    if (!doc.body || !query) return ranges;
+    const needle = query.toLowerCase();
+    const skipTags = /^(SCRIPT|STYLE|NOSCRIPT|TEXTAREA|INPUT|SELECT|OPTION|IFRAME|CANVAS|TEMPLATE)$/i;
+    const displayCache = new WeakMap();
+    const segments = [];
+    let current = null;
+    const displayOf = (node) => {
+      if (displayCache.has(node)) return displayCache.get(node);
+      let display = "";
+      try {
+        display = win.getComputedStyle(node).display || "";
+      } catch {}
+      displayCache.set(node, display);
+      return display;
+    };
+    const isBlock = (display) =>
+      !!display && display !== "inline" && display !== "contents" && !/^inline-/.test(display);
+    const addText = (node) => {
+      const text = node.nodeValue || "";
+      if (!text) return;
+      if (!current) {
+        current = { text: "", nodes: [] };
+        segments.push(current);
+      }
+      const start = current.text.length;
+      current.text += text;
+      current.nodes.push({ node, start, end: start + text.length });
+    };
+    const stack = [{ node: doc.body, exit: false }];
+    while (stack.length && ranges.length < 1000) {
+      const item = stack.pop();
+      const node = item.node;
+      if (item.exit) {
+        current = null;
+        continue;
+      }
+      if (node.nodeType === 3) {
+        addText(node);
+        continue;
+      }
+      if (node.nodeType !== 1) continue;
+      if (skipTags.test(node.tagName)) continue;
+      if (node.hidden || node.getAttribute("aria-hidden") === "true") continue;
+      const display = displayOf(node);
+      if (display === "none") continue;
+      if (node.tagName === "BR") {
+        current = null;
+        continue;
+      }
+      const block = isBlock(display);
+      if (block) current = null;
+      if (block) stack.push({ node, exit: true });
+      for (let i = node.childNodes.length - 1; i >= 0; i -= 1) {
+        stack.push({ node: node.childNodes[i], exit: false });
+      }
+    }
+    for (const segment of segments) {
+      if (ranges.length >= 1000) break;
+      const lower = segment.text.toLowerCase();
+      let from = 0;
+      while (ranges.length < 1000) {
+        const at = lower.indexOf(needle, from);
+        if (at < 0) break;
+        const end = at + query.length;
+        const first = segment.nodes.find((entry) => at >= entry.start && at < entry.end);
+        const last = segment.nodes.find((entry) => end > entry.start && end <= entry.end);
+        if (first && last) {
+          const range = doc.createRange();
+          range.setStart(first.node, at - first.start);
+          range.setEnd(last.node, end - last.start);
+          ranges.push(range);
+        }
+        from = at + Math.max(1, query.length);
+      }
+    }
+    try {
+      if (ranges.length && win.Highlight && win.CSS?.highlights) {
+        const style = doc.createElement("style");
+        style.setAttribute("data-haze-find", "");
+        style.textContent = "::highlight(haze-find){background:#ffd45e;color:#171208;}";
+        (doc.head || doc.documentElement).appendChild(style);
+        win.CSS.highlights.set("haze-find", new win.Highlight(...ranges));
+      }
+    } catch {}
+    return ranges;
+  }
+
+  function hazeFindUpdate(current, total) {
+    if (!findCount) return;
+    findCount.textContent = total ? current + "/" + total : "0/0";
+    findCount.classList.toggle("is-empty", total === 0 && !!findInput?.value.trim());
+  }
+
+  function hazeFindShow() {
+    if (!findState.win || !findState.ranges.length) {
+      hazeFindUpdate(0, 0);
+      return;
+    }
+    if (findState.index < 0) findState.index = 0;
+    const range = findState.ranges[findState.index];
+    try {
+      const selection = findState.win.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      range.startContainer.parentElement?.scrollIntoView({ block: "center", inline: "nearest" });
+    } catch {}
+    hazeFindUpdate(findState.index + 1, findState.ranges.length);
+  }
+
+  function hazeFindRun(step = 0) {
+    if (!findInput) return;
+    clearTimeout(findDebounce);
+    findDebounce = 0;
+    const query = findInput.value.trim();
+    if (!query) {
+      hazeFindClear();
+      hazeFindUpdate(0, 0);
+      return;
+    }
+    const frame = hazeFrameNow();
+    if (!frame) {
+      hazeFindClear();
+      hazeFindUpdate(0, 0);
+      return;
+    }
+    let win = null;
+    let doc = null;
+    try {
+      win = frame.contentWindow;
+      doc = frame.contentDocument;
+    } catch {}
+    if (!win || !doc) {
+      hazeFindClear();
+      hazeFindUpdate(0, 0);
+      return;
+    }
+    if (findState.doc !== doc || findState.query !== query) {
+      hazeFindClear();
+      findState = { win, doc, ranges: hazeFindCollect(win, doc, query), index: 0, query };
+    }
+    if (!findState.ranges.length) {
+      hazeFindUpdate(0, 0);
+      return;
+    }
+    if (step) findState.index = (findState.index + step + findState.ranges.length) % findState.ranges.length;
+    hazeFindShow();
+  }
+
+  function hazeFindOpen() {
+    if (!findBar || !findInput) return;
+    if (!hazeFrameNow()) {
+      hazeToast("Open a page to find text in it");
+      return;
+    }
+    hazeMenuClose();
+    findBar.hidden = false;
+    findInput.focus();
+    findInput.select();
+    if (findInput.value.trim()) hazeFindRun(0);
+  }
+
+  function hazeFindClose() {
+    if (!findBar) return;
+    hazeFindClear();
+    findBar.hidden = true;
+    hazeFindUpdate(0, 0);
+    findInput?.blur();
+  }
+
+  /* ---- reading view ---- */
+
+  function hazeReaderReset() {
+    if (!readerState) return;
+    try {
+      readerState.doc.getElementById("haze-reader-style")?.remove();
+      readerState.doc.documentElement.classList.remove("haze-reader");
+    } catch {}
+    readerState = null;
+  }
+
+  function hazeReaderOn() {
+    const frame = hazeFrameNow();
+    try {
+      return !!frame?.contentDocument?.getElementById("haze-reader-style");
+    } catch {
+      return false;
+    }
+  }
+
+  function hazeReaderToggle() {
+    const frame = hazeFrameNow();
+    if (!frame) {
+      hazeToast("Open a page to use reading view");
+      return;
+    }
+    let doc;
+    try {
+      doc = frame.contentDocument;
+    } catch {}
+    if (!doc || !doc.body) {
+      hazeToast("Reading view is not available on this page");
+      return;
+    }
+    const current = doc.getElementById("haze-reader-style");
+    if (current) {
+      current.remove();
+      doc.documentElement.classList.remove("haze-reader");
+      readerState = null;
+      hazeToast("Reading view off");
+      hazeMenuClose();
+      return;
+    }
+    if ((doc.body.innerText || "").trim().length < 200) {
+      hazeToast("This page has no article text to read");
+      return;
+    }
+    const style = doc.createElement("style");
+    style.id = "haze-reader-style";
+    style.textContent = [
+      "html.haze-reader { background: #0b0c0f !important; color-scheme: dark !important; }",
+      "html.haze-reader body { max-width: 46rem !important; margin: 0 auto !important; padding: 2rem 1.15rem 5rem !important; background: #0b0c0f !important; color: #e9e9e9 !important; font-family: ui-serif, Georgia, 'Times New Roman', serif !important; font-size: 18px !important; line-height: 1.75 !important; }",
+      "html.haze-reader body > header, html.haze-reader body > nav, html.haze-reader body > footer, html.haze-reader body > aside, html.haze-reader [role='banner'], html.haze-reader [role='navigation'], html.haze-reader [role='contentinfo'], html.haze-reader .sidebar, html.haze-reader .site-header, html.haze-reader .site-footer, html.haze-reader .global-nav, html.haze-reader #mw-panel, html.haze-reader .vector-sidebar, html.haze-reader .vector-header, html.haze-reader #footer, html.haze-reader .ad, html.haze-reader .ads, html.haze-reader .advert, html.haze-reader .cookie-banner, html.haze-reader .newsletter { display: none !important; }",
+      "html.haze-reader h1, html.haze-reader h2, html.haze-reader h3, html.haze-reader h4 { color: #fff !important; line-height: 1.25 !important; }",
+      "html.haze-reader p, html.haze-reader li, html.haze-reader blockquote, html.haze-reader dd { font-size: 1.02rem !important; line-height: 1.75 !important; }",
+      "html.haze-reader a { color: #9ecbff !important; }",
+      "html.haze-reader img, html.haze-reader video { max-width: 100% !important; height: auto !important; }",
+      "html.haze-reader pre, html.haze-reader code { white-space: pre-wrap !important; overflow-wrap: anywhere !important; }",
+      "html.haze-reader ::selection { background: #ffd45e !important; color: #171208 !important; }",
+    ].join("\n");
+    (doc.head || doc.documentElement).appendChild(style);
+    doc.documentElement.classList.add("haze-reader");
+    readerState = { doc };
+    hazeToast("Reading view on");
+    hazeMenuClose();
+  }
+
+  /* ---- page tools menu ---- */
+
+  function hazeMenuClose() {
+    if (!pageMenu) return;
+    pageMenu.remove();
+    pageMenu = null;
+    pageToolsBtn?.setAttribute("aria-expanded", "false");
+    if (pageMenuAway) {
+      document.removeEventListener("pointerdown", pageMenuAway, true);
+      pageMenuAway = null;
+    }
+  }
+
+  function hazeMenuItem(label, key, checked, run) {
+    const item = document.createElement("button");
+    item.type = "button";
+    item.className = "hz-tab-menu-item hz-page-menu-item";
+    item.setAttribute("role", "menuitem");
+    const text = document.createElement("span");
+    text.textContent = label;
+    item.appendChild(text);
+    if (checked) {
+      const mark = document.createElement("span");
+      mark.className = "hz-page-menu-check";
+      mark.textContent = "✓";
+      item.appendChild(mark);
+    } else if (key) {
+      const kbd = document.createElement("span");
+      kbd.className = "hz-page-menu-key";
+      kbd.textContent = key;
+      item.appendChild(kbd);
+    }
+    item.addEventListener("click", () => {
+      hazeMenuClose();
+      run();
+    });
+    return item;
+  }
+
+  async function hazeCopy(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      hazeToast("Copied to clipboard");
+    } catch {
+      hazeToast("Copy failed — select the address bar instead");
+    }
+  }
+
+  function hazeMenuToggle() {
+    if (pageMenu) {
+      hazeMenuClose();
+      return;
+    }
+    const tab = activeTab();
+    if (!tab || tab.kind !== "url" || !hazeFrameNow()) {
+      hazeToast("Open a page first");
+      return;
+    }
+    const url = hazeUrlNow(tab);
+    const title = hazeTitleNow() || tab.label || labelForUrl(url);
+    const saved = !!window.hazeLibrary?.reading?.has?.(url);
+    const menu = document.createElement("div");
+    menu.className = "hz-tab-menu hz-page-menu";
+    menu.setAttribute("role", "menu");
+    menu.setAttribute("aria-label", "Page tools");
+    const saveItem = hazeMenuItem(saved ? "Remove from reading list" : "Save to reading list", "", saved, () => {
+      const reading = window.hazeLibrary?.reading;
+      if (!reading?.toggle) {
+        hazeToast("Reading list is still loading");
+        return;
+      }
+      reading.toggle(url, title);
+    });
+    saveItem.setAttribute("role", "menuitemcheckbox");
+    saveItem.setAttribute("aria-checked", saved ? "true" : "false");
+    menu.append(
+      hazeMenuItem("Find in page", "Ctrl+F", false, hazeFindOpen),
+      hazeMenuItem(hazeReaderOn() ? "Exit reading view" : "Reading view", "", false, hazeReaderToggle),
+      saveItem
+    );
+    const sep = document.createElement("div");
+    sep.className = "hz-page-menu-sep";
+    menu.appendChild(sep);
+    menu.append(
+      hazeMenuItem("Copy page link", "", false, () => hazeCopy(url)),
+      hazeMenuItem("Copy title and link", "", false, () => hazeCopy(title + "\n" + url))
+    );
+    const rect = pageToolsBtn?.getBoundingClientRect();
+    if (rect) {
+      menu.style.top = Math.round(rect.bottom + 6) + "px";
+      menu.style.left = Math.round(Math.max(8, Math.min(rect.left, innerWidth - 248))) + "px";
+    }
+    document.body.appendChild(menu);
+    pageMenu = menu;
+    pageToolsBtn?.setAttribute("aria-expanded", "true");
+    menu.addEventListener("keydown", (event) => {
+      const items = Array.from(menu.querySelectorAll(".hz-page-menu-item"));
+      const index = items.indexOf(document.activeElement);
+      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        event.preventDefault();
+        const step = event.key === "ArrowDown" ? 1 : -1;
+        items[(index + step + items.length) % items.length]?.focus({ preventScroll: true });
+      } else if (event.key === "Home" || event.key === "End") {
+        event.preventDefault();
+        (event.key === "Home" ? items[0] : items[items.length - 1])?.focus({ preventScroll: true });
+      } else if (event.key === "Escape") {
+        event.preventDefault();
+        event.stopPropagation();
+        hazeMenuClose();
+        pageToolsBtn?.focus({ preventScroll: true });
+      } else if (event.key === "Tab") {
+        hazeMenuClose();
+        pageToolsBtn?.focus({ preventScroll: true });
+      }
+    });
+    menu.querySelector(".hz-page-menu-item")?.focus({ preventScroll: true });
+    setTimeout(() => {
+      if (!pageMenu) return;
+      pageMenuAway = (event) => {
+        if (!menu.contains(event.target) && !pageToolsBtn?.contains(event.target)) hazeMenuClose();
+      };
+      document.addEventListener("pointerdown", pageMenuAway, true);
+    }, 0);
+  }
+
   function navigateAddress() {
     const raw = (urlInput?.value || "").trim();
     if (!raw) return;
@@ -6244,6 +6786,11 @@ $haze("history-clear-btn")?.addEventListener("click", async () => {
     },
     stop: stopLoading,
     loading: () => document.body.classList.contains("hzb-loading"),
+    find: hazeFindOpen,
+    reader: hazeReaderToggle,
+    pageTools: hazeMenuToggle,
+    currentUrl: () => hazeUrlNow(activeTab()),
+    saveSession: saveTabSession,
     active: () => activeTab(),
     tabs: () =>
       tabs.map((t) => ({
@@ -6257,9 +6804,64 @@ $haze("history-clear-btn")?.addEventListener("click", async () => {
     closedTabs: () => closedTabs.slice(),
   };
 
+  findInput?.addEventListener("input", () => {
+    clearTimeout(findDebounce);
+    findDebounce = setTimeout(() => hazeFindRun(0), 90);
+  });
+  findInput?.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      hazeFindRun(event.shiftKey ? -1 : 1);
+    } else if (event.key === "Escape") {
+      event.preventDefault();
+      hazeFindClose();
+    }
+  });
+  findPrevBtn?.addEventListener("click", () => hazeFindRun(-1));
+  findNextBtn?.addEventListener("click", () => hazeFindRun(1));
+  findCloseBtn?.addEventListener("click", hazeFindClose);
+  pageToolsBtn?.addEventListener("click", (event) => {
+    event.preventDefault();
+    hazeMenuToggle();
+  });
+  document.addEventListener("keydown", (event) => {
+    const palette = document.getElementById("palette-overlay");
+    if (palette && !palette.hidden) return;
+    if ((event.ctrlKey || event.metaKey) && !event.shiftKey && event.key.toLowerCase() === "f") {
+      if (activeTab()?.kind !== "url") return;
+      event.preventDefault();
+      hazeFindOpen();
+    } else if (event.key === "Escape") {
+      if (findBar && !findBar.hidden) {
+        event.preventDefault();
+        hazeFindClose();
+      } else if (pageMenu) {
+        event.preventDefault();
+        hazeMenuClose();
+      }
+    }
+  });
+  window.addEventListener("beforeunload", saveTabSession);
+
+  const restoreToggle = el("restore-session-toggle");
+  if (restoreToggle) {
+    restoreToggle.checked = loadSettings().restoreSession !== false;
+    restoreToggle.addEventListener("change", () => {
+      saveSettings({ restoreSession: restoreToggle.checked });
+      if (!restoreToggle.checked) {
+        try { localStorage.removeItem(SESSION_KEY); } catch {}
+        hazeToast("Haze will start with a clean tab");
+      } else {
+        saveTabSession();
+        hazeToast("Haze will reopen your tabs");
+      }
+    });
+  }
+
   const home = makeTab({ kind: "view", view: "home", label: "New tab" });
   activeId = home.id;
   showView(home);
+  bootTabSession(home);
 })();
 
 /* settings bridge — lets the settings centre, library and control panel drive

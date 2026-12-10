@@ -25,6 +25,7 @@
   const SIDEBAR_KEY = "haze-sidebar-v1";
   const CUSTOM_THEMES_KEY = "haze-custom-themes-v1";
   const DOWNLOADS_KEY = "haze-downloads-v1";
+  const READING_KEY = "haze-reading-v1";
 
   const bridge = () => window.hazeSettingsBridge || null;
   const browser = () => window.hazeBrowser || null;
@@ -226,6 +227,7 @@
     bookmarks: { label: "Bookmarks", icon: "star" },
     history: { label: "History", icon: "clock" },
     downloads: { label: "Downloads", icon: "download" },
+    reading: { label: "Reading list", icon: "book" },
     settings: { label: "Settings", icon: "gear" },
     themes: { label: "Themes", icon: "palette" },
     appearance: { label: "Appearance", icon: "sun" },
@@ -234,7 +236,7 @@
     width: 212,
     mode: "full",
     hidden: [],
-    order: ["home", "newtab", "bookmarks", "history", "downloads", "settings", "themes", "appearance"],
+    order: ["home", "newtab", "bookmarks", "history", "downloads", "reading", "settings", "themes", "appearance"],
     accent: "",
     open: true,
     itemsHidden: [],
@@ -245,6 +247,7 @@
     star: '<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8L3.5 9.7l5.9-.8L12 3.5z"/>',
     clock: '<circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/>',
     download: '<path d="M12 4v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M5 20h14"/>',
+    book: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5z"/><path d="M8 3v18"/><path d="M12 8h4M12 12h4"/>',
     gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>',
     palette: '<circle cx="12" cy="12" r="8.5"/><circle cx="8.5" cy="10" r="1.1" fill="currentColor" stroke="none"/><circle cx="12" cy="7.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="15.5" cy="10" r="1.1" fill="currentColor" stroke="none"/><path d="M12 20.5c1.2-2.4 1.2-4.1 0-5.5"/>',
     sun: '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 18.1v2.4M2.5 12h2.4M18.1 12h2.4M5 5l1.7 1.7M17.3 17.3L19 19M19 5l-1.7 1.7M6.7 17.3L5 19"/>',
@@ -333,7 +336,7 @@
     document.body.classList.remove("hz-side-browse");
     if (id === "home") b.go("home");
     else if (id === "newtab") b.newTab();
-    else if (id === "bookmarks" || id === "history" || id === "downloads") window.hazeLibrary?.open(id);
+    else if (id === "bookmarks" || id === "history" || id === "downloads" || id === "reading") window.hazeLibrary?.open(id);
     else if (id === "settings") {
       b.go("settings");
       window.hazeSettings?.open("general");
@@ -358,6 +361,7 @@
       if (id === "bookmarks" && view === "library" && lib === "bookmarks") on = true;
       if (id === "history" && view === "library" && lib === "history") on = true;
       if (id === "downloads" && view === "library" && lib === "downloads") on = true;
+      if (id === "reading" && view === "library" && lib === "reading") on = true;
       if (view === "settings") {
         const cat = state.category;
         if (id === "themes") on = cat === "customization";
@@ -1677,11 +1681,15 @@
       title: "Downloads",
       sub: "Real files fetched by this browser, with live progress.",
     },
+    reading: {
+      title: "Reading list",
+      sub: "Pages you saved for later, kept on this device.",
+    },
   };
   const libState = { tab: "bookmarks", query: "", folder: "all" };
 
   function openLibrary(tab) {
-    const target = tab === "history" || tab === "downloads" ? tab : "bookmarks";
+    const target = tab === "history" || tab === "downloads" || tab === "reading" ? tab : "bookmarks";
     const b = browser();
     if (b?.go) b.go("library");
     libState.tab = target;
@@ -1689,7 +1697,7 @@
   }
 
   function setLibraryTab(tab) {
-    libState.tab = tab === "history" || tab === "downloads" ? tab : "bookmarks";
+    libState.tab = tab === "history" || tab === "downloads" || tab === "reading" ? tab : "bookmarks";
     qsa("[data-lib-tab]").forEach((button) => {
       const on = button.dataset.libTab === libState.tab;
       button.classList.toggle("is-active", on);
@@ -1713,12 +1721,14 @@
         bookmarks: bookmarkList().length,
         history: (bridge()?.loadHistory?.() || readJSON(HISTORY_KEY, [])).length,
         downloads: downloads().length,
+        reading: readingList().length,
       };
       const el = button.querySelector("span");
       if (el) el.textContent = String(counts[button.dataset.libTab] || 0);
     });
     if (libState.tab === "bookmarks") renderBookmarks(body, actions);
     else if (libState.tab === "history") renderHistory(body, actions);
+    else if (libState.tab === "reading") renderReading(body, actions);
     else renderDownloads(body, actions);
     updateStar();
   }
@@ -1834,6 +1844,206 @@
     return date.toLocaleDateString([], { weekday: "long", month: "short", day: "numeric" });
   }
 
+  /* ======================================================================
+     reading list
+     ====================================================================== */
+
+  let readingItems = readJSON(READING_KEY, []);
+  if (!Array.isArray(readingItems)) readingItems = [];
+
+  function readingList() {
+    return readingItems;
+  }
+
+  function saveReadingList() {
+    writeJSON(READING_KEY, readingItems.slice(0, 400));
+    const count = $("#hz-lib-count-reading");
+    if (count) count.textContent = String(readingItems.length);
+    window.dispatchEvent(new CustomEvent("haze:reading-changed"));
+  }
+
+  function findReading(url) {
+    const target = normalizeUrl(url);
+    return readingItems.find((item) => normalizeUrl(item.url) === target) || null;
+  }
+
+  function pageTitleNow() {
+    try {
+      const frame = document.getElementById("sj-frame");
+      const title = frame?.contentDocument?.title || "";
+      if (title.trim()) return title.trim().slice(0, 120);
+    } catch {}
+    return "";
+  }
+
+  function currentPageUrl() {
+    const tab = browser()?.active?.();
+    if (!tab || tab.kind !== "url") return "";
+    const live = browser()?.currentUrl?.();
+    return live || tab.url || "";
+  }
+
+  function addReading(url, title) {
+    const normalized = normalizeUrl(url);
+    if (!normalized) return null;
+    const existing = findReading(normalized);
+    if (existing) return existing;
+    const item = {
+      url: normalized,
+      title: String(title || pageTitleNow() || labelOf(normalized)).trim().slice(0, 120),
+      addedAt: Date.now(),
+      read: false,
+    };
+    readingItems.unshift(item);
+    if (readingItems.length > 400) readingItems.length = 400;
+    saveReadingList();
+    return item;
+  }
+
+  function removeReading(url) {
+    const target = normalizeUrl(url);
+    const before = readingItems.length;
+    readingItems = readingItems.filter((item) => normalizeUrl(item.url) !== target);
+    if (readingItems.length !== before) saveReadingList();
+  }
+
+  function toggleReadingRead(url) {
+    const item = findReading(url);
+    if (!item) return;
+    item.read = !item.read;
+    saveReadingList();
+  }
+
+  function addCurrentReading() {
+    const tab = browser()?.active?.();
+    if (tab?.kind === "url") {
+      const url = currentPageUrl();
+      if (findReading(url)) {
+        toast("Already in your reading list");
+        return;
+      }
+      addReading(url, pageTitleNow() || tab.label);
+      toast("Saved to reading list");
+      return;
+    }
+    openModal({
+      title: "Add to reading list",
+      description: "Paste an address to save it for later.",
+      fields: [
+        { name: "url", label: "Address", placeholder: "https://example.com", required: true },
+        { name: "title", label: "Name (optional)", placeholder: "Article title" },
+      ],
+      submit: "Save page",
+    }).then((values) => {
+      if (!values?.url) return;
+      const url = normalizeUrl(values.url);
+      if (!url) {
+        toast("That address is not valid");
+        return;
+      }
+      const existing = findReading(url);
+      if (existing) {
+        const title = String(values.title || "").trim().slice(0, 120);
+        if (title && title !== existing.title) {
+          existing.title = title;
+          saveReadingList();
+          toast("Reading list entry updated");
+        } else {
+          toast("Already in your reading list");
+        }
+        return;
+      }
+      addReading(url, values.title || labelOf(url));
+      toast("Saved to reading list");
+    });
+  }
+
+  function toggleReading(url, title) {
+    if (!url) return false;
+    const existing = findReading(url);
+    if (existing) {
+      removeReading(url);
+      toast("Removed from reading list");
+      return false;
+    }
+    addReading(url, title);
+    toast("Saved to reading list");
+    return true;
+  }
+
+  function markAllReadingRead() {
+    let changed = 0;
+    for (const item of readingItems) {
+      if (!item.read) {
+        item.read = true;
+        changed++;
+      }
+    }
+    if (changed) saveReadingList();
+    toast(changed ? "Marked " + changed + " page" + (changed === 1 ? "" : "s") + " read" : "Everything is already read");
+  }
+
+  function clearReadReading() {
+    const read = readingItems.filter((item) => item.read);
+    if (!read.length) {
+      toast("No read pages to clear");
+      return;
+    }
+    proConfirm("Remove " + read.length + " read page" + (read.length === 1 ? "" : "s") + " from your reading list?").then((ok) => {
+      if (!ok) return;
+      readingItems = readingItems.filter((item) => !item.read);
+      saveReadingList();
+      toast("Read pages removed");
+    });
+  }
+
+  function renderReading(body, actions) {
+    const unread = readingItems.filter((item) => !item.read).length;
+    const read = readingItems.length - unread;
+    actions.innerHTML =
+      '<button type="button" class="hz-lib-primary" data-lib-add-reading>+ Add page</button>' +
+      (unread ? '<button type="button" class="hz-lib-ghost" data-lib-reading-markall>Mark all read</button>' : "") +
+      (read ? '<button type="button" class="hz-lib-ghost" data-lib-reading-clear-read>Clear read</button>' : "");
+    const q = libState.query.trim().toLowerCase();
+    const filtered = readingItems.filter((item) => {
+      if (!q) return true;
+      return (item.title || "").toLowerCase().includes(q) || item.url.toLowerCase().includes(q);
+    });
+    body.innerHTML =
+      '<div class="hz-lib-toolbar">' +
+      '<label class="hz-lib-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M15.8 15.8 20.5 20.5"/></svg><input id="hz-lib-search" type="search" placeholder="Filter reading list…" value="' + esc(libState.query) + '" /></label>' +
+      '<span class="hz-lib-pill">' + unread + ' unread</span><span class="hz-lib-pill">' + read + ' read</span>' +
+      "</div>" +
+      '<div class="hz-lib-list" id="hz-reading-list"></div>';
+    const host = $("#hz-reading-list");
+    if (!filtered.length) {
+      host.innerHTML = '<div class="hz-lib-empty"><b>' + (readingItems.length ? "No pages match that filter" : "Your reading list is empty") + '</b><span>' + (readingItems.length ? "Try another word." : "Open a page, then use Page tools → Save to reading list.") + "</span></div>";
+      return;
+    }
+    const group = document.createElement("section");
+    group.className = "hz-lib-group";
+    group.innerHTML = '<div class="hz-lib-group-head"><b>Saved for later</b><span>' + filtered.length + "</span></div>";
+    const rows = document.createElement("div");
+    rows.className = "hz-lib-rows";
+    for (const item of filtered) {
+      const row = document.createElement("div");
+      row.className = "hz-lib-row" + (item.read ? " is-read" : "");
+      const when = new Date(item.addedAt || Date.now());
+      row.innerHTML =
+        '<img class="hz-lib-fav" alt="" src="' + favicon(item.url) + '" />' +
+        '<div class="hz-lib-row-main"><b>' + esc(item.title || labelOf(item.url)) + (item.read ? '<span class="hz-lib-read-mark">read</span>' : "") + "</b><small>" + esc(item.url) + "</small></div>" +
+        '<time class="hz-lib-time" datetime="' + when.toISOString() + '">' + esc(dayLabel(when.toDateString())) + "</time>" +
+        '<div class="hz-lib-row-actions">' +
+        '<button type="button" data-reading-open="' + esc(item.url) + '" title="Open" aria-label="Open ' + esc(item.title || labelOf(item.url)) + '">Open</button>' +
+        '<button type="button" data-reading-toggle="' + esc(item.url) + '" class="' + (item.read ? "is-on" : "") + '" title="' + (item.read ? "Mark unread" : "Mark read") + '" aria-label="' + (item.read ? "Mark unread: " : "Mark read: ") + esc(item.title || labelOf(item.url)) + '" aria-pressed="' + (item.read ? "true" : "false") + '">' + (item.read ? "✓" : "○") + "</button>" +
+        '<button type="button" data-reading-remove="' + esc(item.url) + '" class="danger" title="Remove" aria-label="Remove from reading list: ' + esc(item.title || labelOf(item.url)) + '">×</button>' +
+        "</div>";
+      rows.appendChild(row);
+    }
+    group.appendChild(rows);
+    host.appendChild(group);
+  }
+
   function bindLibraryEvents() {
     $("#hz-lib-tabs")?.addEventListener("click", (event) => {
       const tab = event.target.closest("[data-lib-tab]");
@@ -1875,6 +2085,35 @@
       }
       if (event.target.closest("[data-lib-clear-finished]")) {
         window.hazeLibrary?.clearFinished?.();
+        return;
+      }
+      if (event.target.closest("[data-lib-add-reading]")) {
+        addCurrentReading();
+        return;
+      }
+      if (event.target.closest("[data-lib-reading-markall]")) {
+        markAllReadingRead();
+        return;
+      }
+      if (event.target.closest("[data-lib-reading-clear-read]")) {
+        clearReadReading();
+        return;
+      }
+      const readingOpen = event.target.closest("[data-reading-open]");
+      if (readingOpen) return void browser()?.openUrl?.(readingOpen.dataset.readingOpen);
+      const readingToggle = event.target.closest("[data-reading-toggle]");
+      if (readingToggle) {
+        toggleReadingRead(readingToggle.dataset.readingToggle);
+        return;
+      }
+      const readingRemove = event.target.closest("[data-reading-remove]");
+      if (readingRemove) {
+        const url = readingRemove.dataset.readingRemove;
+        const item = findReading(url);
+        proConfirm("Remove “" + (item?.title || url) + "” from your reading list?").then((ok) => {
+          if (!ok) return;
+          removeReading(url);
+        });
         return;
       }
       const openBm = event.target.closest("[data-bm-open]");
@@ -1941,6 +2180,9 @@
       if (event.target.id === "hz-bookmark-import") {
         importBookmarks(event.target.files?.[0]);
       }
+    });
+    window.addEventListener("haze:reading-changed", () => {
+      if (browser()?.active?.()?.view === "library") renderLibrary();
     });
   }
 
@@ -2356,6 +2598,13 @@
       render: renderLibrary,
       addCurrent: toggleCurrentBookmark,
       toggle: toggleCurrentBookmark,
+      reading: {
+        list: readingList,
+        has: (url) => !!findReading(url),
+        toggle: toggleReading,
+        addCurrent: addCurrentReading,
+        remove: removeReading,
+      },
       add: addBookmark,
       remove: removeBookmark,
       download: startDownload,

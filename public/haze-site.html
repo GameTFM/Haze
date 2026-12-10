@@ -4739,6 +4739,79 @@ html.hz-no-newtab-motion .home-stage.is-opening #sj-form,
 html.hz-no-newtab-motion .home-stage.is-opening #hz-dash,
 html.hz-no-newtab-motion .hzb-tab.is-opening { animation: none !important; }
 
+/* ----- page tools + find bar ----- */
+
+.hzb-find {
+  position: fixed;
+  z-index: 1300;
+  top: calc(var(--hzb-h) + 8px);
+  right: 12px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 38px;
+  padding: 4px 5px 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--bg-elev) 94%, transparent);
+  box-shadow: 0 14px 36px -18px rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+.hzb-find[hidden] { display: none; }
+.hzb-find input {
+  width: 220px;
+  max-width: 32vw;
+  height: 28px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.76rem;
+}
+.hzb-find input::placeholder { color: var(--muted); }
+.hzb-find-count {
+  min-width: 42px;
+  padding: 0 3px;
+  color: var(--muted);
+  font-family: var(--hz-mono, ui-monospace, monospace);
+  font-size: 0.58rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.hzb-find-count.is-empty { color: #ffb0a8; }
+.hzb-find button {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.95rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.hzb-find button:hover { background: color-mix(in srgb, var(--text) 8%, transparent); color: var(--text); }
+.hzb-find button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+.hz-page-menu { width: 238px; }
+.hz-page-menu-item { gap: 8px; }
+.hz-page-menu-key { margin-left: auto; color: var(--muted); font-size: 0.52rem; }
+.hz-page-menu-check { margin-left: auto; color: var(--accent); font-size: 0.7rem; }
+.hz-page-menu-sep { height: 1px; margin: 4px 6px; background: var(--border); }
+
+@media (max-width: 720px) {
+  .hzb-find { top: calc(var(--hzb-h) + 6px); right: 6px; height: 36px; }
+  .hzb-find input { width: 130px; max-width: 28vw; }
+  .hzb-find-count { min-width: 34px; }
+}
+
 </style>
   <style data-inlined="privacy.css">
 /* VPN chip + ad-blocker shield in the browser toolbar */
@@ -9997,6 +10070,24 @@ html[data-theme="amoled"] .hz-dash {
   .hz-tab-menu { animation: none; transition: none; }
 }
 
+/* ----- reading list ----- */
+
+.hz-lib-row.is-read { opacity: 0.66; }
+.hz-lib-row.is-read .hz-lib-row-main b { text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--muted) 60%, transparent); }
+.hz-lib-read-mark {
+  display: inline-block;
+  margin-left: 5px;
+  padding: 0 5px;
+  border: 1px solid color-mix(in srgb, var(--accent) 38%, transparent);
+  border-radius: 999px;
+  color: var(--accent);
+  font-size: 0.43rem;
+  letter-spacing: 0.06em;
+  line-height: 1.5;
+  text-transform: uppercase;
+  vertical-align: 1px;
+}
+
 </style>
   <style data-inlined="haze-refine.css">
 /* ---------------------------------------------------------------------------
@@ -15227,6 +15318,13 @@ function paletteCommands() {
   } else {
     cmds.push({ label: "Switch to Ultraviolet", run: () => { $haze("proxy-engine-select").value = "ultraviolet"; $haze("proxy-engine-select").dispatchEvent(new Event("change")); } });
   }
+  const activePage = window.hazeBrowser?.active?.();
+  if (activePage?.kind === "url") {
+    cmds.push({ label: "Find in page", run: () => window.hazeBrowser?.find?.() });
+    cmds.push({ label: "Toggle reading view", run: () => window.hazeBrowser?.reader?.() });
+    cmds.push({ label: "Save to reading list", run: () => window.hazeLibrary?.reading?.addCurrent?.() });
+  }
+  cmds.push({ label: "Open reading list", run: () => window.hazeLibrary?.open?.("reading") });
   for (const bm of loadBookmarks().slice(0, 6)) {
     cmds.push({ label: "Open: " + bm.label, run: () => launch(bm.url).catch(() => {}) });
   }
@@ -15967,6 +16065,22 @@ $haze("history-clear-btn")?.addEventListener("click", async () => {
   const fwdBtn = el("hzb-fwd");
   const reloadBtn = el("hzb-reload");
   const stopBtn = el("hzb-stop");
+  const pageToolsBtn = el("hzb-page-tools");
+  const findBar = el("hzb-find");
+  const findInput = el("hzb-find-input");
+  const findCount = el("hzb-find-count");
+  const findPrevBtn = el("hzb-find-prev");
+  const findNextBtn = el("hzb-find-next");
+  const findCloseBtn = el("hzb-find-close");
+  const SESSION_KEY = "haze-session-v1";
+  const SESSION_MAX_TABS = 100;
+  let sessionReady = false;
+  let sessionRestoreStarted = false;
+  let findState = { win: null, doc: null, ranges: [], index: -1, query: "" };
+  let findDebounce = 0;
+  let readerState = null;
+  let pageMenu = null;
+  let pageMenuAway = null;
   if (!tabsEl || !page) return;
 
   const KNOWN = {
@@ -16088,6 +16202,9 @@ $haze("history-clear-btn")?.addEventListener("click", async () => {
   function stopLoading() {
     setLoading(false);
     clearEmbed();
+    hazeFindClose();
+    hazeMenuClose();
+    hazeReaderReset();
     try {
       activeFrame?.destroy?.();
     } catch {}
@@ -16122,7 +16239,7 @@ $haze("history-clear-btn")?.addEventListener("click", async () => {
       window.hazeCloak?.open?.();
       return true;
     }
-    if (route === "bookmarks" || route === "history" || route === "downloads") {
+    if (route === "bookmarks" || route === "history" || route === "downloads" || route === "reading") {
       if (window.hazeLibrary?.open) window.hazeLibrary.open(route);
       else go("library");
       return true;
@@ -16251,6 +16368,7 @@ $haze("history-clear-btn")?.addEventListener("click", async () => {
     }
     freshTabId = null;
     buttonState();
+    if (sessionReady) saveTabSession();
     document.dispatchEvent(new CustomEvent("haze:tabs-changed", { detail: { count: tabs.length } }));
     requestAnimationFrame(() => {
       tabsEl.querySelector(".is-active")?.scrollIntoView({ block: "nearest", inline: "nearest" });
@@ -16361,6 +16479,14 @@ $haze("history-clear-btn")?.addEventListener("click", async () => {
       installYouTubeLinkBridge();
       const frameEl = document.getElementById("sj-frame");
       frameEl?.addEventListener("load", () => setLoading(false), { once: true });
+      if (frameEl && !frameEl.dataset.hazePageGuard) {
+        frameEl.dataset.hazePageGuard = "1";
+        frameEl.addEventListener("load", () => {
+          hazeFindClose();
+          hazeMenuClose();
+          hazeReaderReset();
+        });
+      }
     } catch (error) {
       setLoading(false);
       note("This page could not be opened. " + String(error));
@@ -16381,6 +16507,9 @@ $haze("history-clear-btn")?.addEventListener("click", async () => {
 
   function showView(tab) {
     clearEmbed();
+    hazeFindClose();
+    hazeMenuClose();
+    hazeReaderReset();
     lastFrameTab = null;
     setLoading(false);
     setBrowsing(false);
@@ -16396,6 +16525,9 @@ $haze("history-clear-btn")?.addEventListener("click", async () => {
 
   function showUrl(tab) {
     setBrowsing(true);
+    hazeFindClose();
+    hazeMenuClose();
+    hazeReaderReset();
     paintAddress(tab);
     document.title = tab.label + " · haze";
     paintTabs();
@@ -16620,6 +16752,507 @@ $haze("history-clear-btn")?.addEventListener("click", async () => {
     return showUrl(tab);
   }
 
+  /* ---- tab session restore ---- */
+
+  function saveTabSession() {
+    if (!sessionReady || loadSettings().restoreSession === false || loadSettings().privateMode) return;
+    try {
+      const activeIndex = tabs.findIndex((tab) => tab.id === activeId);
+      const savedTabs = tabs.slice(0, SESSION_MAX_TABS);
+      if (activeIndex >= savedTabs.length && savedTabs.length) {
+        savedTabs[savedTabs.length - 1] = tabs[activeIndex];
+      }
+      const savedActive = activeIndex >= savedTabs.length ? savedTabs.length - 1 : Math.max(0, activeIndex);
+      localStorage.setItem(
+        SESSION_KEY,
+        JSON.stringify({
+          version: 1,
+          active: savedActive,
+          tabs: savedTabs.map((tab) => ({
+            kind: tab.kind,
+            view: tab.view,
+            url: tab.url,
+            label: tab.label,
+            pinned: !!tab.pinned,
+          })),
+        })
+      );
+    } catch {}
+  }
+
+  function loadTabSession() {
+    try {
+      const data = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+      if (!data || !Array.isArray(data.tabs) || !data.tabs.length) return null;
+      return {
+        active: Number.isFinite(data.active) ? data.active : 0,
+        tabs: data.tabs.slice(0, SESSION_MAX_TABS),
+      };
+    } catch {
+      return null;
+    }
+  }
+
+  function normalizeSavedTab(item) {
+    if (!item || typeof item !== "object") return null;
+    if (item.kind === "url" && /^https?:\/\//i.test(item.url || "")) {
+      return { kind: "url", url: item.url, label: labelForUrl(item.url), pinned: !!item.pinned };
+    }
+    if (item.kind === "view" && HAZE_VIEWS[item.view]) {
+      const view = HAZE_VIEWS[item.view];
+      return { kind: "view", view, label: VIEW_LABELS[view] || view, pinned: !!item.pinned };
+    }
+    return null;
+  }
+
+  function bootTabSession(initialHome) {
+    const saved = loadTabSession();
+    if (!saved || loadSettings().restoreSession === false || loadSettings().privateMode) {
+      sessionReady = true;
+      saveTabSession();
+      return;
+    }
+    const restore = () => {
+      if (sessionRestoreStarted) return;
+      sessionRestoreStarted = true;
+      if (loadSettings().restoreSession === false) {
+        sessionReady = true;
+        return;
+      }
+      if (tabs.length !== 1 || tabs[0].id !== initialHome.id || tabs[0].kind !== "view") {
+        sessionReady = true;
+        saveTabSession();
+        return;
+      }
+      const restored = saved.tabs.map(normalizeSavedTab).filter(Boolean);
+      if (!restored.length) {
+        sessionReady = true;
+        saveTabSession();
+        return;
+      }
+      tabs = [];
+      for (const item of restored) makeTab(item);
+      const activeIndex = Math.max(0, Math.min(saved.active, tabs.length - 1));
+      activeId = tabs[activeIndex].id;
+      sessionReady = true;
+      const active = tabs.find((tab) => tab.id === activeId);
+      if (active.kind === "view") showView(active);
+      else showUrl(active);
+      saveTabSession();
+      hazeToast("Restored " + tabs.length + " tab" + (tabs.length === 1 ? "" : "s"), 2200);
+    };
+    if (window.$haze?.ready) setTimeout(restore, 0);
+    else document.addEventListener("haze:proxy-ready", restore, { once: true });
+  }
+
+  /* ---- current page helpers ---- */
+
+  function hazeFrameNow() {
+    const tab = activeTab();
+    if (!tab || tab.kind !== "url") return null;
+    if (document.getElementById("hzb-embed-frame")) return null;
+    const frame = document.getElementById("sj-frame");
+    if (!frame || frame.style.display === "none") return null;
+    return frame;
+  }
+
+  function hazeUrlNow(tab = activeTab()) {
+    if (!tab || tab.kind !== "url") return "";
+    try {
+      const liveFrames = window.$haze?.controller?.frames;
+      if (Array.isArray(liveFrames)) {
+        const live = liveFrames.find((item) => item?.element?.id === "sj-frame") || liveFrames[liveFrames.length - 1];
+        if (live?.url && /^https?:\/\//i.test(live.url)) return live.url;
+      }
+    } catch {}
+    return tab.url || "";
+  }
+
+  function hazeTitleNow() {
+    const frame = hazeFrameNow();
+    try {
+      const title = frame?.contentDocument?.title || "";
+      if (title.trim()) return title.trim().slice(0, 140);
+    } catch {}
+    return "";
+  }
+
+  /* ---- find in page ---- */
+
+  function hazeFindClear() {
+    clearTimeout(findDebounce);
+    findDebounce = 0;
+    if (findState.win) {
+      try { findState.win.CSS?.highlights?.delete("haze-find"); } catch {}
+      try { findState.win.getSelection()?.removeAllRanges(); } catch {}
+      try { findState.win.document.querySelector("style[data-haze-find]")?.remove(); } catch {}
+    }
+    findState = { win: null, doc: null, ranges: [], index: -1, query: "" };
+  }
+
+  function hazeFindCollect(win, doc, query) {
+    const ranges = [];
+    if (!doc.body || !query) return ranges;
+    const needle = query.toLowerCase();
+    const skipTags = /^(SCRIPT|STYLE|NOSCRIPT|TEXTAREA|INPUT|SELECT|OPTION|IFRAME|CANVAS|TEMPLATE)$/i;
+    const displayCache = new WeakMap();
+    const segments = [];
+    let current = null;
+    const displayOf = (node) => {
+      if (displayCache.has(node)) return displayCache.get(node);
+      let display = "";
+      try {
+        display = win.getComputedStyle(node).display || "";
+      } catch {}
+      displayCache.set(node, display);
+      return display;
+    };
+    const isBlock = (display) =>
+      !!display && display !== "inline" && display !== "contents" && !/^inline-/.test(display);
+    const addText = (node) => {
+      const text = node.nodeValue || "";
+      if (!text) return;
+      if (!current) {
+        current = { text: "", nodes: [] };
+        segments.push(current);
+      }
+      const start = current.text.length;
+      current.text += text;
+      current.nodes.push({ node, start, end: start + text.length });
+    };
+    const stack = [{ node: doc.body, exit: false }];
+    while (stack.length && ranges.length < 1000) {
+      const item = stack.pop();
+      const node = item.node;
+      if (item.exit) {
+        current = null;
+        continue;
+      }
+      if (node.nodeType === 3) {
+        addText(node);
+        continue;
+      }
+      if (node.nodeType !== 1) continue;
+      if (skipTags.test(node.tagName)) continue;
+      if (node.hidden || node.getAttribute("aria-hidden") === "true") continue;
+      const display = displayOf(node);
+      if (display === "none") continue;
+      if (node.tagName === "BR") {
+        current = null;
+        continue;
+      }
+      const block = isBlock(display);
+      if (block) current = null;
+      if (block) stack.push({ node, exit: true });
+      for (let i = node.childNodes.length - 1; i >= 0; i -= 1) {
+        stack.push({ node: node.childNodes[i], exit: false });
+      }
+    }
+    for (const segment of segments) {
+      if (ranges.length >= 1000) break;
+      const lower = segment.text.toLowerCase();
+      let from = 0;
+      while (ranges.length < 1000) {
+        const at = lower.indexOf(needle, from);
+        if (at < 0) break;
+        const end = at + query.length;
+        const first = segment.nodes.find((entry) => at >= entry.start && at < entry.end);
+        const last = segment.nodes.find((entry) => end > entry.start && end <= entry.end);
+        if (first && last) {
+          const range = doc.createRange();
+          range.setStart(first.node, at - first.start);
+          range.setEnd(last.node, end - last.start);
+          ranges.push(range);
+        }
+        from = at + Math.max(1, query.length);
+      }
+    }
+    try {
+      if (ranges.length && win.Highlight && win.CSS?.highlights) {
+        const style = doc.createElement("style");
+        style.setAttribute("data-haze-find", "");
+        style.textContent = "::highlight(haze-find){background:#ffd45e;color:#171208;}";
+        (doc.head || doc.documentElement).appendChild(style);
+        win.CSS.highlights.set("haze-find", new win.Highlight(...ranges));
+      }
+    } catch {}
+    return ranges;
+  }
+
+  function hazeFindUpdate(current, total) {
+    if (!findCount) return;
+    findCount.textContent = total ? current + "/" + total : "0/0";
+    findCount.classList.toggle("is-empty", total === 0 && !!findInput?.value.trim());
+  }
+
+  function hazeFindShow() {
+    if (!findState.win || !findState.ranges.length) {
+      hazeFindUpdate(0, 0);
+      return;
+    }
+    if (findState.index < 0) findState.index = 0;
+    const range = findState.ranges[findState.index];
+    try {
+      const selection = findState.win.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      range.startContainer.parentElement?.scrollIntoView({ block: "center", inline: "nearest" });
+    } catch {}
+    hazeFindUpdate(findState.index + 1, findState.ranges.length);
+  }
+
+  function hazeFindRun(step = 0) {
+    if (!findInput) return;
+    clearTimeout(findDebounce);
+    findDebounce = 0;
+    const query = findInput.value.trim();
+    if (!query) {
+      hazeFindClear();
+      hazeFindUpdate(0, 0);
+      return;
+    }
+    const frame = hazeFrameNow();
+    if (!frame) {
+      hazeFindClear();
+      hazeFindUpdate(0, 0);
+      return;
+    }
+    let win = null;
+    let doc = null;
+    try {
+      win = frame.contentWindow;
+      doc = frame.contentDocument;
+    } catch {}
+    if (!win || !doc) {
+      hazeFindClear();
+      hazeFindUpdate(0, 0);
+      return;
+    }
+    if (findState.doc !== doc || findState.query !== query) {
+      hazeFindClear();
+      findState = { win, doc, ranges: hazeFindCollect(win, doc, query), index: 0, query };
+    }
+    if (!findState.ranges.length) {
+      hazeFindUpdate(0, 0);
+      return;
+    }
+    if (step) findState.index = (findState.index + step + findState.ranges.length) % findState.ranges.length;
+    hazeFindShow();
+  }
+
+  function hazeFindOpen() {
+    if (!findBar || !findInput) return;
+    if (!hazeFrameNow()) {
+      hazeToast("Open a page to find text in it");
+      return;
+    }
+    hazeMenuClose();
+    findBar.hidden = false;
+    findInput.focus();
+    findInput.select();
+    if (findInput.value.trim()) hazeFindRun(0);
+  }
+
+  function hazeFindClose() {
+    if (!findBar) return;
+    hazeFindClear();
+    findBar.hidden = true;
+    hazeFindUpdate(0, 0);
+    findInput?.blur();
+  }
+
+  /* ---- reading view ---- */
+
+  function hazeReaderReset() {
+    if (!readerState) return;
+    try {
+      readerState.doc.getElementById("haze-reader-style")?.remove();
+      readerState.doc.documentElement.classList.remove("haze-reader");
+    } catch {}
+    readerState = null;
+  }
+
+  function hazeReaderOn() {
+    const frame = hazeFrameNow();
+    try {
+      return !!frame?.contentDocument?.getElementById("haze-reader-style");
+    } catch {
+      return false;
+    }
+  }
+
+  function hazeReaderToggle() {
+    const frame = hazeFrameNow();
+    if (!frame) {
+      hazeToast("Open a page to use reading view");
+      return;
+    }
+    let doc;
+    try {
+      doc = frame.contentDocument;
+    } catch {}
+    if (!doc || !doc.body) {
+      hazeToast("Reading view is not available on this page");
+      return;
+    }
+    const current = doc.getElementById("haze-reader-style");
+    if (current) {
+      current.remove();
+      doc.documentElement.classList.remove("haze-reader");
+      readerState = null;
+      hazeToast("Reading view off");
+      hazeMenuClose();
+      return;
+    }
+    if ((doc.body.innerText || "").trim().length < 200) {
+      hazeToast("This page has no article text to read");
+      return;
+    }
+    const style = doc.createElement("style");
+    style.id = "haze-reader-style";
+    style.textContent = [
+      "html.haze-reader { background: #0b0c0f !important; color-scheme: dark !important; }",
+      "html.haze-reader body { max-width: 46rem !important; margin: 0 auto !important; padding: 2rem 1.15rem 5rem !important; background: #0b0c0f !important; color: #e9e9e9 !important; font-family: ui-serif, Georgia, 'Times New Roman', serif !important; font-size: 18px !important; line-height: 1.75 !important; }",
+      "html.haze-reader body > header, html.haze-reader body > nav, html.haze-reader body > footer, html.haze-reader body > aside, html.haze-reader [role='banner'], html.haze-reader [role='navigation'], html.haze-reader [role='contentinfo'], html.haze-reader .sidebar, html.haze-reader .site-header, html.haze-reader .site-footer, html.haze-reader .global-nav, html.haze-reader #mw-panel, html.haze-reader .vector-sidebar, html.haze-reader .vector-header, html.haze-reader #footer, html.haze-reader .ad, html.haze-reader .ads, html.haze-reader .advert, html.haze-reader .cookie-banner, html.haze-reader .newsletter { display: none !important; }",
+      "html.haze-reader h1, html.haze-reader h2, html.haze-reader h3, html.haze-reader h4 { color: #fff !important; line-height: 1.25 !important; }",
+      "html.haze-reader p, html.haze-reader li, html.haze-reader blockquote, html.haze-reader dd { font-size: 1.02rem !important; line-height: 1.75 !important; }",
+      "html.haze-reader a { color: #9ecbff !important; }",
+      "html.haze-reader img, html.haze-reader video { max-width: 100% !important; height: auto !important; }",
+      "html.haze-reader pre, html.haze-reader code { white-space: pre-wrap !important; overflow-wrap: anywhere !important; }",
+      "html.haze-reader ::selection { background: #ffd45e !important; color: #171208 !important; }",
+    ].join("\n");
+    (doc.head || doc.documentElement).appendChild(style);
+    doc.documentElement.classList.add("haze-reader");
+    readerState = { doc };
+    hazeToast("Reading view on");
+    hazeMenuClose();
+  }
+
+  /* ---- page tools menu ---- */
+
+  function hazeMenuClose() {
+    if (!pageMenu) return;
+    pageMenu.remove();
+    pageMenu = null;
+    pageToolsBtn?.setAttribute("aria-expanded", "false");
+    if (pageMenuAway) {
+      document.removeEventListener("pointerdown", pageMenuAway, true);
+      pageMenuAway = null;
+    }
+  }
+
+  function hazeMenuItem(label, key, checked, run) {
+    const item = document.createElement("button");
+    item.type = "button";
+    item.className = "hz-tab-menu-item hz-page-menu-item";
+    item.setAttribute("role", "menuitem");
+    const text = document.createElement("span");
+    text.textContent = label;
+    item.appendChild(text);
+    if (checked) {
+      const mark = document.createElement("span");
+      mark.className = "hz-page-menu-check";
+      mark.textContent = "✓";
+      item.appendChild(mark);
+    } else if (key) {
+      const kbd = document.createElement("span");
+      kbd.className = "hz-page-menu-key";
+      kbd.textContent = key;
+      item.appendChild(kbd);
+    }
+    item.addEventListener("click", () => {
+      hazeMenuClose();
+      run();
+    });
+    return item;
+  }
+
+  async function hazeCopy(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      hazeToast("Copied to clipboard");
+    } catch {
+      hazeToast("Copy failed — select the address bar instead");
+    }
+  }
+
+  function hazeMenuToggle() {
+    if (pageMenu) {
+      hazeMenuClose();
+      return;
+    }
+    const tab = activeTab();
+    if (!tab || tab.kind !== "url" || !hazeFrameNow()) {
+      hazeToast("Open a page first");
+      return;
+    }
+    const url = hazeUrlNow(tab);
+    const title = hazeTitleNow() || tab.label || labelForUrl(url);
+    const saved = !!window.hazeLibrary?.reading?.has?.(url);
+    const menu = document.createElement("div");
+    menu.className = "hz-tab-menu hz-page-menu";
+    menu.setAttribute("role", "menu");
+    menu.setAttribute("aria-label", "Page tools");
+    const saveItem = hazeMenuItem(saved ? "Remove from reading list" : "Save to reading list", "", saved, () => {
+      const reading = window.hazeLibrary?.reading;
+      if (!reading?.toggle) {
+        hazeToast("Reading list is still loading");
+        return;
+      }
+      reading.toggle(url, title);
+    });
+    saveItem.setAttribute("role", "menuitemcheckbox");
+    saveItem.setAttribute("aria-checked", saved ? "true" : "false");
+    menu.append(
+      hazeMenuItem("Find in page", "Ctrl+F", false, hazeFindOpen),
+      hazeMenuItem(hazeReaderOn() ? "Exit reading view" : "Reading view", "", false, hazeReaderToggle),
+      saveItem
+    );
+    const sep = document.createElement("div");
+    sep.className = "hz-page-menu-sep";
+    menu.appendChild(sep);
+    menu.append(
+      hazeMenuItem("Copy page link", "", false, () => hazeCopy(url)),
+      hazeMenuItem("Copy title and link", "", false, () => hazeCopy(title + "\n" + url))
+    );
+    const rect = pageToolsBtn?.getBoundingClientRect();
+    if (rect) {
+      menu.style.top = Math.round(rect.bottom + 6) + "px";
+      menu.style.left = Math.round(Math.max(8, Math.min(rect.left, innerWidth - 248))) + "px";
+    }
+    document.body.appendChild(menu);
+    pageMenu = menu;
+    pageToolsBtn?.setAttribute("aria-expanded", "true");
+    menu.addEventListener("keydown", (event) => {
+      const items = Array.from(menu.querySelectorAll(".hz-page-menu-item"));
+      const index = items.indexOf(document.activeElement);
+      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        event.preventDefault();
+        const step = event.key === "ArrowDown" ? 1 : -1;
+        items[(index + step + items.length) % items.length]?.focus({ preventScroll: true });
+      } else if (event.key === "Home" || event.key === "End") {
+        event.preventDefault();
+        (event.key === "Home" ? items[0] : items[items.length - 1])?.focus({ preventScroll: true });
+      } else if (event.key === "Escape") {
+        event.preventDefault();
+        event.stopPropagation();
+        hazeMenuClose();
+        pageToolsBtn?.focus({ preventScroll: true });
+      } else if (event.key === "Tab") {
+        hazeMenuClose();
+        pageToolsBtn?.focus({ preventScroll: true });
+      }
+    });
+    menu.querySelector(".hz-page-menu-item")?.focus({ preventScroll: true });
+    setTimeout(() => {
+      if (!pageMenu) return;
+      pageMenuAway = (event) => {
+        if (!menu.contains(event.target) && !pageToolsBtn?.contains(event.target)) hazeMenuClose();
+      };
+      document.addEventListener("pointerdown", pageMenuAway, true);
+    }, 0);
+  }
+
   function navigateAddress() {
     const raw = (urlInput?.value || "").trim();
     if (!raw) return;
@@ -16759,6 +17392,11 @@ $haze("history-clear-btn")?.addEventListener("click", async () => {
     },
     stop: stopLoading,
     loading: () => document.body.classList.contains("hzb-loading"),
+    find: hazeFindOpen,
+    reader: hazeReaderToggle,
+    pageTools: hazeMenuToggle,
+    currentUrl: () => hazeUrlNow(activeTab()),
+    saveSession: saveTabSession,
     active: () => activeTab(),
     tabs: () =>
       tabs.map((t) => ({
@@ -16772,9 +17410,64 @@ $haze("history-clear-btn")?.addEventListener("click", async () => {
     closedTabs: () => closedTabs.slice(),
   };
 
+  findInput?.addEventListener("input", () => {
+    clearTimeout(findDebounce);
+    findDebounce = setTimeout(() => hazeFindRun(0), 90);
+  });
+  findInput?.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      hazeFindRun(event.shiftKey ? -1 : 1);
+    } else if (event.key === "Escape") {
+      event.preventDefault();
+      hazeFindClose();
+    }
+  });
+  findPrevBtn?.addEventListener("click", () => hazeFindRun(-1));
+  findNextBtn?.addEventListener("click", () => hazeFindRun(1));
+  findCloseBtn?.addEventListener("click", hazeFindClose);
+  pageToolsBtn?.addEventListener("click", (event) => {
+    event.preventDefault();
+    hazeMenuToggle();
+  });
+  document.addEventListener("keydown", (event) => {
+    const palette = document.getElementById("palette-overlay");
+    if (palette && !palette.hidden) return;
+    if ((event.ctrlKey || event.metaKey) && !event.shiftKey && event.key.toLowerCase() === "f") {
+      if (activeTab()?.kind !== "url") return;
+      event.preventDefault();
+      hazeFindOpen();
+    } else if (event.key === "Escape") {
+      if (findBar && !findBar.hidden) {
+        event.preventDefault();
+        hazeFindClose();
+      } else if (pageMenu) {
+        event.preventDefault();
+        hazeMenuClose();
+      }
+    }
+  });
+  window.addEventListener("beforeunload", saveTabSession);
+
+  const restoreToggle = el("restore-session-toggle");
+  if (restoreToggle) {
+    restoreToggle.checked = loadSettings().restoreSession !== false;
+    restoreToggle.addEventListener("change", () => {
+      saveSettings({ restoreSession: restoreToggle.checked });
+      if (!restoreToggle.checked) {
+        try { localStorage.removeItem(SESSION_KEY); } catch {}
+        hazeToast("Haze will start with a clean tab");
+      } else {
+        saveTabSession();
+        hazeToast("Haze will reopen your tabs");
+      }
+    });
+  }
+
   const home = makeTab({ kind: "view", view: "home", label: "New tab" });
   activeId = home.id;
   showView(home);
+  bootTabSession(home);
 })();
 
 /* settings bridge — lets the settings centre, library and control panel drive
@@ -24552,6 +25245,7 @@ if (!window.__HAZE_LOCAL_EDITION__) {
   const SIDEBAR_KEY = "haze-sidebar-v1";
   const CUSTOM_THEMES_KEY = "haze-custom-themes-v1";
   const DOWNLOADS_KEY = "haze-downloads-v1";
+  const READING_KEY = "haze-reading-v1";
 
   const bridge = () => window.hazeSettingsBridge || null;
   const browser = () => window.hazeBrowser || null;
@@ -24753,6 +25447,7 @@ if (!window.__HAZE_LOCAL_EDITION__) {
     bookmarks: { label: "Bookmarks", icon: "star" },
     history: { label: "History", icon: "clock" },
     downloads: { label: "Downloads", icon: "download" },
+    reading: { label: "Reading list", icon: "book" },
     settings: { label: "Settings", icon: "gear" },
     themes: { label: "Themes", icon: "palette" },
     appearance: { label: "Appearance", icon: "sun" },
@@ -24761,7 +25456,7 @@ if (!window.__HAZE_LOCAL_EDITION__) {
     width: 212,
     mode: "full",
     hidden: [],
-    order: ["home", "newtab", "bookmarks", "history", "downloads", "settings", "themes", "appearance"],
+    order: ["home", "newtab", "bookmarks", "history", "downloads", "reading", "settings", "themes", "appearance"],
     accent: "",
     open: true,
     itemsHidden: [],
@@ -24772,6 +25467,7 @@ if (!window.__HAZE_LOCAL_EDITION__) {
     star: '<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8L3.5 9.7l5.9-.8L12 3.5z"/>',
     clock: '<circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/>',
     download: '<path d="M12 4v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M5 20h14"/>',
+    book: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5z"/><path d="M8 3v18"/><path d="M12 8h4M12 12h4"/>',
     gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>',
     palette: '<circle cx="12" cy="12" r="8.5"/><circle cx="8.5" cy="10" r="1.1" fill="currentColor" stroke="none"/><circle cx="12" cy="7.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="15.5" cy="10" r="1.1" fill="currentColor" stroke="none"/><path d="M12 20.5c1.2-2.4 1.2-4.1 0-5.5"/>',
     sun: '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 18.1v2.4M2.5 12h2.4M18.1 12h2.4M5 5l1.7 1.7M17.3 17.3L19 19M19 5l-1.7 1.7M6.7 17.3L5 19"/>',
@@ -24860,7 +25556,7 @@ if (!window.__HAZE_LOCAL_EDITION__) {
     document.body.classList.remove("hz-side-browse");
     if (id === "home") b.go("home");
     else if (id === "newtab") b.newTab();
-    else if (id === "bookmarks" || id === "history" || id === "downloads") window.hazeLibrary?.open(id);
+    else if (id === "bookmarks" || id === "history" || id === "downloads" || id === "reading") window.hazeLibrary?.open(id);
     else if (id === "settings") {
       b.go("settings");
       window.hazeSettings?.open("general");
@@ -24885,6 +25581,7 @@ if (!window.__HAZE_LOCAL_EDITION__) {
       if (id === "bookmarks" && view === "library" && lib === "bookmarks") on = true;
       if (id === "history" && view === "library" && lib === "history") on = true;
       if (id === "downloads" && view === "library" && lib === "downloads") on = true;
+      if (id === "reading" && view === "library" && lib === "reading") on = true;
       if (view === "settings") {
         const cat = state.category;
         if (id === "themes") on = cat === "customization";
@@ -26204,11 +26901,15 @@ if (!window.__HAZE_LOCAL_EDITION__) {
       title: "Downloads",
       sub: "Real files fetched by this browser, with live progress.",
     },
+    reading: {
+      title: "Reading list",
+      sub: "Pages you saved for later, kept on this device.",
+    },
   };
   const libState = { tab: "bookmarks", query: "", folder: "all" };
 
   function openLibrary(tab) {
-    const target = tab === "history" || tab === "downloads" ? tab : "bookmarks";
+    const target = tab === "history" || tab === "downloads" || tab === "reading" ? tab : "bookmarks";
     const b = browser();
     if (b?.go) b.go("library");
     libState.tab = target;
@@ -26216,7 +26917,7 @@ if (!window.__HAZE_LOCAL_EDITION__) {
   }
 
   function setLibraryTab(tab) {
-    libState.tab = tab === "history" || tab === "downloads" ? tab : "bookmarks";
+    libState.tab = tab === "history" || tab === "downloads" || tab === "reading" ? tab : "bookmarks";
     qsa("[data-lib-tab]").forEach((button) => {
       const on = button.dataset.libTab === libState.tab;
       button.classList.toggle("is-active", on);
@@ -26240,12 +26941,14 @@ if (!window.__HAZE_LOCAL_EDITION__) {
         bookmarks: bookmarkList().length,
         history: (bridge()?.loadHistory?.() || readJSON(HISTORY_KEY, [])).length,
         downloads: downloads().length,
+        reading: readingList().length,
       };
       const el = button.querySelector("span");
       if (el) el.textContent = String(counts[button.dataset.libTab] || 0);
     });
     if (libState.tab === "bookmarks") renderBookmarks(body, actions);
     else if (libState.tab === "history") renderHistory(body, actions);
+    else if (libState.tab === "reading") renderReading(body, actions);
     else renderDownloads(body, actions);
     updateStar();
   }
@@ -26361,6 +27064,206 @@ if (!window.__HAZE_LOCAL_EDITION__) {
     return date.toLocaleDateString([], { weekday: "long", month: "short", day: "numeric" });
   }
 
+  /* ======================================================================
+     reading list
+     ====================================================================== */
+
+  let readingItems = readJSON(READING_KEY, []);
+  if (!Array.isArray(readingItems)) readingItems = [];
+
+  function readingList() {
+    return readingItems;
+  }
+
+  function saveReadingList() {
+    writeJSON(READING_KEY, readingItems.slice(0, 400));
+    const count = $("#hz-lib-count-reading");
+    if (count) count.textContent = String(readingItems.length);
+    window.dispatchEvent(new CustomEvent("haze:reading-changed"));
+  }
+
+  function findReading(url) {
+    const target = normalizeUrl(url);
+    return readingItems.find((item) => normalizeUrl(item.url) === target) || null;
+  }
+
+  function pageTitleNow() {
+    try {
+      const frame = document.getElementById("sj-frame");
+      const title = frame?.contentDocument?.title || "";
+      if (title.trim()) return title.trim().slice(0, 120);
+    } catch {}
+    return "";
+  }
+
+  function currentPageUrl() {
+    const tab = browser()?.active?.();
+    if (!tab || tab.kind !== "url") return "";
+    const live = browser()?.currentUrl?.();
+    return live || tab.url || "";
+  }
+
+  function addReading(url, title) {
+    const normalized = normalizeUrl(url);
+    if (!normalized) return null;
+    const existing = findReading(normalized);
+    if (existing) return existing;
+    const item = {
+      url: normalized,
+      title: String(title || pageTitleNow() || labelOf(normalized)).trim().slice(0, 120),
+      addedAt: Date.now(),
+      read: false,
+    };
+    readingItems.unshift(item);
+    if (readingItems.length > 400) readingItems.length = 400;
+    saveReadingList();
+    return item;
+  }
+
+  function removeReading(url) {
+    const target = normalizeUrl(url);
+    const before = readingItems.length;
+    readingItems = readingItems.filter((item) => normalizeUrl(item.url) !== target);
+    if (readingItems.length !== before) saveReadingList();
+  }
+
+  function toggleReadingRead(url) {
+    const item = findReading(url);
+    if (!item) return;
+    item.read = !item.read;
+    saveReadingList();
+  }
+
+  function addCurrentReading() {
+    const tab = browser()?.active?.();
+    if (tab?.kind === "url") {
+      const url = currentPageUrl();
+      if (findReading(url)) {
+        toast("Already in your reading list");
+        return;
+      }
+      addReading(url, pageTitleNow() || tab.label);
+      toast("Saved to reading list");
+      return;
+    }
+    openModal({
+      title: "Add to reading list",
+      description: "Paste an address to save it for later.",
+      fields: [
+        { name: "url", label: "Address", placeholder: "https://example.com", required: true },
+        { name: "title", label: "Name (optional)", placeholder: "Article title" },
+      ],
+      submit: "Save page",
+    }).then((values) => {
+      if (!values?.url) return;
+      const url = normalizeUrl(values.url);
+      if (!url) {
+        toast("That address is not valid");
+        return;
+      }
+      const existing = findReading(url);
+      if (existing) {
+        const title = String(values.title || "").trim().slice(0, 120);
+        if (title && title !== existing.title) {
+          existing.title = title;
+          saveReadingList();
+          toast("Reading list entry updated");
+        } else {
+          toast("Already in your reading list");
+        }
+        return;
+      }
+      addReading(url, values.title || labelOf(url));
+      toast("Saved to reading list");
+    });
+  }
+
+  function toggleReading(url, title) {
+    if (!url) return false;
+    const existing = findReading(url);
+    if (existing) {
+      removeReading(url);
+      toast("Removed from reading list");
+      return false;
+    }
+    addReading(url, title);
+    toast("Saved to reading list");
+    return true;
+  }
+
+  function markAllReadingRead() {
+    let changed = 0;
+    for (const item of readingItems) {
+      if (!item.read) {
+        item.read = true;
+        changed++;
+      }
+    }
+    if (changed) saveReadingList();
+    toast(changed ? "Marked " + changed + " page" + (changed === 1 ? "" : "s") + " read" : "Everything is already read");
+  }
+
+  function clearReadReading() {
+    const read = readingItems.filter((item) => item.read);
+    if (!read.length) {
+      toast("No read pages to clear");
+      return;
+    }
+    proConfirm("Remove " + read.length + " read page" + (read.length === 1 ? "" : "s") + " from your reading list?").then((ok) => {
+      if (!ok) return;
+      readingItems = readingItems.filter((item) => !item.read);
+      saveReadingList();
+      toast("Read pages removed");
+    });
+  }
+
+  function renderReading(body, actions) {
+    const unread = readingItems.filter((item) => !item.read).length;
+    const read = readingItems.length - unread;
+    actions.innerHTML =
+      '<button type="button" class="hz-lib-primary" data-lib-add-reading>+ Add page</button>' +
+      (unread ? '<button type="button" class="hz-lib-ghost" data-lib-reading-markall>Mark all read</button>' : "") +
+      (read ? '<button type="button" class="hz-lib-ghost" data-lib-reading-clear-read>Clear read</button>' : "");
+    const q = libState.query.trim().toLowerCase();
+    const filtered = readingItems.filter((item) => {
+      if (!q) return true;
+      return (item.title || "").toLowerCase().includes(q) || item.url.toLowerCase().includes(q);
+    });
+    body.innerHTML =
+      '<div class="hz-lib-toolbar">' +
+      '<label class="hz-lib-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M15.8 15.8 20.5 20.5"/></svg><input id="hz-lib-search" type="search" placeholder="Filter reading list…" value="' + esc(libState.query) + '" /></label>' +
+      '<span class="hz-lib-pill">' + unread + ' unread</span><span class="hz-lib-pill">' + read + ' read</span>' +
+      "</div>" +
+      '<div class="hz-lib-list" id="hz-reading-list"></div>';
+    const host = $("#hz-reading-list");
+    if (!filtered.length) {
+      host.innerHTML = '<div class="hz-lib-empty"><b>' + (readingItems.length ? "No pages match that filter" : "Your reading list is empty") + '</b><span>' + (readingItems.length ? "Try another word." : "Open a page, then use Page tools → Save to reading list.") + "</span></div>";
+      return;
+    }
+    const group = document.createElement("section");
+    group.className = "hz-lib-group";
+    group.innerHTML = '<div class="hz-lib-group-head"><b>Saved for later</b><span>' + filtered.length + "</span></div>";
+    const rows = document.createElement("div");
+    rows.className = "hz-lib-rows";
+    for (const item of filtered) {
+      const row = document.createElement("div");
+      row.className = "hz-lib-row" + (item.read ? " is-read" : "");
+      const when = new Date(item.addedAt || Date.now());
+      row.innerHTML =
+        '<img class="hz-lib-fav" alt="" src="' + favicon(item.url) + '" />' +
+        '<div class="hz-lib-row-main"><b>' + esc(item.title || labelOf(item.url)) + (item.read ? '<span class="hz-lib-read-mark">read</span>' : "") + "</b><small>" + esc(item.url) + "</small></div>" +
+        '<time class="hz-lib-time" datetime="' + when.toISOString() + '">' + esc(dayLabel(when.toDateString())) + "</time>" +
+        '<div class="hz-lib-row-actions">' +
+        '<button type="button" data-reading-open="' + esc(item.url) + '" title="Open" aria-label="Open ' + esc(item.title || labelOf(item.url)) + '">Open</button>' +
+        '<button type="button" data-reading-toggle="' + esc(item.url) + '" class="' + (item.read ? "is-on" : "") + '" title="' + (item.read ? "Mark unread" : "Mark read") + '" aria-label="' + (item.read ? "Mark unread: " : "Mark read: ") + esc(item.title || labelOf(item.url)) + '" aria-pressed="' + (item.read ? "true" : "false") + '">' + (item.read ? "✓" : "○") + "</button>" +
+        '<button type="button" data-reading-remove="' + esc(item.url) + '" class="danger" title="Remove" aria-label="Remove from reading list: ' + esc(item.title || labelOf(item.url)) + '">×</button>' +
+        "</div>";
+      rows.appendChild(row);
+    }
+    group.appendChild(rows);
+    host.appendChild(group);
+  }
+
   function bindLibraryEvents() {
     $("#hz-lib-tabs")?.addEventListener("click", (event) => {
       const tab = event.target.closest("[data-lib-tab]");
@@ -26402,6 +27305,35 @@ if (!window.__HAZE_LOCAL_EDITION__) {
       }
       if (event.target.closest("[data-lib-clear-finished]")) {
         window.hazeLibrary?.clearFinished?.();
+        return;
+      }
+      if (event.target.closest("[data-lib-add-reading]")) {
+        addCurrentReading();
+        return;
+      }
+      if (event.target.closest("[data-lib-reading-markall]")) {
+        markAllReadingRead();
+        return;
+      }
+      if (event.target.closest("[data-lib-reading-clear-read]")) {
+        clearReadReading();
+        return;
+      }
+      const readingOpen = event.target.closest("[data-reading-open]");
+      if (readingOpen) return void browser()?.openUrl?.(readingOpen.dataset.readingOpen);
+      const readingToggle = event.target.closest("[data-reading-toggle]");
+      if (readingToggle) {
+        toggleReadingRead(readingToggle.dataset.readingToggle);
+        return;
+      }
+      const readingRemove = event.target.closest("[data-reading-remove]");
+      if (readingRemove) {
+        const url = readingRemove.dataset.readingRemove;
+        const item = findReading(url);
+        proConfirm("Remove “" + (item?.title || url) + "” from your reading list?").then((ok) => {
+          if (!ok) return;
+          removeReading(url);
+        });
         return;
       }
       const openBm = event.target.closest("[data-bm-open]");
@@ -26468,6 +27400,9 @@ if (!window.__HAZE_LOCAL_EDITION__) {
       if (event.target.id === "hz-bookmark-import") {
         importBookmarks(event.target.files?.[0]);
       }
+    });
+    window.addEventListener("haze:reading-changed", () => {
+      if (browser()?.active?.()?.view === "library") renderLibrary();
     });
   }
 
@@ -26883,6 +27818,13 @@ if (!window.__HAZE_LOCAL_EDITION__) {
       render: renderLibrary,
       addCurrent: toggleCurrentBookmark,
       toggle: toggleCurrentBookmark,
+      reading: {
+        list: readingList,
+        has: (url) => !!findReading(url),
+        toggle: toggleReading,
+        addCurrent: addCurrentReading,
+        remove: removeReading,
+      },
       add: addBookmark,
       remove: removeBookmark,
       download: startDownload,
@@ -27610,6 +28552,7 @@ html[data-haze-local] body > #hz-local:not([hidden]) { display: block !important
         <button id="hzb-stop" type="button" title="Stop loading" aria-label="Stop loading" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
         <button id="hzb-home" type="button" title="New tab" aria-label="New tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.6v-6H9.6v6H5a1 1 0 0 1-1-1z"/></svg></button>
         <button id="hzb-star" type="button" title="Bookmark this page (Ctrl+D)" aria-label="Bookmark this page" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8L3.5 9.7l5.9-.8L12 3.5z"/></svg></button>
+        <button id="hzb-page-tools" type="button" title="Page tools" aria-label="Page tools" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5z"/><path d="M8 3v18"/><path d="M12 8h4M12 12h4"/></svg></button>
       </div>
       <form class="hzb-address" id="hzb-form" autocomplete="off">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M15.8 15.8L20.5 20.5"/></svg>
@@ -31665,6 +32608,7 @@ button { -webkit-tap-highlight-color: transparent; }
             <button type="button" class="hz-lib-tab is-active" data-lib-tab="bookmarks" role="tab" aria-selected="true">Bookmarks <span id="hz-lib-count-bookmarks">0</span></button>
             <button type="button" class="hz-lib-tab" data-lib-tab="history" role="tab" aria-selected="false">History <span id="hz-lib-count-history">0</span></button>
             <button type="button" class="hz-lib-tab" data-lib-tab="downloads" role="tab" aria-selected="false">Downloads <span id="hz-lib-count-downloads">0</span></button>
+            <button type="button" class="hz-lib-tab" data-lib-tab="reading" role="tab" aria-selected="false">Reading <span id="hz-lib-count-reading">0</span></button>
           </div>
           <div class="hz-lib-body" id="hz-lib-body"></div>
         </div>
@@ -31794,6 +32738,7 @@ button { -webkit-tap-highlight-color: transparent; }
               <button id="history-clear-btn" class="ghost-btn" type="button">Clear history</button>
             </div>
             <label class="widget-toggle"><input id="opennew-toggle" type="checkbox" /> Open searches in a real new tab</label>
+            <label class="widget-toggle"><input id="restore-session-toggle" type="checkbox" checked /> Reopen my tabs when Haze starts</label>
             <div class="cloak-custom-row">
               <label class="music-speed-label">Quick jump
                 <select id="quick-jump-select">
@@ -32018,6 +32963,13 @@ button { -webkit-tap-highlight-color: transparent; }
 
   <div class="hzb-page" id="hzb-page" hidden>
     <div class="hzb-frame-host" id="hzb-frame-host"></div>
+    <div class="hzb-find" id="hzb-find" hidden>
+      <input id="hzb-find-input" type="text" placeholder="Find in page" aria-label="Find in page" autocomplete="off" spellcheck="false" />
+      <span class="hzb-find-count" id="hzb-find-count" aria-live="polite">0/0</span>
+      <button id="hzb-find-prev" type="button" title="Previous match (Shift+Enter)" aria-label="Previous match">↑</button>
+      <button id="hzb-find-next" type="button" title="Next match (Enter)" aria-label="Next match">↓</button>
+      <button id="hzb-find-close" type="button" title="Close (Esc)" aria-label="Close find bar">×</button>
+    </div>
     <div class="hzb-page-note" id="hzb-page-note" hidden></div>
   </div>
 

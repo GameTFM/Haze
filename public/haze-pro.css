@@ -1530,3 +1530,21 @@ html[data-theme="amoled"] .hz-dash {
   .hz-modal-card,
   .hz-tab-menu { animation: none; transition: none; }
 }
+
+/* ----- reading list ----- */
+
+.hz-lib-row.is-read { opacity: 0.66; }
+.hz-lib-row.is-read .hz-lib-row-main b { text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--muted) 60%, transparent); }
+.hz-lib-read-mark {
+  display: inline-block;
+  margin-left: 5px;
+  padding: 0 5px;
+  border: 1px solid color-mix(in srgb, var(--accent) 38%, transparent);
+  border-radius: 999px;
+  color: var(--accent);
+  font-size: 0.43rem;
+  letter-spacing: 0.06em;
+  line-height: 1.5;
+  text-transform: uppercase;
+  vertical-align: 1px;
+}

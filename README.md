@@ -83,6 +83,11 @@ One click — pick a host. Railway, Render, Koyeb, DigitalOcean, Heroku, and Goo
 - **Sidebar jump list** — the sidebar grows a "jump" section with the big sites (toggleable).
 - **Open searches in a real new tab** (toggle), **custom new-tab page** (home / blank / any URL) with fresh-tab detection.
 - **Local history** (opt-in) with viewer modal, one-click relaunch, and clear; **custom pinned shortcuts** on the home screen with shuffle + "Surprise me" random pin.
+- **Session restore** — reopen your tabs after a reload. On by default; turn it off in Settings → Browsing.
+- **Find in page** — Ctrl+F on any proxied page, with a live match count and Enter / Shift+Enter or arrow buttons to step through hits; Esc closes it.
+- **Reader view** — a clean, centred reading layout for proxied articles, toggled from the page-tools menu.
+- **Reading list** — save pages from the page-tools menu or the Library. Mark them read, reopen, or remove them. The Library has a Reading tab and the sidebar has a Reading list entry.
+- **Page tools** — the book button in the address bar opens Find, reader view, reading-list save/remove, copy page link, and copy title + link.
 
 ### Music
 
@@ -129,7 +134,7 @@ One click — pick a host. Railway, Render, Koyeb, DigitalOcean, Heroku, and Goo
 
 - **Command palette** (Ctrl/Alt+K or the `1–5` view jumps) with **fuzzy matching** — `lqd gls` finds "Toggle liquid glass" — plus commands for navigation, glass/particles/compact toggles, music transport, volume up/down, mute, liked songs, proxy-engine switch, bookmarks, history, export, and panic.
 - **Tab cloak** — 14 presets (Classroom, Docs, Drive, Slides, Sheets, Gmail, Canvas, Khan, Desmos, Clever, Quizlet, IXL, DeltaMath, Wikipedia) + custom title/icon; **Open in about:blank** relaunches Haze in a borderless window carrying the cloak; **panic key** (any key you pick, default `` ` ``) instantly redirects to Google Classroom, history-safe and typing-guarded.
-- **Keyboard shortcuts** — `/` focus address, `m` mute, `g` games, `c` chat, `l` like, `←`/`→` seek ±10s, Ctrl/Alt+K palette.
+- **Keyboard shortcuts** — `/` focus address, `Ctrl+F` find, `m` mute, `g` games, `c` chat, `l` like, `←`/`→` seek ±10s, Ctrl/Alt+K palette.
 - **Click-lock** — 1.5s hold to click anything (no accidental clicks).
 - **Alarm** (HH:MM, toggleable, chime), **timer** + Pomodoro chimes, Konami-code **confetti**, tab-title pulse while music plays.
 - **Data tools** — export/import all local settings as JSON, wipe everything, download notes as `.txt`.
