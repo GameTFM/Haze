@@ -13,6 +13,8 @@
            public domain, but the item makes no claim)
    The archive ids are the one field that can rot. OpenFlix's own seed names a
    few ids the archive no longer serves, so each playable copy is pinned here.
+   `fileHint` pins one file when an item holds several films (a serial's
+   chapters); every other item plays the best encode of its longest cut.
    ========================================================================== */
 
 window.HAZE_OPENFLIX = [
@@ -94,6 +96,8 @@ window.HAZE_OPENFLIX = [
     synopsis: "Flash Gordon and his allies battle to save Earth in a classic serial adventure. This is chapter one, The Planet of Peril.",
     license: "none",
     licenseUrl: "",
+    /* the item holds all twelve chapters; pin the one this pick names */
+    fileHint: "01 - The Planet of Peril",
   },
   {
     id: "TheLostWorld1925",

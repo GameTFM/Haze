@@ -636,6 +636,27 @@ body.mv-open { overflow: hidden; }
   background: color-mix(in srgb, var(--mv-gold) 14%, transparent);
 }
 
+/* the native player sits between the hero and the notes */
+.mv-player { margin: 0 0 6px; }
+.mv-player video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
+  border-radius: 12px;
+  background: #000;
+  object-fit: contain;
+  box-shadow: 0 24px 50px -34px #000;
+}
+.mv-player-note {
+  margin: 9px 0 0;
+  color: var(--muted);
+  font-size: 0.68rem;
+  line-height: 1.6;
+}
+.mv-player-note a { color: color-mix(in srgb, var(--mv-gold) 52%, var(--text)); }
+.mv-player-note.is-error { color: color-mix(in srgb, #ff6b6b 78%, var(--text)); }
+
 .mv-section { margin: 26px 0 0; padding-top: 20px; border-top: 1px solid color-mix(in srgb, var(--border) 80%, transparent); }
 .mv-section h4 {
   margin: 0 0 10px;

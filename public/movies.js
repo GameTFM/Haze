@@ -6,20 +6,19 @@
    Four real catalogues, no invented results:
 
    Classics  Internet Archive's feature_films collection: classic pictures,
-             mostly public domain, that open on the Archive. No key.
+             mostly public domain, that play from Archive files. No key.
    OpenFlix  eight public-domain picks from OpenFlix's licence-recorded
-             catalogue, each played on the Archive item whose upload declares
-             its licence. No key.
+             catalogue, each played from the Archive item whose upload
+             declares its licence. No key.
    Anime     AniList's public GraphQL API: covers, scores, trailers and the
              official streaming links each title lists. No key.
    Films/TV  TMDB, with the viewer's own free v3 key stored in this browser.
              Metadata, trailers and legal where-to-watch offers only.
 
-   Haze never hosts a film and never proxies an unlicensed stream. The play
-   link appears only for Internet Archive items and opens the item page, where
-   the Archive plays the film. Every other title links out to its official page.
-   (The Archive's /embed/ route now serves the item page with no player in it,
-   so an iframe there would show a dead page, not the film.)
+   Haze never hosts a film and never proxies an unlicensed stream. An Internet
+   Archive item plays in a native <video> element from the item's own .mp4
+   file, with its item page as the fallback. Every other title links out to its
+   official page.
    ========================================================================== */
 
 (() => {
@@ -120,16 +119,161 @@
     return openflixCatalog().find((row) => row.id === id || (Array.isArray(row.legacyIds) && row.legacyIds.includes(id))) || null;
   }
 
-  /* one place builds the archive link and the exact promise it makes */
-  const ARCHIVE_PLAY_NOTE = "This opens the item page on the Internet Archive in a new tab — press play there.";
-  function archivePlayLink(id, label) {
+  /* ---------------------------------------------------- archive player */
+
+  const ARCHIVE_NOTE = "If the player does not start, open the item page on the Internet Archive in a new tab.";
+
+  const archivePageUrl = (id) => "https://archive.org/details/" + encodeURIComponent(id);
+
+  function archivePageLink(id, primary) {
     return (
-      '<a class="is-play" href="https://archive.org/details/' +
-      encodeURIComponent(id) +
-      '" target="_blank" rel="noopener noreferrer">' +
-      esc(label) +
-      " ↗</a>"
+      '<a' +
+      (primary ? ' class="is-play"' : "") +
+      ' href="' +
+      archivePageUrl(id) +
+      '" target="_blank" rel="noopener noreferrer">Archive page ↗</a>'
     );
+  }
+
+  /* The Archive lists every derivative of an item. The film is the longest
+     .mp4 cut: that skips trailers, samples and short clips. Encodes of that
+     cut finish within a second of each other, so the largest of them wins and
+     the player gets the best picture. A catalogue row can pin one file for an
+     item that holds several films, such as a serial with twelve chapters. */
+  function archiveSeconds(value) {
+    if (Array.isArray(value)) value = value[0];
+    const text = String(value ?? "").trim();
+    if (!text) return 0;
+    if (/^\d+(\.\d+)?$/.test(text)) return Number(text);
+    const parts = text.split(":").map(Number);
+    if (parts.length < 2 || parts.some((part) => !Number.isFinite(part))) return 0;
+    return parts.reduce((total, part) => total * 60 + part, 0);
+  }
+
+  function archiveFilmFile(files, pinned) {
+    const rows = (Array.isArray(files) ? files : [])
+      .filter((file) => file && file.private !== "true" && /\.mp4$/i.test(String(file.name || "")))
+      .map((file) => ({ name: String(file.name), seconds: archiveSeconds(file.length), size: Number(file.size) || 0 }))
+      .filter((file) => file.seconds > 0 || file.size > 0);
+    const named = pinned ? rows.filter((file) => file.name.includes(pinned)) : [];
+    const pool = named.length ? named : rows;
+    if (!pool.length) return null;
+    /* no durations at all: the largest file is the film, not a thumbnail clip */
+    const longest = pool.reduce((most, file) => Math.max(most, file.seconds), 0);
+    const cut = longest ? pool.filter((file) => file.seconds && longest - file.seconds <= 1) : pool;
+    return cut.slice().sort((a, b) => b.size - a.size)[0];
+  }
+
+  function archiveFileUrl(id, name) {
+    const path = String(name)
+      .split("/")
+      .filter((part) => part && part !== "." && part !== "..")
+      .map(encodeURIComponent)
+      .join("/");
+    return "https://archive.org/download/" + encodeURIComponent(id) + "/" + path;
+  }
+
+  /* metadata is fetched once per item while the page is open; a request that
+     hangs must not leave the sheet on "Loading" forever */
+  const archiveMetaCache = new Map();
+  function archiveMeta(id) {
+    if (archiveMetaCache.has(id)) return archiveMetaCache.get(id);
+    const control = new AbortController();
+    const timer = setTimeout(() => control.abort(), 7000);
+    const load = getJson("https://archive.org/metadata/" + encodeURIComponent(id), { signal: control.signal })
+      .catch(() => {
+        archiveMetaCache.delete(id);
+        return null;
+      })
+      .finally(() => clearTimeout(timer));
+    archiveMetaCache.set(id, load);
+    if (archiveMetaCache.size > 40) archiveMetaCache.delete(archiveMetaCache.keys().next().value);
+    return load;
+  }
+
+  async function archiveFilm(id, pinned) {
+    const meta = await archiveMeta(id);
+    const data = meta?.metadata || {};
+    const file = archiveFilmFile(meta?.files, pinned);
+    return {
+      data,
+      file: file ? { name: file.name, seconds: file.seconds, url: archiveFileUrl(id, file.name) } : null,
+    };
+  }
+
+  function runtimeText(seconds) {
+    const total = Math.round(Number(seconds || 0) / 60);
+    if (!total) return "";
+    const hours = Math.floor(total / 60);
+    const minutes = total % 60;
+    return hours ? hours + " h" + (minutes ? " " + minutes + " min" : "") : minutes + " min";
+  }
+
+  function archiveFacts(data) {
+    const d = data || {};
+    const subjects = Array.isArray(d.subject) ? d.subject : String(d.subject || "").split(";");
+    return {
+      title: stripHtml(first(d.title)) || "",
+      year: yearOf(first(d.year) || first(d.date)) || "",
+      overview: stripHtml(first(d.description)) || "",
+      tags: subjects.map((tag) => String(tag).trim()).filter(Boolean).slice(0, 6),
+      runtime: first(d.runtime) ? String(first(d.runtime)) : "",
+      creator: stripHtml(first(d.creator)) || "",
+    };
+  }
+
+  function playerHtml(item, film) {
+    if (!film) return "";
+    const page = archivePageUrl(item.id);
+    return (
+      '<div class="mv-player">' +
+      '<video controls preload="metadata" playsinline poster="' +
+      esc(item.poster || "") +
+      '" aria-label="Play ' +
+      esc(item.title) +
+      ' from the Internet Archive">' +
+      '<source src="' +
+      esc(film.url) +
+      '" type="video/mp4" />' +
+      "Your browser cannot play this file. " +
+      '<a href="' +
+      page +
+      '" target="_blank" rel="noopener noreferrer">Open the archive page ↗</a>' +
+      "</video>" +
+      '<p class="mv-player-note">Plays here from the Internet Archive\'s own MP4 file. Haze hosts no film. ' +
+      "Use the archive page link above if the player will not start.</p>" +
+      "</div>"
+    );
+  }
+
+  function playerFail() {
+    const box = sheetBody.querySelector(".mv-player");
+    if (!box || box.querySelector(".mv-player-error") || !activeDetail) return;
+    box.insertAdjacentHTML(
+      "beforeend",
+      '<p class="mv-player-note is-error mv-player-error">This file did not load. ' +
+        '<a href="' +
+        archivePageUrl(activeDetail.id) +
+        '" target="_blank" rel="noopener noreferrer">Open the archive page ↗</a>.</p>'
+    );
+  }
+
+  function wirePlayer() {
+    const video = sheetBody.querySelector(".mv-player video");
+    if (!video) return;
+    /* a late error from a sheet that is already gone must not touch the next one */
+    const fail = () => {
+      if (video.isConnected) playerFail();
+    };
+    video.addEventListener("error", fail);
+    video.querySelector("source")?.addEventListener("error", fail);
+  }
+
+  function stopPlayer() {
+    const video = sheetBody.querySelector("video");
+    if (!video) return;
+    video.pause();
+    video.removeAttribute("src");
   }
 
   /* the declaration carried by the archive upload, never an assumption */
@@ -635,6 +779,9 @@
 
   function closeDetail() {
     if (!modal) return;
+    /* a detail still loading must not fill the sheet after it closes */
+    detailToken += 1;
+    stopPlayer();
     modal.hidden = true;
     sheetBody.innerHTML = "";
     document.body.classList.remove("mv-open");
@@ -652,7 +799,7 @@
     if (event.key !== "Tab") return;
     /* keep Tab inside the sheet: the page behind it stays put */
     const sheet = modal.querySelector(".mv-sheet");
-    const nodes = [...sheet.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])')].filter(
+    const nodes = [...sheet.querySelectorAll('a[href], button:not([disabled]), video[controls], [tabindex]:not([tabindex="-1"])')].filter(
       (node) => node.offsetParent !== null
     );
     if (!nodes.length) return;
@@ -671,6 +818,7 @@
 
   function openDetail(item) {
     if (!modal || !sheetBody) return;
+    stopPlayer();
     activeDetail = item;
     lastFocus = document.activeElement;
     modal.hidden = false;
@@ -738,48 +886,65 @@
        catalogue so the credit is never missing */
     const row = openflixRow(item.id);
     const base = row ? openflixItem(row) : item;
+    const film = await archiveFilm(base.id, row?.fileHint);
     if (token !== detailToken) return;
+    const facts = archiveFacts(film.data);
+    const runtime = runtimeText(film.file?.seconds) || facts.runtime;
     const playLabel = base.kind === "Serial" ? "▶ Play chapter" : "▶ Play film";
-    const actions = archivePlayLink(base.id, playLabel) + saveButton(base);
+    const actions =
+      (film.file ? '<button type="button" class="is-play" data-mv-play>' + playLabel + "</button>" : "") +
+      archivePageLink(base.id, !film.file) +
+      saveButton(base);
     const extra =
+      playerHtml(base, film.file) +
       '<div class="mv-section"><h4>Licence and credit</h4>' +
       '<p class="mv-note">' + openflixLicense(base) + "</p>" +
       '<p class="mv-note">Selection from <a href="https://github.com/AhmedMuraat/OpenFlix" target="_blank" rel="noopener noreferrer">OpenFlix ↗</a>, MIT licence. ' +
-      ARCHIVE_PLAY_NOTE + " Haze hosts no film and embeds no player." +
+      (film.file
+        ? ARCHIVE_NOTE
+        : "This item has no MP4 file in its metadata; open the item page on the Internet Archive instead.") +
+      " Haze hosts no film and proxies no stream." +
       "</p></div>";
-    sheetBody.innerHTML = heroHtml(base, "", [base.year, base.kind, base.genre], base.overview, [base.genre, base.kind].filter(Boolean), actions, extra);
+    sheetBody.innerHTML = heroHtml(
+      base,
+      "",
+      [base.year, base.kind, base.genre, runtime],
+      base.overview,
+      [base.genre, base.kind].filter(Boolean),
+      actions,
+      extra
+    );
+    wirePlayer();
   }
 
   async function renderArchiveDetail(item, token) {
-    let meta = null;
-    try {
-      meta = await getJson("https://archive.org/metadata/" + encodeURIComponent(item.id));
-    } catch {
-      meta = null;
-    }
+    const film = await archiveFilm(item.id);
     if (token !== detailToken) return;
-    const data = meta?.metadata || {};
-    const title = stripHtml(first(data.title)) || item.title;
-    const year = yearOf(first(data.year) || first(data.date)) || item.year;
-    const overview = stripHtml(first(data.description)) || item.overview;
-    const tags = (Array.isArray(data.subject) ? data.subject : String(data.subject || "").split(";"))
-      .map((tag) => tag.trim())
-      .filter(Boolean)
-      .slice(0, 6);
-    const runtime = first(data.runtime) ? String(first(data.runtime)) : "";
-    const creator = stripHtml(first(data.creator)) || "";
+    const facts = archiveFacts(film.data);
+    const title = facts.title || item.title;
+    const year = facts.year || item.year;
+    const overview = facts.overview || item.overview;
+    const runtime = runtimeText(film.file?.seconds) || facts.runtime;
     const detail = Object.assign({}, item, { title, year });
-    const actions = archivePlayLink(item.id, "▶ Play film") + saveButton(detail);
+    const actions =
+      (film.file ? '<button type="button" class="is-play" data-mv-play>▶ Play film</button>' : "") +
+      archivePageLink(item.id, !film.file) +
+      saveButton(detail);
     sheetBody.innerHTML = heroHtml(
       detail,
       "",
-      [year, runtime, creator],
+      [year, runtime, facts.creator],
       overview,
-      tags,
+      facts.tags,
       actions,
-      '<div class="mv-section"><h4>Playback</h4><p class="mv-note">' + ARCHIVE_PLAY_NOTE + " Haze hosts no film. " +
-        "The Internet Archive marks the <code>feature_films</code> collection as mostly public domain; check the item page for its own rights note.</p></div>"
+      playerHtml(detail, film.file) +
+        '<div class="mv-section"><h4>Playback and rights</h4><p class="mv-note">' +
+        (film.file
+          ? ARCHIVE_NOTE
+          : "This item has no MP4 file in its metadata; open the item page on the Internet Archive to watch it.") +
+        " Haze hosts no film and proxies no stream. The Internet Archive marks the <code>feature_films</code> collection as mostly public domain; check the item page for its own rights note.</p></div>"
     );
+    wirePlayer();
   }
 
   async function renderAnimeDetail(item, token) {
@@ -964,7 +1129,22 @@
 
   if (modal) {
     modal.addEventListener("click", (event) => {
-      if (event.target.closest("[data-mv-close]")) closeDetail();
+      if (event.target.closest("[data-mv-close]")) {
+        closeDetail();
+        return;
+      }
+      const play = event.target.closest("[data-mv-play]");
+      if (play) {
+        const video = sheetBody.querySelector(".mv-player video");
+        if (video) {
+          video.scrollIntoView({ block: "center", behavior: "smooth" });
+          if (video.paused) {
+            const started = video.play();
+            if (started?.catch) started.catch(() => playerFail());
+          }
+        }
+        return;
+      }
       const save = event.target.closest("[data-mv-save]");
       if (save && activeDetail) {
         const on = toggleSaved(activeDetail);
