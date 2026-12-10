@@ -1,6 +1,6 @@
 # Haze
 
-Black & white web proxy with a **choice of engine** — **Scramjet v2** (default) or **Ultraviolet**, switchable in Settings → Proxy engine. All files are vendored statically (Scramjet per the [x8rr/scramjet-templates](https://github.com/x8rr/scramjet-templates) layout, Ultraviolet per [titaniumnetwork-dev/Ultraviolet-Static](https://github.com/titaniumnetwork-dev/Ultraviolet-Static)); traffic rides a same-port wisp websocket via the epoxy transport for both engines.
+Black & white web proxy with a **choice of engine** — **Scramjet v2.1** (default) or **Ultraviolet**, switchable in Settings → Proxy engine. All files are vendored statically (Scramjet per the [x8rr/scramjet-templates](https://github.com/x8rr/scramjet-templates) layout, Ultraviolet per [titaniumnetwork-dev/Ultraviolet-Static](https://github.com/titaniumnetwork-dev/Ultraviolet-Static)); traffic rides a same-port wisp websocket via the epoxy transport for both engines.
 
 ## Haze 5.0
 
@@ -47,7 +47,8 @@ One click — pick a host. Railway, Render, Koyeb, DigitalOcean, Heroku, and Goo
 
 | Piece | Version | Role |
 | ----- | ------- | ---- |
-| Scramjet (static) | 2.0.67-alpha.1 | Rewriting engine + SW runtime (default engine) |
+| Scramjet (static) | 2.1.0 | Rewriting engine + SW runtime (default engine) |
+| Scramjet controller (static) | 0.1.0 | Frame API, service worker routing and cookie sync |
 | Ultraviolet (static) | 3.2.10-headers | Rewriting engine + SW (alt engine) |
 | bare-mux | 2.1.9 | Shared-worker transport mux for Ultraviolet |
 | epoxy-transport | 3.0.1 (static) | wisp transport client (both engines) |
@@ -65,8 +66,8 @@ One click — pick a host. Railway, Render, Koyeb, DigitalOcean, Heroku, and Goo
 | `/music/search` | Real song search, keyless merge of iTunes Search API + Deezer public catalog |
 | `/music/yt` | Full-song resolver — maps "artist — title" to an embeddable YouTube video (24h cache) |
 | `/chat/*` | Chat accounts + global room — scrypt password hashing, HMAC-signed 7-day tokens, JSON-file storage, typing indicators |
-| `/scramjet/` | Scramjet v2 runtime (`scramjet.js`, `scramjet.wasm`) |
-| `/controller/` | Controller API + service worker shim (`controller.api.js`, `controller.sw.js`) |
+| `/scramjet/` | Scramjet v2.1 runtime (`scramjet.js`, `scramjet.wasm`) |
+| `/controller/` | Scramjet controller 0.1.0 (`controller.api.js`, `controller.sw.js`, `controller.inject.js`) |
 | `/epoxy/` | epoxy transport client (UMD classic script + ESM for bare-mux; patched to accept both header shapes) |
 | `/uv/` | Ultraviolet scripts + `sw.js` + `uv.config.js` |
 | `/baremux/` | bare-mux client + SharedWorker (`worker.js`) |
@@ -76,7 +77,7 @@ One click — pick a host. Railway, Render, Koyeb, DigitalOcean, Heroku, and Goo
 
 ### Browsing & proxy
 
-- **Dual proxy engines** — Scramjet v2 (default) and Ultraviolet, switchable in Settings; switching marks an intentional switch and reloads Haze without a worker-claim loop.
+- **Dual proxy engines** — Scramjet v2.1 (default) and Ultraviolet, switchable in Settings; switching marks an intentional switch and reloads Haze without a worker-claim loop.
 - **Address bar** doubles as a search box; 5 search engines (Brave default, Google, DuckDuckGo, Bing, Startpage) with engine-aware placeholders.
 - **Quick jump** dropdown (Settings → Browsing): YouTube, Discord, Spotify, TikTok, Twitch, Reddit, X, Instagram, Roblox — one click launches it through the proxy.
 - **Sidebar jump list** — the sidebar grows a "jump" section with the big sites (toggleable).

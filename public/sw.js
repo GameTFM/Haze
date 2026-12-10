@@ -1,7 +1,7 @@
 // Scramjet service worker.
 // Loads the controller, which intercepts and routes proxied requests.
 // This file MUST be served from your site root so its scope covers the whole app.
-importScripts("/controller/controller.sw.js", "/adblock.js?v=2");
+importScripts("/controller/controller.sw.js?v=2.1.0", "/adblock.js?v=2");
 
 // Drop ad/tracker destinations before the controller opens a tunnel stream.
 // controller.sw.js exposes route as a getter-only property, so patching the

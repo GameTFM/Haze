@@ -526,7 +526,7 @@ const engineFoot = document.getElementById("engine-foot");
 // gust, rammerhead, holy unblocker and corrosion are whole proxy apps that
 // need a server of their own, so they open as their own page.
 const PROXY_ENGINES = {
-  scramjet: { label: "Scramjet v2", short: "scramjet", foot: "scramjet v2", kind: "engine" },
+  scramjet: { label: "Scramjet v2.1", short: "scramjet", foot: "scramjet v2.1", kind: "engine" },
   ultraviolet: { label: "Ultraviolet", short: "ultraviolet", foot: "ultraviolet", kind: "engine" },
   gust: { label: "GUST", short: "gust", foot: "gust", kind: "external", server: "https://gust-browser.vercel.app", entry: "" },
   rammerhead: { label: "Rammerhead", short: "rammerhead", foot: "rammerhead", kind: "external", server: "", entry: "/rammerhead.html" },
@@ -3698,6 +3698,13 @@ async function init() {
       serviceworker: sw,
       transport,
       scramjetConfig: defaultConfig,
+      /* the version suffix makes the injected runtime and wasm fetch past a
+         copy the browser cached before the 2.1.0 upgrade */
+      config: {
+        scramjetPath: "/scramjet/scramjet.js?v=2.1.0",
+        wasmPath: "/scramjet/scramjet.wasm?v=2.1.0",
+        injectPath: "/controller/controller.inject.js?v=2.1.0",
+      },
     });
 
     // gates on RPC setup + scramjet wasm preload
@@ -4701,7 +4708,7 @@ function paletteCommands() {
   ];
   const s = loadSettings();
   if (s.proxyEngine === "ultraviolet") {
-    cmds.push({ label: "Switch to Scramjet v2", run: () => { $haze("proxy-engine-select").value = "scramjet"; $haze("proxy-engine-select").dispatchEvent(new Event("change")); } });
+    cmds.push({ label: "Switch to Scramjet v2.1", run: () => { $haze("proxy-engine-select").value = "scramjet"; $haze("proxy-engine-select").dispatchEvent(new Event("change")); } });
   } else {
     cmds.push({ label: "Switch to Ultraviolet", run: () => { $haze("proxy-engine-select").value = "ultraviolet"; $haze("proxy-engine-select").dispatchEvent(new Event("change")); } });
   }

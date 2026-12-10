@@ -61,7 +61,7 @@ function bootLines() {
   const widgets = [...document.querySelectorAll(".widget")].filter((w) => !w.hidden).length;
   return [
     ["kernel", "haze os 4.0"],
-    ["transport", "scramjet v2 · epoxy"],
+    ["transport", "scramjet v2.1 · epoxy"],
     ["surface", "theme " + theme],
     ["widgets", widgets + " active"],
     ["shell", "start · windows · arcade"],

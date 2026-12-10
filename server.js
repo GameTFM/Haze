@@ -40,7 +40,7 @@ const app = express();
 
 // ---- static frontend ----
 // everything is vendored under public/ (template layout):
-//   /scramjet/scramjet.js + scramjet.wasm   - scramjet 2.0.67-alpha.1 runtime
+//   /scramjet/scramjet.js + scramjet.wasm   - scramjet 2.1.0 runtime
 //   /controller/controller.api|sw|inject.js - matched controller bundle
 //   /epoxy/index.js                        - epoxy transport client (static, UMD)
 //   /sw.js                                  - service worker (imports controller.sw.js)
