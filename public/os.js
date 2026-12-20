@@ -81,7 +81,6 @@ function endBoot(skipped) {
     sessionStorage.setItem(BOOT_KEY, "1");
   } catch {}
   setTimeout(() => bootEl.setAttribute("hidden", ""), 520);
-  scrambleLogo();
 }
 
 async function runBoot(force) {
@@ -92,7 +91,6 @@ async function runBoot(force) {
   } catch {}
   if (startupPrefs.bootAnimation === false || startupPrefs.bootStyle === "instant") {
     bootEl.setAttribute("hidden", "");
-    scrambleLogo();
     return;
   }
   let seen = false;
@@ -101,7 +99,6 @@ async function runBoot(force) {
   } catch {}
   if (seen && !force) {
     bootEl.setAttribute("hidden", "");
-    scrambleLogo();
     return;
   }
   if (bootRunning) return;
@@ -145,27 +142,6 @@ window.addEventListener(
   },
   true
 );
-
-/* wordmark scramble, played once the boot screen clears */
-function scrambleLogo() {
-  const el = document.querySelector(".view-home .home-logo .logo-word");
-  if (!el || reduceMotion) return;
-  const final = "Haze";
-  const glyphs = "▚▞░▒▓/\\|=+*#@%$&";
-  let frame = 0;
-  const timer = setInterval(() => {
-    frame++;
-    let out = "";
-    for (let i = 0; i < final.length; i++) {
-      out += frame > 7 + i * 2 ? final[i] : glyphs[Math.floor(Math.random() * glyphs.length)];
-    }
-    el.textContent = out;
-    if (frame > 16) {
-      clearInterval(timer);
-      el.textContent = final;
-    }
-  }, 55);
-}
 
 /* --------------------------------------------------------------------------
    hud telemetry + day progress

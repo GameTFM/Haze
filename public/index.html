@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="en" data-theme="cinema">
+<html lang="en" data-theme="lumen">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no" />
   <title>Haze</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Hurricane&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;550;600;650;700&display=swap" rel="stylesheet" />
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <script src="haze-config.js"></script>
   <script src="/scramjet/scramjet.js?v=2.1.0"></script>
@@ -26,6 +26,7 @@
   <link rel="stylesheet" href="lab.css" />
   <link rel="stylesheet" href="haze-pro.css" />
   <link rel="stylesheet" href="haze-refine.css" />
+  <link rel="stylesheet" href="haze-air.css" />
   <script src="search.js" defer></script>
   <script type="module" src="index.js"></script>
   <script type="module" src="account.js"></script>
@@ -333,9 +334,10 @@
             <div class="hero-clock-day" aria-hidden="true"><span id="hero-clock-day-fill"></span></div>
           </div>
           <h1 class="logo home-logo">
-            <span class="hz-logo-mark home-logo-mark" aria-hidden="true"></span>
+            <span class="home-app-icon" aria-hidden="true"><span class="hz-logo-mark home-logo-mark"></span></span>
             <span class="logo-word">Haze</span>
           </h1>
+          <p class="home-tagline">A calmer way to browse.</p>
           <button class="hz-why-link" id="hz-why-open" type="button" title="See what makes Haze different">
             <span class="spark" aria-hidden="true">✦</span>
             Why Haze
@@ -353,7 +355,7 @@
               type="hidden"
             />
             <span class="sj-ico" aria-hidden="true"><svg class="ic"><use href="#hz-search" /></svg></span>
-            <input id="sj-address" type="text" placeholder="Search anything..." autofocus />
+            <input id="sj-address" type="text" placeholder="Search or enter a web address" autofocus />
             <span class="sj-key" aria-hidden="true">⌘K</span>
           </form>
 
@@ -368,30 +370,37 @@
             <button class="hzb-quick-btn" type="button" data-url="https://open.spotify.com">
               <span class="hzb-quick-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="#1db954" d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.42 1.56-.299.421-1.02.599-1.559.3z"/></svg></span>Spotify
             </button>
+            <button class="hzb-quick-btn" type="button" data-url="https://github.com">
+              <span class="hzb-quick-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 .5C5.73.5.5 5.73.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.55v-1.94c-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .3.21.66.8.55A11.5 11.5 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5z"/></svg></span>GitHub
+            </button>
           </nav>
 
           <section class="hz-savings" id="hz-savings" aria-label="Bandwidth Haze has saved">
+            <div class="hz-savings-head">
+              <span class="hz-savings-title">Quiet protection</span>
+              <span class="hz-savings-sub">Blocked on this device</span>
+            </div>
             <div class="hz-savings-grid">
               <div class="hz-savings-item is-trackers" title="Tracking requests Haze blocked.">
                 <span class="hz-savings-value"><b id="hz-savings-trackers">0</b></span>
-                <span class="hz-savings-label">Trackers Blocked</span>
+                <span class="hz-savings-label">Trackers blocked</span>
               </div>
               <div class="hz-savings-item is-ads" title="Ad requests Haze blocked.">
                 <span class="hz-savings-value"><b id="hz-savings-ads">0</b></span>
-                <span class="hz-savings-label">Ads Blocked</span>
+                <span class="hz-savings-label">Ads blocked</span>
               </div>
               <div class="hz-savings-item is-data" title="Estimated bandwidth that was never downloaded.">
                 <span class="hz-savings-value"><b id="hz-savings-data">0</b><span class="hz-savings-unit" id="hz-savings-data-unit">KB</span></span>
-                <span class="hz-savings-label">Bandwidth Saved</span>
+                <span class="hz-savings-label">Data saved</span>
               </div>
               <div class="hz-savings-item is-time" title="Estimated at an 8 Mbps connection.">
                 <span class="hz-savings-value"><b id="hz-savings-time">0</b><span class="hz-savings-unit" id="hz-savings-time-unit">sec</span></span>
-                <span class="hz-savings-label">Estimated Time Saved</span>
+                <span class="hz-savings-label">Time saved</span>
               </div>
             </div>
             <div class="hz-savings-foot">
               <button class="hz-savings-mode" id="hz-savings-mode" type="button" aria-pressed="false">Data saver: off</button>
-              <span class="hz-savings-note">Estimates from requests Haze stopped, not a network meter.</span>
+              <span class="hz-savings-note">Estimates from blocked requests. Not a network meter.</span>
               <button class="hz-savings-reset" id="hz-savings-reset" type="button" title="Set the blocked and bandwidth totals back to zero">Reset</button>
             </div>
           </section>
@@ -620,7 +629,7 @@
           <div>
             <span class="apps-kicker"><i aria-hidden="true"></i>haze://apps</span>
             <h2>Apps</h2>
-            <p class="muted">Everything built into haze, plus hand-picked web escapes. Pin what you use, pick up from recents, no desktop OS required.</p>
+            <p class="muted">Everything built into Haze, plus a few hand-picked escapes from the web. Pin what you use and pick up where you left off.</p>
           </div>
           <div class="apps-count" aria-live="polite"><b id="haze-apps-count">0</b><span>apps</span></div>
         </div>
@@ -675,11 +684,11 @@
           <header class="lab-head">
             <div>
               <span class="lab-eyebrow">haze lab</span>
-              <h2 class="lab-title">26 tools, zero tabs.</h2>
-              <p class="lab-sub">Converters, generators and inspectors that run entirely on this device. Nothing is uploaded, nothing needs a proxy, and every result is one click from your clipboard.</p>
+              <h2 class="lab-title">27 tools, zero tabs.</h2>
+              <p class="lab-sub">Converters, generators and inspectors that run entirely on this device. Nothing is uploaded, and every result is one copy away.</p>
             </div>
             <div class="lab-stat">
-              <span class="lab-chip"><b>26</b> tools</span>
+              <span class="lab-chip"><b>27</b> tools</span>
               <span class="lab-chip"><b>0</b> requests</span>
               <span class="lab-chip">on-device</span>
             </div>
@@ -800,7 +809,7 @@
               <span class="mv-count" id="mv-count"></span>
             </div>
             <h2>haze <em>cinema</em></h2>
-            <p class="mv-sub">Internet Archive classics play in a native player inside Haze, streamed from the Archive's own MP4 file — mostly public domain, and each item carries its own rights note. If a film will not start, its item page is one click away. Anime comes from AniList, and films and TV from TMDB, with links to the official places to watch.</p>
+            <p class="mv-sub">Classic films from the Internet Archive play right here. Anime and new releases link to official providers. Every title keeps its own rights note.</p>
             <form class="mv-search" id="mv-form" autocomplete="off">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M15.8 15.8 20.5 20.5"/></svg>
               <input id="mv-q" type="search" placeholder="Search Internet Archive films" aria-label="Search movies" />
@@ -841,7 +850,7 @@
       <section class="view view-chat" data-view-section="chat">
         <div class="view-head">
           <h2>Chat</h2>
-          <p class="muted">One global room for everyone using this haze server. Pick a name + password to join.</p>
+          <p class="muted">One shared room for everyone on this Haze server. Pick a name and password to join.</p>
         </div>
 
         <div class="chat-auth" id="chat-auth">

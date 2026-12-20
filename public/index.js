@@ -110,6 +110,7 @@ function toggleView(view) {
      the AI chat keeps its own sidebar visible instead */
   document.body.classList.toggle("fullbleed", view !== "ai");
   document.body.classList.toggle("ai-immerse", view === "ai");
+  window.scrollTo(0, 0);
 }
 
 navItems.forEach((btn) => {
@@ -170,8 +171,9 @@ function saveSettings(patch) {
 
 /* ---- themes ---- */
 
-const DEFAULT_THEME = "cinema";
+const DEFAULT_THEME = "lumen";
 const THEMES = [
+  { id: "lumen", label: "Haze Air", from: "#f5f5f7", to: "#0071e3" },
   { id: "cinema", label: "Haze Cinema", from: "#0b0907", to: "#e9b95c" },
   { id: "haze-dark", label: "Haze Dark", from: "#0d0d0d", to: "#2a2a2a" },
   { id: "haze-red", label: "Haze Red", from: "#160608", to: "#ff3b4e" },
@@ -496,7 +498,7 @@ const ENGINES = {
   bing: "https://www.bing.com/search?q=%s",
   startpage: "https://www.startpage.com/sp/search?query=%s",
 };
-const SEARCH_PLACEHOLDER = "Search anything\u2026";
+const SEARCH_PLACEHOLDER = "Search or enter a web address";
 const ENGINE_PLACEHOLDERS = {
   brave: SEARCH_PLACEHOLDER,
   google: SEARCH_PLACEHOLDER,
@@ -1426,6 +1428,12 @@ document.getElementById("shell-proxy")?.addEventListener("click", openPrivacySet
     if (!localStorage.getItem("haze-theme-default-v3")) {
       if (!theme || theme === "haze-dark" || theme === "haze") theme = DEFAULT_THEME;
       localStorage.setItem("haze-theme-default-v3", "1");
+    }
+    /* Haze Air is the new default look. Move the old cinema / monochrome
+       defaults over once; a theme chosen after this update stays. */
+    if (!localStorage.getItem("haze-theme-default-v4")) {
+      if (!theme || theme === "cinema" || theme === "haze-dark" || theme === "haze") theme = DEFAULT_THEME;
+      localStorage.setItem("haze-theme-default-v4", "1");
     }
   } catch {}
   applyTheme(theme || DEFAULT_THEME);
@@ -6503,17 +6511,22 @@ $haze("history-clear-btn")?.addEventListener("click", async () => {
       return;
     }
     const style = doc.createElement("style");
+    const rcs = getComputedStyle(document.documentElement);
+    const rv = (name, fallback) => rcs.getPropertyValue(name).trim() || fallback;
+    const rBg = rv("--bg", "#f5f5f7");
+    const rText = rv("--text", "#1d1d1f");
+    const rAccent = rv("--accent", "#0071e3");
     style.id = "haze-reader-style";
     style.textContent = [
-      "html.haze-reader { background: #0b0c0f !important; color-scheme: dark !important; }",
-      "html.haze-reader body { max-width: 46rem !important; margin: 0 auto !important; padding: 2rem 1.15rem 5rem !important; background: #0b0c0f !important; color: #e9e9e9 !important; font-family: ui-serif, Georgia, 'Times New Roman', serif !important; font-size: 18px !important; line-height: 1.75 !important; }",
+      "html.haze-reader { background: " + rBg + " !important; }",
+      "html.haze-reader body { max-width: 44rem !important; margin: 0 auto !important; padding: 3rem 1.25rem 5rem !important; background: " + rBg + " !important; color: " + rText + " !important; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif !important; font-size: 18px !important; line-height: 1.75 !important; -webkit-font-smoothing: antialiased; }",
       "html.haze-reader body > header, html.haze-reader body > nav, html.haze-reader body > footer, html.haze-reader body > aside, html.haze-reader [role='banner'], html.haze-reader [role='navigation'], html.haze-reader [role='contentinfo'], html.haze-reader .sidebar, html.haze-reader .site-header, html.haze-reader .site-footer, html.haze-reader .global-nav, html.haze-reader #mw-panel, html.haze-reader .vector-sidebar, html.haze-reader .vector-header, html.haze-reader #footer, html.haze-reader .ad, html.haze-reader .ads, html.haze-reader .advert, html.haze-reader .cookie-banner, html.haze-reader .newsletter { display: none !important; }",
-      "html.haze-reader h1, html.haze-reader h2, html.haze-reader h3, html.haze-reader h4 { color: #fff !important; line-height: 1.25 !important; }",
+      "html.haze-reader h1, html.haze-reader h2, html.haze-reader h3, html.haze-reader h4 { color: " + rText + " !important; line-height: 1.25 !important; letter-spacing: -0.02em !important; }",
       "html.haze-reader p, html.haze-reader li, html.haze-reader blockquote, html.haze-reader dd { font-size: 1.02rem !important; line-height: 1.75 !important; }",
-      "html.haze-reader a { color: #9ecbff !important; }",
+      "html.haze-reader a { color: " + rAccent + " !important; }",
       "html.haze-reader img, html.haze-reader video { max-width: 100% !important; height: auto !important; }",
       "html.haze-reader pre, html.haze-reader code { white-space: pre-wrap !important; overflow-wrap: anywhere !important; }",
-      "html.haze-reader ::selection { background: #ffd45e !important; color: #171208 !important; }",
+      "html.haze-reader ::selection { background: color-mix(in srgb, " + rAccent + " 22%, transparent) !important; color: " + rText + " !important; }",
     ].join("\n");
     (doc.head || doc.documentElement).appendChild(style);
     doc.documentElement.classList.add("haze-reader");
@@ -6711,8 +6724,8 @@ $haze("history-clear-btn")?.addEventListener("click", async () => {
   el("hzb-apps")?.addEventListener("click", () => go("apps"));
   el("hzb-theme")?.addEventListener("click", () => {
     const current = document.documentElement.dataset.theme || DEFAULT_THEME;
-    const light = current === "haze" || current === "cream";
-    applyTheme(light ? "haze-dark" : "haze");
+    const light = current === "haze" || current === "cream" || current === "lumen" || current === "minimal";
+    applyTheme(light ? "haze-dark" : DEFAULT_THEME);
   });
   /* the start-page search box has its own input; navigateAddress() reads the
      chrome address bar (#hzb-url), which is why Enter here used to do nothing */
@@ -6968,7 +6981,7 @@ window.hazeOSBridge = {
 
   const APPS = [
     { id: "home", name: "New tab", glyph: "⌂", kind: "haze", view: "home", tone: "slate", desc: "The haze start page, clock, search and quick links." },
-    { id: "lab", name: "Lab", glyph: "✧", kind: "haze", view: "lab", tone: "cyan", desc: "26 converters, generators and inspectors that run on-device." },
+    { id: "lab", name: "Lab", glyph: "✧", kind: "haze", view: "lab", tone: "cyan", desc: "27 converters, generators and inspectors that run on-device." },
     { id: "games", name: "Games", glyph: "▦", kind: "haze", view: "games", tone: "violet", desc: "Hundreds of browser games with no proxy required." },
     { id: "music", name: "Music", glyph: "♫", kind: "haze", view: "music", tone: "rose", desc: "Search, playlists, queue and liked songs." },
     { id: "movies", name: "Movies", glyph: "◎", kind: "haze", view: "movies", tone: "amber", desc: "Internet Archive classics play here; anime and new releases link out." },

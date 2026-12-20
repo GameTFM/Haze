@@ -233,7 +233,7 @@
     appearance: { label: "Appearance", icon: "sun" },
   };
   const SIDE_DEFAULT = {
-    width: 212,
+    width: 236,
     mode: "full",
     hidden: [],
     order: ["home", "newtab", "bookmarks", "history", "downloads", "reading", "settings", "themes", "appearance"],
@@ -264,7 +264,7 @@
     config.order = [...new Set(config.order.filter((id) => SIDE_ITEMS[id]))];
     for (const id of SIDE_DEFAULT.order) if (!config.order.includes(id)) config.order.push(id);
     if (!Array.isArray(config.itemsHidden)) config.itemsHidden = [];
-    config.width = Math.max(176, Math.min(288, Number(config.width) || 212));
+    config.width = Math.max(176, Math.min(288, Number(config.width) || 236));
     config.mode = config.mode === "icons" ? "icons" : "full";
     return config;
   }
@@ -663,7 +663,7 @@
           "Collapse to icons, resize the rail, reorder items and hide what you do not use.",
           '<div class="hz-segment-row"><span class="hz-segment-label">Mode</span><div class="hz-segment" id="hz-side-mode">' +
             '<button type="button" data-side-mode="full">Full</button><button type="button" data-side-mode="icons">Icons only</button></div></div>' +
-            '<label class="hz-field"><span>Width <b id="hz-side-width-label">212px</b></span><input id="hz-side-width" type="range" min="176" max="288" step="4" value="212" /></label>' +
+            '<label class="hz-field"><span>Width <b id="hz-side-width-label">236px</b></span><input id="hz-side-width" type="range" min="176" max="288" step="4" value="236" /></label>' +
             '<label class="hz-field hz-field-inline"><span>Sidebar accent</span><input id="hz-side-accent" type="color" value="#ff3b4e" /><button type="button" class="ghost-btn" data-side-accent-reset>Use theme</button></label>' +
             '<div class="hz-side-items" id="hz-side-items"></div>' +
             '<p class="muted hz-note">Use the arrows to reorder. Hiding an item only hides the rail link; the app still works.</p>',
@@ -879,10 +879,21 @@
     const desc = $("#hz-set-desc");
     if (title) title.textContent = cat.label;
     if (desc) desc.textContent = cat.desc;
+    filterSettings("");
     if (scroll) {
-      const panel = panelFor(cat.id);
       const scroller = $("#hz-set-main");
-      if (panel && scroller) scroller.scrollTo({ top: panel.offsetTop - 12, behavior: prefsReduced() ? "auto" : "smooth" });
+      const behavior = prefsReduced() ? "auto" : "smooth";
+      const style = scroller ? getComputedStyle(scroller) : null;
+      const innerScroll = !!style && (style.overflowY === "auto" || style.overflowY === "scroll");
+      if (scroller && innerScroll) {
+        scroller.scrollTo({ top: 0, behavior });
+      } else {
+        const chrome = document.querySelector(".hzb-chrome");
+        const side = qs(".hz-set-side");
+        const offset = (chrome ? chrome.getBoundingClientRect().height : 0) + (side ? side.getBoundingClientRect().height : 0) + 8;
+        const top = window.scrollY + (scroller ? scroller.getBoundingClientRect().top : 0) - offset;
+        window.scrollTo({ top: Math.max(0, top), behavior });
+      }
     }
     paintSideActive();
   }
@@ -904,7 +915,7 @@
     let visible = 0;
     if (!state.query) {
       panels.forEach((panel) => {
-        panel.hidden = false;
+        panel.hidden = panel.dataset.setPanel !== state.category;
         qsa(".settings-card", panel).forEach((card) => (card.hidden = false));
       });
       qs("#hz-set-empty")?.setAttribute("hidden", "");
@@ -1016,8 +1027,8 @@
   function setThemeMode(mode) {
     const prefs = readPrefs();
     const chosen = mode === "system"
-      ? (window.matchMedia("(prefers-color-scheme: light)").matches ? "minimal" : "haze-dark")
-      : mode === "light" ? "minimal" : "haze-dark";
+      ? (window.matchMedia("(prefers-color-scheme: light)").matches ? "lumen" : "haze-dark")
+      : mode === "light" ? "lumen" : "haze-dark";
     patchPrefs({ themeMode: mode, theme: chosen, customThemeActive: false });
     bridge()?.applyTheme?.(chosen);
     clearCustomVars();
