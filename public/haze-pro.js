@@ -236,7 +236,7 @@
     appearance: { label: "Appearance", icon: "sun" },
   };
   const SIDE_DEFAULT = {
-    width: 236,
+    width: 204,
     mode: "full",
     hidden: [],
     order: ["home", "newtab", "bookmarks", "history", "downloads", "reading", "settings", "themes", "appearance"],
@@ -267,7 +267,7 @@
     config.order = [...new Set(config.order.filter((id) => SIDE_ITEMS[id]))];
     for (const id of SIDE_DEFAULT.order) if (!config.order.includes(id)) config.order.push(id);
     if (!Array.isArray(config.itemsHidden)) config.itemsHidden = [];
-    config.width = Math.max(176, Math.min(288, Number(config.width) || 236));
+    config.width = Math.max(176, Math.min(288, Number(config.width) || 204));
     config.mode = config.mode === "icons" ? "icons" : "full";
     return config;
   }
@@ -666,7 +666,7 @@
           "Collapse to icons, resize the rail, reorder items and hide what you do not use.",
           '<div class="hz-segment-row"><span class="hz-segment-label">Mode</span><div class="hz-segment" id="hz-side-mode">' +
             '<button type="button" data-side-mode="full">Full</button><button type="button" data-side-mode="icons">Icons only</button></div></div>' +
-            '<label class="hz-field"><span>Width <b id="hz-side-width-label">236px</b></span><input id="hz-side-width" type="range" min="176" max="288" step="4" value="236" /></label>' +
+            '<label class="hz-field"><span>Width <b id="hz-side-width-label">204px</b></span><input id="hz-side-width" type="range" min="176" max="288" step="4" value="204" /></label>' +
             '<label class="hz-field hz-field-inline"><span>Sidebar accent</span><input id="hz-side-accent" type="color" value="#ff3b4e" /><button type="button" class="ghost-btn" data-side-accent-reset>Use theme</button></label>' +
             '<div class="hz-side-items" id="hz-side-items"></div>' +
             '<p class="muted hz-note">Use the arrows to reorder. Hiding an item only hides the rail link; the app still works.</p>',

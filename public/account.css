@@ -492,13 +492,13 @@
 
 /* Haze Air toolbar trigger and panel */
 
-.hzb-account-btn { width: 32px; height: 32px; border-radius: 999px; }
+.hzb-account-btn { width: var(--hzb-control); height: var(--hzb-control); border-radius: 999px; }
 .hzb-account-btn:hover, .hzb-account-btn.is-user { background: var(--air-fill); }
 .hzb-account-avatar {
-  width: 22px;
-  height: 22px;
+  width: 18px;
+  height: 18px;
   border-color: var(--air-line);
-  font-size: 0.65rem;
+  font-size: 0.58rem;
   font-weight: 600;
 }
 .hzb-account-btn:hover .hzb-account-avatar { border-color: var(--air-line-strong); }

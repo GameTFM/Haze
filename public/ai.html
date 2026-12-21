@@ -218,6 +218,24 @@
     .welcome-eyebrow { font-size: 12px; letter-spacing: .18em; color: var(--muted); font-weight: 700; margin-bottom: 10px; }
     .welcome-sub { color: var(--muted); margin: 0 0 26px; font-size: 15px; }
 
+    @media (max-width: 760px) {
+      body { flex-direction: column; }
+      .side { width: 100%; max-height: 56vh; flex: none; border-right: 0; border-bottom: 1px solid var(--border); }
+      .main { flex: 1; min-height: 0; }
+      .top { padding: 8px 12px; }
+      .msgs { padding: 16px 14px; }
+      .welcome { margin-top: 5vh; }
+      .welcome-eyebrow { margin-bottom: 6px; }
+      .welcome h1 { font-size: 25px; margin-bottom: 14px; }
+      .welcome-sub { margin-bottom: 18px; font-size: 14px; }
+      .suggestions { gap: 8px; }
+      .sugg { padding: 8px 11px; font-size: 12.5px; border-radius: 10px; }
+      .composer-wrap { padding: 10px 12px 12px; }
+      .composer { padding: 10px 12px; border-radius: 14px; }
+      .composer-row { gap: 6px; }
+      .fineprint { font-size: 10.5px; }
+    }
+
     /* ---------- thinking: hidden until you click it ---------- */
     .think { margin: 0 0 9px; }
     .think-toggle { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--border); background: var(--bg-panel); color: var(--muted); border-radius: 999px; padding: 4px 11px; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
@@ -791,6 +809,16 @@
   }
   searchEl.addEventListener("input", renderChatList);
   $("btn-side").addEventListener("click", function () { document.body.classList.toggle("ai-side-hide"); });
+  var aiMobile = window.matchMedia("(max-width: 760px)");
+  var aiWasMobile = aiMobile.matches;
+  if (aiWasMobile) document.body.classList.add("ai-side-hide");
+  function onAiMobileChange(e) {
+    if (e.matches === aiWasMobile) return;
+    aiWasMobile = e.matches;
+    document.body.classList.toggle("ai-side-hide", e.matches);
+  }
+  if (aiMobile.addEventListener) aiMobile.addEventListener("change", onAiMobileChange);
+  else if (aiMobile.addListener) aiMobile.addListener(onAiMobileChange);
   $("btn-options").addEventListener("click", function () { this.parentElement.classList.toggle("closed"); });
   $("btn-history").addEventListener("click", function () { searchEl.focus(); });
   $("btn-trash").addEventListener("click", function () {

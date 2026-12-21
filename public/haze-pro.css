@@ -29,7 +29,7 @@ html {
   left: 0;
   bottom: 0;
   z-index: 1100;
-  width: var(--hz-side-w, 236px);
+  width: var(--hz-side-w, 204px);
   display: none;
   flex-direction: column;
   padding: 12px 10px 10px;
@@ -44,12 +44,12 @@ html {
 }
 
 body.hz-side-on .hz-side { display: flex; }
-body.hz-side-on .app { margin-left: var(--hz-side-w, 236px); }
+body.hz-side-on .app { margin-left: var(--hz-side-w, 204px); }
 body.hzb-browsing .hz-side { display: none; }
 body.hzb-browsing.hz-side-browse .hz-side,
 body.hzb-browsing.hz-side-drawer .hz-side { display: flex; }
 body.hzb-browsing .app { margin-left: 0; }
-body.hz-side-icons { --hz-side-w: 66px; }
+body.hz-side-icons { --hz-side-w: 60px; }
 
 .hz-side-brand {
   display: flex;
@@ -1347,8 +1347,7 @@ html.hz-corners-soft .haze-app { border-radius: 20px !important; }
 html.hz-density-compact .view { padding-top: 20px; }
 html.hz-density-compact .hz-set-main { padding-top: 16px; }
 html.hz-density-compact .hz-set .settings-card { padding: 13px; }
-html.hz-density-compact .hzb-tab { height: 32px; }
-html.hz-density-compact .home-stage { padding-top: clamp(28px, 4vh, 52px) !important; }
+html.hz-density-compact .home-stage { padding-top: clamp(16px, 2.5vh, 28px) !important; }
 html.hz-density-roomy .hz-set .settings-card { padding: 21px; }
 
 html.hz-buttons-square .ghost-btn,
@@ -1450,7 +1449,7 @@ html[data-theme="amoled"] .hz-dash {
   }
   .hz-set-brand { padding-bottom: 6px; }
   .hz-set-search { margin-bottom: 6px; }
-  .hz-set-nav { flex-direction: row; overflow-x: auto; gap: 2px; padding-bottom: 2px; scrollbar-width: none; }
+  .hz-set-nav { flex-direction: row; overflow-x: auto; gap: 2px; padding-bottom: 2px; padding-right: 22px; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 22px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 22px), transparent); }
   .hz-set-nav::-webkit-scrollbar { display: none; }
   .hz-set-nav-item { width: auto; flex: none; height: 29px; padding: 0 9px; font-size: 0.62rem; }
   .hz-set-nav-item svg { width: 13px; height: 13px; }
@@ -1541,8 +1540,8 @@ html[data-theme="amoled"] .hz-dash {
    ========================================================================== */
 
 .hz-side {
-  width: var(--hz-side-w, 236px);
-  padding: 14px 12px 12px;
+  width: var(--hz-side-w, 204px);
+  padding: 10px 8px 9px;
   border-right: 1px solid var(--air-line);
   background: color-mix(in srgb, var(--bg) 60%, var(--panel));
   backdrop-filter: blur(26px) saturate(1.5);
@@ -1550,20 +1549,20 @@ html[data-theme="amoled"] .hz-dash {
 }
 html[data-theme="lumen"] .hz-side { background: rgba(248, 248, 250, 0.74); }
 .hz-side-brand { display: none; }
-.hz-side-nav { gap: 2px; padding-top: 2px; }
+.hz-side-nav { gap: 1px; padding-top: 2px; }
 .hz-side-item {
-  height: 36px;
-  gap: 11px;
-  padding: 0 12px;
+  height: 32px;
+  gap: 9px;
+  padding: 0 9px;
   border: 1px solid transparent;
-  border-radius: 10px;
+  border-radius: 8px;
   color: var(--air-2);
-  font-size: 0.8125rem;
+  font-size: 0.78rem;
   font-weight: 500;
   letter-spacing: -0.003em;
   transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
 }
-.hz-side-item svg { width: 17px; height: 17px; color: var(--air-3); }
+.hz-side-item svg { width: 16px; height: 16px; color: var(--air-3); }
 .hz-side-item:hover { background: var(--air-fill); color: var(--text); }
 .hz-side-item.is-active {
   border-color: var(--air-line);
@@ -1576,7 +1575,7 @@ html[data-theme="lumen"] .hz-side { background: rgba(248, 248, 250, 0.74); }
 html[data-theme="lumen"] .hz-side-item.is-active { background: #ffffff; }
 
 .hz-side-foot {
-  padding: 11px 8px 2px;
+  padding: 9px 6px 2px;
   border-top: 1px solid var(--air-line);
   font-family: var(--air-font);
   font-size: 0.6875rem;

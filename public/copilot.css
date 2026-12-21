@@ -625,7 +625,7 @@
 
 @media (max-width: 800px) {
   .hzb-copilot-label, .hzb-copilot-btn kbd { display: none; }
-  .hzb-copilot-btn { width: 30px; padding: 0; justify-content: center; }
+  .hzb-copilot-btn { width: 26px; padding: 0; justify-content: center; }
   .hz-copilot { top: calc(var(--hzb-h) + 8px); right: 9px; width: min(392px, calc(100vw - 18px)); max-height: calc(100vh - var(--hzb-h) - 18px); }
   .hz-why-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hz-why-note { margin-left: 0; width: 100%; }
@@ -1022,14 +1022,14 @@
    ========================================================================== */
 
 .hzb-copilot-btn {
-  height: 32px;
-  gap: 6px;
-  padding: 0 11px 0 9px;
+  height: var(--hzb-control);
+  gap: 5px;
+  padding: 0 9px 0 7px;
   border: 1px solid transparent;
   border-radius: 999px;
   background: var(--air-fill);
   color: var(--text);
-  font-size: 0.78rem;
+  font-size: 0.7rem;
   font-weight: 550;
   letter-spacing: -0.005em;
 }
@@ -1040,7 +1040,7 @@
   color: var(--text);
 }
 .hzb-copilot-spark { color: var(--accent); }
-.hzb-copilot-spark svg { width: 15px; height: 15px; }
+.hzb-copilot-spark svg { width: 14px; height: 14px; }
 .hzb-copilot-btn kbd { display: none; }
 
 /* ---- Why Haze ---- */
