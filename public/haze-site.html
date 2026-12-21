@@ -86,7 +86,7 @@
 /* ============ haze — black & white base + themes ============ */
 
 :root {
-  color-scheme: light;
+  color-scheme: normal;
   --bg: #f5f5f7;
   --bg-elev: #ffffff;
   --panel: #ffffff;
@@ -124,7 +124,7 @@
 /* Every named theme uses its accent for small accent text. The default
    (Haze Air) darkens its blue slightly so small labels stay readable. */
 html[data-theme] { --air-accent-text: var(--accent); }
-html[data-theme="lumen"] { --air-accent-text: #0062c4; }
+html[data-theme="lumen"] { color-scheme: light; --air-accent-text: #0062c4; }
 html[data-theme="lumen"] ::selection { background: rgba(0, 113, 227, 0.2); }
 
 html[data-theme="haze"] {
@@ -2736,11 +2736,15 @@ html[data-theme="haze"] body {
   color: var(--text);
 }
 
-html[data-theme="haze"] .view.view-home {
-  background: var(--bg);
-}
 html[data-theme="haze"].has-wallpaper .view.view-home {
   background: transparent;
+}
+
+/* wordmark: still the main mark, just quieter */
+html[data-theme="haze"] .view-home .home-logo {
+  font-size: clamp(3.1rem, 7.4vw, 4.9rem);
+  margin-bottom: 30px;
+  color: var(--text);
 }
 
 /* no blur-in, no glass, no lift */
@@ -2778,6 +2782,9 @@ html[data-theme="haze"] .widget {
 /* wallpaper: light veil, black text stays readable */
 html[data-theme="haze"] .wallpaper::after {
   background: rgba(255, 255, 255, 0.42);
+}
+html[data-theme="haze"].has-wallpaper .view-home .home-logo {
+  text-shadow: 0 1px 20px rgba(255, 255, 255, 0.6);
 }
 
 /* browser chrome: solid white, hairline rules */
@@ -2894,7 +2901,12 @@ a { color: var(--air-accent-text); }
   outline-offset: 2px;
 }
 
+html {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--text) 20%, transparent) transparent;
+}
 *::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-track { background: transparent; }
 *::-webkit-scrollbar-thumb {
   background: color-mix(in srgb, var(--text) 16%, transparent);
   border: 3px solid transparent;
@@ -3013,6 +3025,11 @@ html.has-wallpaper .view.view-home { background: transparent; }
   text-shadow: none;
   transform: none;
   animation: none;
+  transition: color 0.2s ease;
+}
+.view-home .home-logo:hover {
+  color: color-mix(in srgb, var(--text) 86%, transparent);
+  filter: none;
 }
 .view-home .home-app-icon {
   width: 76px;
@@ -3482,6 +3499,7 @@ html[data-theme="lumen"] .view-home .hz-dash[data-open="1"] { background: rgba(2
   font-size: 0.75rem;
   font-weight: 500;
   letter-spacing: 0;
+  transition: color 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
 }
 .view-home .hz-why-link .spark,
 .view-home .hz-why-link .arrow { display: none; }
