@@ -1016,3 +1016,118 @@
   border-left-color: color-mix(in srgb, #ff7a7a 42%, var(--border));
 }
 .hz-cp-draft.is-missing strong { color: color-mix(in srgb, #ff9a9a 68%, var(--text)); }
+
+/* ==========================================================================
+   Haze Air — trigger, Why Haze and panel
+   ========================================================================== */
+
+.hzb-copilot-btn {
+  height: 32px;
+  gap: 6px;
+  padding: 0 11px 0 9px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--air-fill);
+  color: var(--text);
+  font-size: 0.78rem;
+  font-weight: 550;
+  letter-spacing: -0.005em;
+}
+.hzb-copilot-btn:hover,
+.hzb-copilot-btn[aria-expanded="true"] {
+  border-color: transparent;
+  background: var(--air-fill-strong);
+  color: var(--text);
+}
+.hzb-copilot-spark { color: var(--accent); }
+.hzb-copilot-spark svg { width: 15px; height: 15px; }
+.hzb-copilot-btn kbd { display: none; }
+
+/* ---- Why Haze ---- */
+
+.hz-why-backdrop { background: rgba(0, 0, 0, 0.3); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+.hz-why {
+  width: min(940px, 100%);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: clamp(22px, 3.2vw, 30px);
+  border: 1px solid var(--air-line);
+  border-radius: 28px;
+  background: var(--panel);
+  box-shadow: var(--air-shadow-float);
+  color: var(--text);
+}
+.hz-why-x { top: 18px; right: 18px; width: 34px; height: 34px; border: 1px solid var(--air-line); background: var(--air-fill); color: var(--air-2); }
+.hz-why-x:hover { color: var(--text); border-color: var(--air-line-strong); background: var(--air-fill-strong); }
+.hz-why-kicker { gap: 0; margin-bottom: 8px; color: var(--air-accent-text); font-family: var(--air-font); font-size: 0.75rem; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.hz-why-kicker i { display: none; }
+.hz-why h2 { font-size: clamp(2rem, 4vw, 2.75rem); font-weight: 650; line-height: 1; letter-spacing: -0.05em; }
+.hz-why h2 span { color: var(--air-3); }
+.hz-why-lede { max-width: none; margin-top: 10px; color: var(--air-2); font-size: 0.875rem; line-height: 1.55; }
+.hz-why-stats { gap: 6px; margin-top: 12px; }
+.hz-why-stat { gap: 5px; padding: 6px 11px; border: 1px solid var(--air-line); border-radius: 999px; background: var(--air-fill); color: var(--air-2); font-family: var(--air-font); font-size: 0.75rem; }
+.hz-why-stat b { color: var(--text); font-size: 0.75rem; font-weight: 600; }
+.hz-why-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+.hz-why-card { min-height: 0; padding: 12px; border: 1px solid transparent; border-radius: 16px; background: color-mix(in srgb, var(--text) 3.5%, transparent); transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease; }
+.hz-why-card:hover { border-color: var(--air-line); background: var(--air-fill); transform: translateY(-2px); }
+.hz-why-card .ic { display: grid; place-items: center; width: 24px; height: 24px; margin-bottom: 7px; border-radius: 8px; background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--air-accent-text); font-family: var(--air-font); font-size: 0.72rem; line-height: 1; }
+.hz-why-card strong { font-size: 0.8125rem; font-weight: 600; letter-spacing: -0.01em; }
+.hz-why-card span { margin-top: 3px; color: var(--air-2); font-size: 0.75rem; line-height: 1.4; }
+.hz-why-foot { gap: 10px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--air-line); }
+.hz-why-primary, .hz-why-secondary { min-height: 38px; padding: 0 18px; border-radius: 999px; font-family: var(--air-font); font-size: 0.8125rem; font-weight: 600; }
+.hz-why-primary { border: 1px solid var(--accent); background: var(--accent); color: var(--accent-contrast); }
+.hz-why-primary:hover { background: color-mix(in srgb, var(--accent) 88%, #ffffff); }
+.hz-why-secondary { border: 1px solid var(--air-line); background: var(--air-fill); color: var(--text); }
+.hz-why-secondary:hover { border-color: var(--air-line-strong); background: var(--air-fill-strong); }
+.hz-why-note { color: var(--air-3); font-size: 0.75rem; }
+.hz-why-note a { color: var(--air-2); }
+
+
+/* ---- Copilot panel ---- */
+
+.hz-copilot {
+  top: calc(var(--hzb-h) + 10px);
+  right: 14px;
+  width: min(392px, calc(100vw - 28px));
+  border: 1px solid var(--air-line);
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--panel) 94%, transparent);
+  backdrop-filter: blur(28px) saturate(1.6);
+  -webkit-backdrop-filter: blur(28px) saturate(1.6);
+  box-shadow: var(--air-shadow-float);
+}
+.hz-cp-head { padding: 15px 16px 13px; border-bottom: 1px solid var(--air-line); }
+.hz-cp-orb { width: 30px; height: 30px; border-radius: 10px; background: linear-gradient(150deg, color-mix(in srgb, var(--accent) 60%, #fff), var(--accent)); box-shadow: none; }
+.hz-cp-title { font-size: 0.875rem; font-weight: 600; }
+.hz-cp-mini { width: 30px; height: 30px; border-radius: 9px; color: var(--air-2); font-size: 0.95rem; }
+.hz-cp-mini:hover { border-color: transparent; background: var(--air-fill); color: var(--text); }
+.hz-cp-overview {
+  border: 1px solid var(--air-line);
+  border-radius: 16px;
+  background: var(--air-fill);
+}
+.hz-cp-overview::after { display: none; }
+.hz-cp-eyebrow { color: var(--air-2); font-family: var(--air-font); font-size: 0.6875rem; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.hz-cp-live { color: #12834a; font-size: 0.6875rem; }
+.hz-cp-live i { background: #34c759; box-shadow: none; }
+.hz-cp-overview p { font-size: 0.8125rem; color: var(--air-2); }
+.hz-cp-overview p + p { font-size: 0.75rem; color: var(--air-3); }
+.hz-cp-ov-btn { min-height: 30px; padding: 0 11px; border: 1px solid var(--air-line); border-radius: 999px; background: var(--panel); font-size: 0.75rem; font-weight: 500; }
+.hz-cp-ov-btn:hover { border-color: var(--air-line-strong); }
+.hz-cp-ov-btn.is-primary { border-color: color-mix(in srgb, var(--accent) 40%, transparent); background: color-mix(in srgb, var(--accent) 10%, transparent); color: var(--air-accent-text); }
+.hz-cp-msg-avatar { border-color: var(--air-line); background: var(--air-fill); font-family: var(--air-font); font-size: 0.625rem; }
+.hz-cp-msg-who { font-size: 0.6875rem; color: var(--air-3); }
+.hz-cp-msg-text { font-size: 0.8125rem; line-height: 1.55; }
+.hz-cp-msg.assistant .hz-cp-msg-text { border-color: var(--air-line); border-radius: 4px 14px 14px 14px; background: var(--air-fill); }
+.hz-cp-msg.user .hz-cp-msg-text { border-color: color-mix(in srgb, var(--accent) 20%, transparent); border-radius: 14px 4px 14px 14px; background: color-mix(in srgb, var(--accent) 9%, transparent); }
+.hz-cp-sugg { padding: 6px 11px; border: 1px solid var(--air-line); background: var(--panel); color: var(--air-2); font-size: 0.75rem; font-weight: 500; }
+.hz-cp-sugg:hover { color: var(--text); border-color: var(--air-line-strong); }
+.hz-cp-composer { padding: 0 14px 13px; }
+.hz-cp-input-wrap { border: 1px solid var(--air-line); border-radius: 16px; background: var(--air-fill); padding: 8px 8px 8px 12px; }
+.hz-cp-input-wrap:focus-within { border-color: color-mix(in srgb, var(--accent) 50%, transparent); background: var(--panel); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 9%, transparent); }
+.hz-cp-input { font-size: 0.8125rem; }
+.hz-cp-send { width: 30px; height: 30px; border: 0; border-radius: 50%; background: var(--accent); color: var(--accent-contrast); font-size: 0.8rem; }
+.hz-cp-send:hover { background: color-mix(in srgb, var(--accent) 88%, #ffffff); }
+.hz-cp-foot { color: var(--air-3); font-size: 0.6875rem; line-height: 1.45; }
+

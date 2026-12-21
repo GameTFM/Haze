@@ -112,8 +112,6 @@
    dock
    -------------------------------------------------------------------------- */
 
-.view-home .home-stage { padding-bottom: clamp(112px, 16vh, 168px); }
-
 .hz-dock {
   /* fixed to the viewport: the home stage is taller than short windows, and
      an absolute dock used to land below the fold and stop receiving clicks */
@@ -539,7 +537,6 @@ body.hz-os:has(.view-home.active) .di { display: none; }
   .hz-dock-app { width: 36px; height: 36px; border-radius: 11px; }
   .hz-dock-app svg { width: 17px; height: 17px; }
   .hz-dock-sep { margin: 0 2px; }
-  .view-home .home-stage { padding-bottom: 100px; }
   .view-home #sj-error { bottom: 84px; }
   .view-home #sj-error-code { bottom: 66px; }
   .hz-sheet-grid { grid-template-columns: minmax(0, 1fr); }
@@ -643,3 +640,142 @@ html[data-theme="haze"] .hz-boot-bar i {
   box-shadow: none;
 }
 html[data-theme="haze"] .hz-boot-ok { color: #1f7a4d; }
+
+/* ==========================================================================
+   Haze Air — boot, dock and shortcut sheet
+   ========================================================================== */
+
+/* ==========================================================================
+   boot screen
+   ========================================================================== */
+
+.hz-boot {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--air-font);
+}
+.hz-boot-inner {
+  width: min(300px, calc(100vw - 48px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.hz-boot-brand { margin-bottom: 20px; justify-content: center; }
+.hz-boot-logo {
+  font-family: var(--air-font);
+  font-size: 2rem;
+  font-weight: 650;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  color: var(--text);
+  text-shadow: none;
+  transform: none;
+}
+.hz-boot-log { display: none; }
+.hz-boot-bar {
+  width: 168px;
+  height: 3px;
+  margin: 0 0 12px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 10%, transparent);
+}
+.hz-boot-bar i {
+  background: var(--text);
+  box-shadow: none;
+}
+.hz-boot-foot {
+  justify-content: center;
+  font-family: var(--air-font);
+  font-size: 0.75rem;
+  font-weight: 450;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--air-3);
+}
+.hz-boot-foot span:last-child { display: none; }
+
+/* ==========================================================================
+   dock
+   ========================================================================== */
+
+.hz-dock {
+  bottom: max(18px, env(safe-area-inset-bottom));
+  gap: 2px;
+  max-width: calc(100vw - 20px);
+  padding: 6px;
+  border: 1px solid var(--air-line);
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--panel) 72%, transparent);
+  backdrop-filter: blur(28px) saturate(1.8);
+  -webkit-backdrop-filter: blur(28px) saturate(1.8);
+  box-shadow:
+    0 18px 42px -20px rgba(0, 0, 0, 0.32),
+    0 2px 6px rgba(0, 0, 0, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+html[data-theme="lumen"] .hz-dock { background: rgba(255, 255, 255, 0.74); }
+#hz-dock-start { display: none; }
+
+.hz-dock-app {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  color: var(--air-2);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.16s ease, color 0.16s ease;
+}
+.hz-dock-app svg { width: 18px; height: 18px; }
+.hz-dock-glyph { font-family: var(--air-font); font-size: 0.9rem; font-weight: 500; }
+.hz-dock-app:hover {
+  transform: translateY(-3px);
+  background: var(--air-fill);
+  border-color: transparent;
+  color: var(--text);
+}
+.hz-dock-app:active { transform: translateY(-1px) scale(0.97); }
+.hz-dock-app.active {
+  background: var(--air-fill-strong);
+  border-color: transparent;
+  color: var(--text);
+}
+.hz-dock-app.active::after {
+  left: 50%;
+  bottom: 2px;
+  width: 4px;
+  height: 4px;
+  background: var(--accent);
+  box-shadow: none;
+}
+.hz-dock-app::before {
+  bottom: calc(100% + 10px);
+  padding: 5px 9px;
+  border: 0;
+  border-radius: 8px;
+  background: rgba(29, 29, 31, 0.92);
+  color: #ffffff;
+  font-family: var(--air-font);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  box-shadow: 0 6px 18px -8px rgba(0, 0, 0, 0.4);
+}
+.hz-dock-sep { height: 20px; margin: 0 4px; background: var(--air-line); }
+
+.hz-sheet { background: rgba(0, 0, 0, 0.28); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+.hz-sheet-card {
+  width: min(680px, 100%);
+  padding: 26px;
+  border: 1px solid var(--air-line);
+  border-radius: 26px;
+  background: var(--panel);
+  box-shadow: var(--air-shadow-float);
+}
+.hz-sheet-head { margin-bottom: 16px; }
+.hz-sheet-head h3 { font-family: var(--air-font); font-size: 1.25rem; font-weight: 650; letter-spacing: -0.03em; text-transform: none; color: var(--text); }
+.hz-sheet-close { padding: 5px 10px; border: 1px solid var(--air-line); border-radius: 999px; background: var(--air-fill); color: var(--air-2); font-family: var(--air-font); font-size: 0.6875rem; letter-spacing: 0; text-transform: none; }
+.hz-sheet-close:hover { color: var(--text); border-color: var(--air-line-strong); background: var(--panel); }
+.hz-sheet-grid { gap: 0 28px; }
+.hz-sheet-row { padding: 10px 0; border-bottom: 1px solid var(--air-line); color: var(--air-2); font-size: 0.8125rem; }
+.hz-sheet-keys kbd { min-width: 24px; padding: 3px 7px; border: 1px solid var(--air-line); border-bottom-width: 1px; border-radius: 6px; background: var(--air-fill); color: var(--text); font-family: var(--air-font); font-size: 0.6875rem; }
+.hz-sheet-note { margin-top: 16px; color: var(--air-3); font-family: var(--air-font); font-size: 0.75rem; letter-spacing: 0; text-transform: none; }

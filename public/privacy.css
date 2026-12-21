@@ -129,3 +129,32 @@
 @media (max-width: 720px) {
   .hzb-vpn { display: none; }
 }
+
+/* Haze Air toolbar chip */
+.hzb-vpn {
+  height: 32px;
+  gap: 7px;
+  padding: 0 11px;
+  border: 1px solid var(--air-line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--air-2);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.005em;
+  text-transform: none;
+}
+.hzb-vpn:hover { color: var(--text); border-color: var(--air-line-strong); background: var(--air-fill); }
+.hzb-vpn i { width: 6px; height: 6px; background: #ff9f0a; box-shadow: none; }
+.hzb-vpn.is-on i { background: #34c759; }
+.hzb-vpn.is-bad i { background: #ff453a; }
+.hzb-shield.is-on { color: var(--text); }
+.hzb-shield-badge {
+  top: -3px;
+  right: -4px;
+  min-width: 14px;
+  height: 14px;
+  font-size: 0.55rem;
+  font-weight: 650;
+  box-shadow: 0 0 0 2px var(--bg);
+}

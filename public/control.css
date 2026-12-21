@@ -583,9 +583,6 @@ html[data-theme="glass"] .hz-desk-icon:hover { color: #0f0f15; background: rgba(
   z-index: 29;
 }
 
-.view-home .home-stage {
-  padding-bottom: clamp(118px, 15vh, 164px) !important;
-}
 
 @media (max-width: 1100px) {
   .view-home.active .hz-desk-icons { display: flex !important; }
@@ -631,7 +628,6 @@ html[data-theme="glass"] .hz-desk-icon:hover { color: #0f0f15; background: rgba(
   .view-home .hz-desk-icon { width: 64px; font-size: 0.56rem; }
   .view-home .hz-desk-tile { width: 36px; height: 36px; }
 
-  .view-home .home-stage { padding-bottom: 132px !important; }
 }
 
 @media (max-width: 640px) {

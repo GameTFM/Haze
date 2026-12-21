@@ -135,7 +135,10 @@
     CUSTOM_VARS.forEach((name) => root.style.removeProperty(name));
     root.style.removeProperty("color-scheme");
     root.classList.remove("hz-custom-theme");
-    if (root.dataset.theme === "custom") root.dataset.theme = "haze-dark";
+    if (root.dataset.theme === "custom") {
+      const dark = window.hazeTheme?.dark;
+      if (dark) root.dataset.theme = dark;
+    }
   }
 
   function applyAccent(prefs) {
@@ -1026,9 +1029,10 @@
 
   function setThemeMode(mode) {
     const prefs = readPrefs();
+    const themes = window.hazeTheme;
     const chosen = mode === "system"
-      ? (window.matchMedia("(prefers-color-scheme: light)").matches ? "lumen" : "haze-dark")
-      : mode === "light" ? "lumen" : "haze-dark";
+      ? (window.matchMedia("(prefers-color-scheme: light)").matches ? themes.default : themes.dark)
+      : mode === "light" ? themes.default : themes.dark;
     patchPrefs({ themeMode: mode, theme: chosen, customThemeActive: false });
     bridge()?.applyTheme?.(chosen);
     clearCustomVars();
@@ -1285,7 +1289,9 @@
 
   function paintThemeMode() {
     const prefs = readPrefs();
-    qsa("[data-theme-mode]").forEach((b) => b.classList.toggle("is-active", b.dataset.themeMode === (prefs.themeMode || "dark")));
+    const themes = window.hazeTheme;
+    const fallbackMode = themes && themes.default === themes.dark ? "dark" : "light";
+    qsa("[data-theme-mode]").forEach((b) => b.classList.toggle("is-active", b.dataset.themeMode === (prefs.themeMode || fallbackMode)));
   }
 
   /* ======================================================================

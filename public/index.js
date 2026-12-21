@@ -172,6 +172,7 @@ function saveSettings(patch) {
 /* ---- themes ---- */
 
 const DEFAULT_THEME = "lumen";
+const DARK_THEME = "haze-dark";
 const THEMES = [
   { id: "lumen", label: "Haze Air", from: "#f5f5f7", to: "#0071e3" },
   { id: "cinema", label: "Haze Cinema", from: "#0b0907", to: "#e9b95c" },
@@ -1417,22 +1418,10 @@ document.getElementById("shell-proxy")?.addEventListener("click", openPrivacySet
   const s = loadSettings();
   let theme = s.theme;
   try {
-    /* The old default was white. Switch that default once; an explicit white
-       choice made after this update is kept because the flag stays set. */
-    if (!localStorage.getItem("haze-theme-default-v2")) {
-      if (!theme || theme === "haze") theme = DEFAULT_THEME;
-      localStorage.setItem("haze-theme-default-v2", "1");
-    }
-    /* Cinema is the new default look. Move a plain dark or white default over
-       once; a theme chosen after this update stays because the flag stays set. */
-    if (!localStorage.getItem("haze-theme-default-v3")) {
-      if (!theme || theme === "haze-dark" || theme === "haze") theme = DEFAULT_THEME;
-      localStorage.setItem("haze-theme-default-v3", "1");
-    }
-    /* Haze Air is the new default look. Move the old cinema / monochrome
+    /* Haze Air is the default look. Move the old cinema / dark / white
        defaults over once; a theme chosen after this update stays. */
     if (!localStorage.getItem("haze-theme-default-v4")) {
-      if (!theme || theme === "cinema" || theme === "haze-dark" || theme === "haze") theme = DEFAULT_THEME;
+      if (!theme || theme === "cinema" || theme === DARK_THEME || theme === "haze") theme = DEFAULT_THEME;
       localStorage.setItem("haze-theme-default-v4", "1");
     }
   } catch {}
@@ -6724,8 +6713,8 @@ $haze("history-clear-btn")?.addEventListener("click", async () => {
   el("hzb-apps")?.addEventListener("click", () => go("apps"));
   el("hzb-theme")?.addEventListener("click", () => {
     const current = document.documentElement.dataset.theme || DEFAULT_THEME;
-    const light = current === "haze" || current === "cream" || current === "lumen" || current === "minimal";
-    applyTheme(light ? "haze-dark" : DEFAULT_THEME);
+    const light = current === "haze" || current === "cream" || current === DEFAULT_THEME || current === "minimal";
+    applyTheme(light ? DARK_THEME : DEFAULT_THEME);
   });
   /* the start-page search box has its own input; navigateAddress() reads the
      chrome address bar (#hzb-url), which is why Enter here used to do nothing */
@@ -6881,6 +6870,8 @@ $haze("history-clear-btn")?.addEventListener("click", async () => {
    the same persisted store and live shell without duplicating module state */
 window.hazeTheme = {
   list: THEMES,
+  default: DEFAULT_THEME,
+  dark: DARK_THEME,
   apply: applyTheme,
   current: () => document.documentElement.dataset.theme || DEFAULT_THEME,
 };

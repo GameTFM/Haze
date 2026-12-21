@@ -331,7 +331,7 @@
       address: addressRaw.startsWith("haze://") ? addressRaw : hostOf(addressRaw),
       search,
       selection,
-      theme: document.documentElement.dataset.theme || "haze-dark",
+      theme: window.hazeTheme.current(),
       focus: stored("haze-focus-mode-v1") === "1",
       adblock: shield ? shield.getAttribute("aria-pressed") === "true" : true,
       blocked: clean($("hzb-shield-count")?.textContent, 18) || "0",

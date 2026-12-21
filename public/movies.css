@@ -15,12 +15,6 @@
 
 .view-movies {
   --mv-poster-w: 168px;
-  padding: 0 0 96px !important;
-  min-height: calc(100vh - var(--hzb-h, 96px));
-  /* derive the wash from the theme, so white themes do not get a grey band */
-  background:
-    radial-gradient(1100px 420px at 82% -14%, color-mix(in srgb, var(--mv-gold) 11%, transparent), transparent 62%),
-    linear-gradient(180deg, color-mix(in srgb, var(--text) 7%, var(--bg)) 0, var(--bg) 500px);
 }
 
 body.fullbleed .view-movies { min-height: calc(100vh - var(--hzb-h, 96px)); }
@@ -719,3 +713,143 @@ body.mv-open { overflow: hidden; }
   .mv-card.is-skeleton .mv-poster { animation: none; }
   .mv-sheet, .mv-modal-scrim { animation: none; }
 }
+
+/* ==========================================================================
+   Haze Air — Cinema
+   ========================================================================== */
+
+/* ---- Cinema ---- */
+
+.view-movies, .mv-modal {
+  --mv-gold: var(--accent);
+  --mv-gold-soft: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+.view.view-movies {
+  min-height: calc(100vh - var(--hzb-h));
+  padding: 0 0 112px;
+  background: var(--bg);
+}
+.mv-shell { max-width: 1320px; padding: 38px clamp(22px, 4vw, 56px) 0; }
+.mv-head-top { margin-bottom: 14px; }
+.mv-kicker {
+  gap: 0;
+  color: var(--air-accent-text);
+  font-family: var(--air-font);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.mv-kicker i { display: none; }
+.mv-count { color: var(--air-3); font-size: 0.8125rem; font-weight: 450; letter-spacing: 0; }
+.mv-head h2 {
+  font-size: clamp(2.1rem, 4vw, 2.9rem);
+  font-weight: 650;
+  line-height: 1.04;
+  letter-spacing: -0.045em;
+  color: var(--text);
+}
+.mv-head h2 em { color: var(--text); font-weight: 300; letter-spacing: -0.05em; }
+.mv-sub { max-width: 64ch; margin-top: 10px; color: var(--air-2); font-size: 0.9375rem; line-height: 1.55; }
+.mv-search {
+  max-width: 620px;
+  height: 52px;
+  gap: 10px;
+  margin-top: 22px;
+  padding: 4px 5px 4px 16px;
+  border: 1px solid var(--air-line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--panel) 84%, transparent);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03), 0 12px 28px -22px rgba(0, 0, 0, 0.25);
+}
+.mv-search:focus-within {
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  background: var(--panel);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 11%, transparent);
+}
+.mv-search svg { width: 18px; height: 18px; color: var(--air-3); }
+.mv-search input { padding: 8px 0; color: var(--text); font-size: 0.9375rem; }
+.mv-search input::placeholder { color: var(--air-3); }
+.mv-search button {
+  height: 40px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-family: var(--air-font);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.mv-search button:hover { filter: brightness(1.06); transform: none; }
+
+.mv-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin-top: 24px;
+  padding: 4px;
+  border: 1px solid var(--air-line);
+  border-radius: 999px;
+  background: var(--air-fill);
+}
+.mv-tab {
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: var(--air-2);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.mv-tab:hover { color: var(--text); background: transparent; }
+.mv-tab.is-active {
+  border-color: transparent;
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+.mv-tab span { margin-left: 4px; padding: 1px 6px; background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--air-accent-text); font-size: 0.6875rem; }
+.mv-tools { margin-top: 16px; }
+.mv-sort { height: 32px; padding: 0 12px; border: 1px solid var(--air-line); background: transparent; color: var(--air-2); font-size: 0.75rem; }
+.mv-sort:hover { color: var(--text); border-color: var(--air-line-strong); }
+.mv-sort.is-active { color: var(--text); border-color: var(--air-line-strong); background: var(--panel); }
+.mv-grid { gap: 22px 16px; margin-top: 22px; }
+.mv-poster {
+  border: 1px solid var(--air-line);
+  border-radius: 14px;
+  background: linear-gradient(160deg, #eef0f4, #e2e5eb);
+  box-shadow: 0 10px 24px -16px rgba(0, 0, 0, 0.32);
+}
+.mv-card:hover .mv-poster, .mv-card:focus-visible .mv-poster {
+  border-color: var(--air-line-strong);
+  box-shadow: 0 18px 34px -18px rgba(0, 0, 0, 0.38);
+}
+.mv-card-title { color: var(--text); font-size: 0.8125rem; font-weight: 550; line-height: 1.35; }
+.mv-card-year { color: var(--air-3); font-size: 0.75rem; letter-spacing: 0; }
+.mv-badge { padding: 3px 8px; background: rgba(29, 29, 31, 0.72); color: #fff; font-size: 0.625rem; font-weight: 500; letter-spacing: 0; text-transform: none; }
+.mv-rate { padding: 3px 8px; background: rgba(29, 29, 31, 0.76); color: #fff; font-size: 0.6875rem; }
+.mv-fallback { color: var(--air-2); font-size: 0.8125rem; letter-spacing: 0; }
+.mv-remove { background: rgba(29, 29, 31, 0.72); color: #fff; }
+.mv-remove:hover { background: #d70015; }
+.mv-more { height: 38px; padding: 0 20px; border: 1px solid var(--air-line); border-radius: 999px; background: var(--panel); color: var(--text); font-size: 0.8125rem; font-weight: 500; }
+.mv-more:hover { border-color: var(--air-line-strong); background: var(--air-fill); }
+.mv-credit { margin-top: 44px; padding-top: 18px; border-top: 1px solid var(--air-line); color: var(--air-3); font-size: 0.75rem; line-height: 1.6; }
+.mv-status { color: var(--air-2); font-size: 0.8125rem; }
+.mv-empty { border: 1px solid var(--air-line); border-radius: 20px; background: color-mix(in srgb, var(--panel) 60%, transparent); color: var(--air-2); font-size: 0.875rem; }
+
+.mv-modal-scrim { background: rgba(0, 0, 0, 0.35); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+.mv-sheet {
+  border: 1px solid var(--air-line);
+  border-radius: 24px;
+  background: var(--panel);
+  box-shadow: var(--air-shadow-float);
+}
+.mv-sheet-body { padding: 26px; }
+.mv-x { border: 1px solid rgba(255, 255, 255, 0.22); background: rgba(29, 29, 31, 0.55); color: #fff; backdrop-filter: blur(10px); }
+.mv-x:hover { border-color: rgba(255, 255, 255, 0.42); }
+.mv-actions .is-play { background: var(--accent); color: var(--accent-contrast); }
+.mv-actions .is-play:hover { background: color-mix(in srgb, var(--accent) 88%, #ffffff); }
+.mv-actions .is-saved { border-color: color-mix(in srgb, var(--accent) 60%, transparent); background: color-mix(in srgb, var(--accent) 16%, transparent); color: #ffffff; }
+
