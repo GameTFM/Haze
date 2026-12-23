@@ -80,7 +80,7 @@ function endBoot(skipped) {
   try {
     sessionStorage.setItem(BOOT_KEY, "1");
   } catch {}
-  setTimeout(() => bootEl.setAttribute("hidden", ""), 520);
+  setTimeout(() => bootEl.setAttribute("hidden", ""), 260);
 }
 
 async function runBoot(force) {
@@ -127,10 +127,10 @@ async function runBoot(force) {
     bootLog.appendChild(row);
     if (bootFill) bootFill.style.width = Math.round(((i + 1) / lines.length) * 100) + "%";
     if (bootState) bootState.textContent = "initialising " + (i + 1) + "/" + lines.length;
-    await sleep(reduceMotion ? 45 : 170);
+    await sleep(reduceMotion ? 15 : 40);
   }
   if (bootDone) return;
-  await sleep(reduceMotion ? 140 : 430);
+  await sleep(reduceMotion ? 30 : 130);
   endBoot(false);
 }
 

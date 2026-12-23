@@ -60,11 +60,10 @@ const frameExit = document.getElementById("frame-exit");
 //   /uv/uv.bundle.js + uv.config.js -> Ultraviolet codec + __uv$config
 // read defensively: a blocked or failed proxy bundle must not take the whole
 // shell down with it (that left the page looking fine with a dead dock)
-const controllerApi = self.$scramjetController || {};
-const scramjetApi = self.$scramjet || {};
-const { Controller } = controllerApi;
-const { defaultConfig } = scramjetApi;
-const SJTransport = self.EpoxyTransport && self.EpoxyTransport.default;
+/* filled by ensureEngineScripts() when the proxy starts */
+let Controller = null;
+let defaultConfig = null;
+let SJTransport = null;
 
 /* surface failures before anything below can throw, with the file and line */
 let lastErrorNote = 0;
@@ -664,7 +663,11 @@ async function loadDiWeather() {
     /* offline or blocked — island just shows the time */
   }
 }
-loadDiWeather();
+const runWhenIdle = (fn, ms = 400) => {
+  if (typeof requestIdleCallback === "function") requestIdleCallback(fn, { timeout: 2500 });
+  else setTimeout(fn, ms);
+};
+runWhenIdle(loadDiWeather);
 setInterval(loadDiWeather, 15 * 60 * 1000);
 
 /* ---- quote of the day (rotates daily, cycles with visits) ---- */
@@ -3377,7 +3380,27 @@ function openExternalProxy(id, url) {
   return Promise.resolve();
 }
 
-function launchRaw(url) {
+function waitForProxy(timeoutMs = 25000) {
+  if (proxyReady) return Promise.resolve(true);
+  return new Promise((resolve) => {
+    let settled = false;
+    const done = (ok) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      document.removeEventListener("haze:proxy-ready", onReady);
+      document.removeEventListener("haze:proxy-error", onError);
+      resolve(ok);
+    };
+    const onReady = () => done(true);
+    const onError = () => done(false);
+    const timer = setTimeout(() => done(proxyReady), timeoutMs);
+    document.addEventListener("haze:proxy-ready", onReady);
+    document.addEventListener("haze:proxy-error", onError);
+  });
+}
+
+async function launchRaw(url) {
   const engineId = loadSettings().proxyEngine || "scramjet";
   const mode = PROXY_ENGINES[engineId];
   if (mode && mode.kind === "external") {
@@ -3386,7 +3409,11 @@ function launchRaw(url) {
     return openExternalProxy(engineId, url);
   }
   if (!proxyReady) {
-    error.textContent = "Still initializing — try again in a moment.";
+    error.textContent = "Starting proxy…";
+    await waitForProxy();
+  }
+  if (!proxyReady) {
+    error.textContent = "The proxy is still starting — try again in a moment.";
     return Promise.resolve();
   }
   error.textContent = "";
@@ -3582,6 +3609,56 @@ function wispAlive(url, ms = 6000) {
   });
 }
 
+/* The proxy bundles are large (epoxy alone is ~1.7 MB), so they are fetched
+   only when the proxy starts instead of blocking the first paint. */
+const ENGINE_SCRIPTS = {
+  scramjet: [
+    "/scramjet/scramjet.js?v=2.1.0",
+    "/controller/controller.api.js?v=2.1.0",
+    "/epoxy/index.js",
+  ],
+  ultraviolet: [
+    "/uv/uv.bundle.js",
+    "/uv/uv.config.js",
+    "/baremux/index.js",
+  ],
+};
+let engineScriptsPromise = null;
+
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    if (document.querySelector('script[data-haze-engine="' + src + '"]')) {
+      resolve();
+      return;
+    }
+    const s = document.createElement("script");
+    s.src = src;
+    s.dataset.hazeEngine = src;
+    s.onload = () => resolve();
+    s.onerror = () => reject(new Error("Could not load " + src));
+    document.head.appendChild(s);
+  });
+}
+
+function ensureEngineScripts(engine) {
+  if (engineScriptsPromise) return engineScriptsPromise;
+  const list = ENGINE_SCRIPTS[engine] || ENGINE_SCRIPTS.scramjet;
+  engineScriptsPromise = list
+    .reduce((chain, src) => chain.then(() => loadScript(src)), Promise.resolve())
+    .then(() => {
+      const controllerApi = self.$scramjetController || {};
+      const scramjetApi = self.$scramjet || {};
+      Controller = controllerApi.Controller || null;
+      defaultConfig = scramjetApi.defaultConfig || null;
+      SJTransport = (self.EpoxyTransport && self.EpoxyTransport.default) || null;
+    })
+    .catch((err) => {
+      engineScriptsPromise = null;
+      throw err;
+    });
+  return engineScriptsPromise;
+}
+
 async function init() {
   error.textContent = "starting proxy engine...";
   errorCode.textContent = "";
@@ -3593,6 +3670,7 @@ async function init() {
 
   // fail with a readable message instead of a TypeError deep in the init
   if (PROXY_ENGINES[engine].kind !== "external") {
+    await ensureEngineScripts(engine);
     if (engine === "ultraviolet" && !self.BareMux) {
       throw new Error("ultraviolet transport (bare-mux) did not load — /baremux/index.js is blocked or missing");
     }
@@ -3717,17 +3795,27 @@ async function init() {
   document.dispatchEvent(new CustomEvent("haze:proxy-ready", { detail: { engine } }));
 }
 
-init().catch((err) => {
-  console.error("haze: controller init failed", err);
-  window.$haze = { controller: null, ready: false, initError: String(err) };
-  paintVpn("bad");
-  document.dispatchEvent(new CustomEvent("haze:proxy-error", { detail: { error: String(err) } }));
-  const blocked = /service ?worker|SecurityError|sandbox/i.test(String(err));
-  error.textContent = blocked
-    ? "The proxy needs a normal browser tab — this embedded preview blocks service workers. Open haze in Chrome, Edge or Safari."
-    : "Failed to initialize the proxy.";
-  errorCode.textContent = String(err);
-});
+function startProxy() {
+  init().catch((err) => {
+    console.error("haze: controller init failed", err);
+    window.$haze = { controller: null, ready: false, initError: String(err) };
+    paintVpn("bad");
+    document.dispatchEvent(new CustomEvent("haze:proxy-error", { detail: { error: String(err) } }));
+    const blocked = /service ?worker|SecurityError|sandbox/i.test(String(err));
+    error.textContent = blocked
+      ? "The proxy needs a normal browser tab — this embedded preview blocks service workers. Open haze in Chrome, Edge or Safari."
+      : "Failed to initialize the proxy.";
+    errorCode.textContent = String(err);
+  });
+}
+
+/* Start the proxy after the UI has painted, not before it. */
+function scheduleProxyStart() {
+  if (typeof requestIdleCallback === "function") requestIdleCallback(startProxy, { timeout: 900 });
+  else setTimeout(startProxy, 80);
+}
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", scheduleProxyStart, { once: true });
+else scheduleProxyStart();
 
 /* reopen the page that was loading when the wisp watchdog rotated servers */
 (function resumeAfterWispSwap() {
@@ -4098,15 +4186,19 @@ function hazePromptModal(message, initial) {
       descEl.textContent = "Weather unavailable";
     }
   }
-  if (navigator.geolocation) {
-    navigator.geolocation.getCurrentPosition(
-      (pos) => load(pos.coords.latitude.toFixed(3), pos.coords.longitude.toFixed(3), "your area"),
-      () => load(40.71, -74.01, "New York"),
-      { timeout: 6000 }
-    );
-  } else {
-    load(40.71, -74.01, "New York");
-  }
+  const start = () => {
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (pos) => load(pos.coords.latitude.toFixed(3), pos.coords.longitude.toFixed(3), "your area"),
+        () => load(40.71, -74.01, "New York"),
+        { timeout: 6000 }
+      );
+    } else {
+      load(40.71, -74.01, "New York");
+    }
+  };
+  /* wait until the first paint is done so geolocation and the forecast never hold it up */
+  runWhenIdle(start, 600);
 })();
 
 // currency converter: exchangerate.host, no key
@@ -4361,14 +4453,16 @@ function hazePromptModal(message, initial) {
   const addr = $haze("widget-ip-addr");
   const net = $haze("widget-ip-net");
   if (!addr) return;
-  fetch("https://api.ipify.org?format=json")
-    .then((r) => r.json())
-    .then((d) => {
-      addr.textContent = "IP: " + d.ip;
-    })
-    .catch(() => {
-      addr.textContent = "IP unavailable";
-    });
+  runWhenIdle(() => {
+    fetch("https://api.ipify.org?format=json")
+      .then((r) => r.json())
+      .then((d) => {
+        addr.textContent = "IP: " + d.ip;
+      })
+      .catch(() => {
+        addr.textContent = "IP unavailable";
+      });
+  }, 700);
   const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
   if (net) {
     net.textContent = conn ? (conn.effectiveType || "?").toUpperCase() + " \u00b7 " + (conn.downlink || "?") + " Mb/s" : navigator.onLine ? "Online" : "Offline";

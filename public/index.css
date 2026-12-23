@@ -1,5 +1,14 @@
 /* ============ haze — black & white base + themes ============ */
 
+/* Inter (latin subset) is self-hosted so first paint never waits on an outside font host */
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("fonts/inter-latin.woff2") format("woff2");
+}
+
 :root {
   color-scheme: normal;
   --bg: #f5f5f7;
