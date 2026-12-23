@@ -6973,32 +6973,13 @@ window.hazeOSBridge = {
   const recentsGrid = document.getElementById("haze-apps-recents-grid");
   const recentsClear = document.getElementById("haze-apps-recents-clear");
 
-  const APPS = [
-    { id: "home", name: "New tab", glyph: "⌂", kind: "haze", view: "home", tone: "slate", desc: "The haze start page, clock, search and quick links." },
-    { id: "lab", name: "Lab", glyph: "✧", kind: "haze", view: "lab", tone: "cyan", desc: "27 converters, generators and inspectors that run on-device." },
-    { id: "games", name: "Games", glyph: "▦", kind: "haze", view: "games", tone: "violet", desc: "Hundreds of browser games with no proxy required." },
-    { id: "music", name: "Music", glyph: "♫", kind: "haze", view: "music", tone: "rose", desc: "Search, playlists, queue and liked songs." },
-    { id: "movies", name: "Movies", glyph: "◎", kind: "haze", view: "movies", tone: "amber", desc: "Internet Archive classics play here; anime and new releases link out." },
-    { id: "ai", name: "AI", glyph: "✦", kind: "haze", view: "ai", tone: "cyan", desc: "Chat with free and premium models in one place." },
-    { id: "chat", name: "Chat", glyph: "◌", kind: "haze", view: "chat", tone: "amber", desc: "The global haze room — join as a guest or with a name." },
-    { id: "terminal", name: "Terminal", glyph: ">_", kind: "haze", view: "terminal", tone: "green", desc: "A real local shell with a virtual filesystem." },
-    { id: "settings", name: "Settings", glyph: "⚙", kind: "haze", view: "settings", tone: "slate", desc: "Themes, wallpaper, proxy engine and data controls." },
-    { id: "control", name: "Control", glyph: "☰", kind: "tools", action: "control", tone: "violet", desc: "Themes, effects, tab count and one-tap actions." },
-    { id: "cloak", name: "Cloak", glyph: "◐", kind: "tools", action: "cloak", tone: "green", desc: "Disguise the tab title and favicon, panic key, about:blank." },
-    { id: "youtube", name: "YouTube", glyph: "▶", kind: "web", url: "https://www.youtube.com", tone: "rose", desc: "Watch videos through the haze proxy browser." },
-    { id: "discord", name: "Discord", glyph: "◉", kind: "web", url: "https://discord.com", tone: "violet", desc: "Open Discord in a proxied browser tab." },
-    { id: "spotify", name: "Spotify", glyph: "♫", kind: "web", url: "https://open.spotify.com", tone: "green", desc: "Open the Spotify web player." },
-    { id: "twitch", name: "Twitch", glyph: "◈", kind: "web", url: "https://www.twitch.tv", tone: "violet", desc: "Live streams and chat in a browser tab." },
-    { id: "wikipedia", name: "Wikipedia", glyph: "W", kind: "web", url: "https://en.wikipedia.org", tone: "slate", desc: "The free encyclopedia, one click away." },
-    { id: "github", name: "GitHub", glyph: "◧", kind: "web", url: "https://github.com", tone: "slate", desc: "Code, releases and the haze source." },
-    { id: "reddit", name: "Reddit", glyph: "◍", kind: "web", url: "https://www.reddit.com", tone: "amber", desc: "Communities, threads and the front page." },
-  ];
-
-  /* Extra web apps (web-apps.js). */
-  const seenAppIds = new Set(APPS.map((app) => app.id));
-  const extraWebApps = Array.isArray(window.HAZE_WEB_APPS) ? window.HAZE_WEB_APPS : [];
-  for (const app of extraWebApps) {
-    if (!app || app.hidden || !app.id || !app.url || seenAppIds.has(app.id)) continue;
+  /* The Apps page shows only the web app catalogue (web-apps.js). Built-in
+     views like Home, Lab, Games and Settings stay in the sidebar and palette. */
+  const seenAppIds = new Set();
+  const APPS = [];
+  const catalogueApps = Array.isArray(window.HAZE_WEB_APPS) ? window.HAZE_WEB_APPS : [];
+  for (const app of catalogueApps) {
+    if (!app || app.hidden || !app.id || (!app.url && !app.view) || seenAppIds.has(app.id)) continue;
     seenAppIds.add(app.id);
     APPS.push(app);
   }
@@ -7041,13 +7022,14 @@ window.hazeOSBridge = {
   let recents = readStoredIds(RECENT_KEY, MAX_RECENTS);
 
   function routeFor(app) {
+    if (app.view) return "haze://" + app.view;
     if (app.kind === "web") return "web app";
     if (app.kind === "tools") return "haze://" + app.action;
     return "haze://" + app.view;
   }
 
   function appMatches(app) {
-    if (activeFilter !== "all" && app.kind !== activeFilter) return false;
+    if (activeFilter !== "all" && !(app.groups || []).includes(activeFilter)) return false;
     const needle = query.trim().toLowerCase();
     if (!needle) return true;
     const haystack = (app.name + " " + app.desc + " " + routeFor(app)).toLowerCase();
@@ -7135,6 +7117,10 @@ window.hazeOSBridge = {
   function launchApp(app) {
     if (!app) return;
     recordRecent(app.id);
+    if (app.view) {
+      window.hazeBrowser?.go?.(app.view);
+      return;
+    }
     if (app.kind === "web") {
       window.hazeBrowser?.openUrl?.(app.url);
       return;

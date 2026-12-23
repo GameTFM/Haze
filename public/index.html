@@ -633,7 +633,7 @@
           <div>
             <span class="apps-kicker"><i aria-hidden="true"></i>haze://apps</span>
             <h2>Apps</h2>
-            <p class="muted">Everything built into Haze, plus hand-picked escapes from the web — YouTube, Discord, GeForce NOW and more. Pin what you use and pick up where you left off.</p>
+            <p class="muted">Hand-picked web apps that open through the Haze proxy — GeForce NOW, YouTube, TikTok and more. Pin what you use and pick up where you left off.</p>
           </div>
           <div class="apps-count" aria-live="polite"><b id="haze-apps-count">0</b><span>apps</span></div>
         </div>
@@ -641,14 +641,16 @@
         <div class="apps-toolbar">
           <label class="apps-search">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M15.8 15.8L20.5 20.5"/></svg>
-            <input id="haze-apps-search" type="search" placeholder="Search apps and tools…" autocomplete="off" spellcheck="false" />
+            <input id="haze-apps-search" type="search" placeholder="Search apps…" autocomplete="off" spellcheck="false" />
             <kbd>/</kbd>
           </label>
           <div class="apps-filters" role="tablist" aria-label="App filters">
             <button class="apps-filter active" type="button" data-app-filter="all" role="tab" aria-selected="true">All</button>
-            <button class="apps-filter" type="button" data-app-filter="haze" role="tab" aria-selected="false">Haze</button>
+            <button class="apps-filter" type="button" data-app-filter="games" role="tab" aria-selected="false">Games</button>
+            <button class="apps-filter" type="button" data-app-filter="streaming" role="tab" aria-selected="false">Streaming</button>
+            <button class="apps-filter" type="button" data-app-filter="social" role="tab" aria-selected="false">Social</button>
+            <button class="apps-filter" type="button" data-app-filter="ai" role="tab" aria-selected="false">AI</button>
             <button class="apps-filter" type="button" data-app-filter="tools" role="tab" aria-selected="false">Tools</button>
-            <button class="apps-filter" type="button" data-app-filter="web" role="tab" aria-selected="false">Web</button>
           </div>
         </div>
 
