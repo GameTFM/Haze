@@ -412,7 +412,6 @@ html[data-theme="glass"] .hz-cc-toggle.on i::after { background: #101014; }
 
 .hz-desk-icons {
   position: fixed;
-  left: calc(var(--side-w, 250px) + 22px);
   top: 106px;
   z-index: 4;
   display: none;

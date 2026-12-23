@@ -1045,7 +1045,7 @@
 
 /* ---- Why Haze ---- */
 
-.hz-why-backdrop { background: rgba(0, 0, 0, 0.3); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+.hz-why-backdrop { background: rgba(0, 0, 0, 0.3); backdrop-filter: none; -webkit-backdrop-filter: none; }
 .hz-why {
   width: min(940px, 100%);
   max-height: calc(100dvh - 32px);
@@ -1069,8 +1069,8 @@
 .hz-why-stat { gap: 5px; padding: 6px 11px; border: 1px solid var(--air-line); border-radius: 999px; background: var(--air-fill); color: var(--air-2); font-family: var(--air-font); font-size: 0.75rem; }
 .hz-why-stat b { color: var(--text); font-size: 0.75rem; font-weight: 600; }
 .hz-why-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
-.hz-why-card { min-height: 0; padding: 12px; border: 1px solid transparent; border-radius: 16px; background: color-mix(in srgb, var(--text) 3.5%, transparent); transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease; }
-.hz-why-card:hover { border-color: var(--air-line); background: var(--air-fill); transform: translateY(-2px); }
+.hz-why-card { min-height: 0; padding: 12px; border: 1px solid transparent; border-radius: 16px; background: color-mix(in srgb, var(--text) 3.5%, transparent); transition: background-color 0.18s ease, border-color 0.18s ease; }
+.hz-why-card:hover { border-color: var(--air-line); background: var(--air-fill); }
 .hz-why-card .ic { display: grid; place-items: center; width: 24px; height: 24px; margin-bottom: 7px; border-radius: 8px; background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--air-accent-text); font-family: var(--air-font); font-size: 0.72rem; line-height: 1; }
 .hz-why-card strong { font-size: 0.8125rem; font-weight: 600; letter-spacing: -0.01em; }
 .hz-why-card span { margin-top: 3px; color: var(--air-2); font-size: 0.75rem; line-height: 1.4; }
@@ -1091,14 +1091,22 @@
   right: 14px;
   width: min(392px, calc(100vw - 28px));
   border: 1px solid var(--air-line);
-  border-radius: 24px;
-  background: color-mix(in srgb, var(--panel) 94%, transparent);
-  backdrop-filter: blur(28px) saturate(1.6);
-  -webkit-backdrop-filter: blur(28px) saturate(1.6);
+  border-radius: 18px;
+  background: var(--panel);
   box-shadow: var(--air-shadow-float);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
-.hz-cp-head { padding: 15px 16px 13px; border-bottom: 1px solid var(--air-line); }
-.hz-cp-orb { width: 30px; height: 30px; border-radius: 10px; background: linear-gradient(150deg, color-mix(in srgb, var(--accent) 60%, #fff), var(--accent)); box-shadow: none; }
+.hz-cp-head {
+  padding: 14px 16px 12px;
+  border-bottom: 1px solid var(--air-line);
+  background: var(--panel);
+}
+.hz-cp-title { padding: 4px 2px; background: none; box-shadow: none; }
+.hz-cp-title strong { color: var(--text); font-weight: 600; }
+.hz-cp-head .hz-cp-mini { color: var(--air-2); }
+.hz-cp-head .hz-cp-mini:hover { background: var(--air-fill); color: var(--text); }
+.hz-cp-orb { width: 30px; height: 30px; border-radius: 10px; background: var(--accent); box-shadow: none; }
 .hz-cp-title { font-size: 0.875rem; font-weight: 600; }
 .hz-cp-mini { width: 30px; height: 30px; border-radius: 9px; color: var(--air-2); font-size: 0.95rem; }
 .hz-cp-mini:hover { border-color: transparent; background: var(--air-fill); color: var(--text); }
@@ -1125,7 +1133,7 @@
 .hz-cp-sugg:hover { color: var(--text); border-color: var(--air-line-strong); }
 .hz-cp-composer { padding: 0 14px 13px; }
 .hz-cp-input-wrap { border: 1px solid var(--air-line); border-radius: 16px; background: var(--air-fill); padding: 8px 8px 8px 12px; }
-.hz-cp-input-wrap:focus-within { border-color: color-mix(in srgb, var(--accent) 50%, transparent); background: var(--panel); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 9%, transparent); }
+.hz-cp-input-wrap:focus-within { border-color: color-mix(in srgb, var(--accent) 50%, transparent); background: var(--panel); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 11%, transparent); }
 .hz-cp-input { font-size: 0.8125rem; }
 .hz-cp-send { width: 30px; height: 30px; border: 0; border-radius: 50%; background: var(--accent); color: var(--accent-contrast); font-size: 0.8rem; }
 .hz-cp-send:hover { background: color-mix(in srgb, var(--accent) 88%, #ffffff); }

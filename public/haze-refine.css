@@ -38,10 +38,9 @@ body:has(.view-home.active) { display: flow-root; }
 }
 
 @media (max-width: 900px) {
-  .view.view-apps, .view.view-lab, .view.view-library, .view.view-games, .view.view-ai, .view.view-chat {
+  .view.view-apps, .view.view-lab, .view.view-library, .view.view-games, .view.view-chat {
     padding: 26px 18px 108px;
   }
-  .view.view-ai { padding-top: 16px; padding-bottom: 0; }
   .hz-set { grid-template-columns: minmax(0, 1fr); width: 100%; height: auto; min-height: calc(100vh - var(--hzb-h)); }
   .hz-set-main { min-width: 0; }
   .hz-set-side {
@@ -93,7 +92,7 @@ body:has(.view-home.active) { display: flow-root; }
   .hzb-address { padding: 0 3px 0 10px; }
   .hzb-address input { font-size: 0.72rem; }
 
-  .view.view-apps, .view.view-lab, .view.view-library, .view.view-games, .view.view-ai, .view.view-chat {
+  .view.view-apps, .view.view-lab, .view.view-library, .view.view-games, .view.view-chat {
     padding: 22px 16px 104px;
   }
   .apps-toolbar { gap: 8px; margin-bottom: 18px; }
@@ -201,7 +200,7 @@ body:has(.view-home.active) { display: flow-root; }
   .hz-why-grid { grid-template-columns: 1fr; }
   .apps-count { display: none; }
   .lab-stat { display: none; }
-  .view.view-apps, .view.view-lab, .view.view-library, .view.view-games, .view.view-ai, .view.view-chat { padding-left: 14px; padding-right: 14px; }
+  .view.view-apps, .view.view-lab, .view.view-library, .view.view-games, .view.view-chat { padding-left: 14px; padding-right: 14px; }
   .view.view-home .home-stage { padding-left: 14px; padding-right: 14px; }
 }
 
@@ -253,7 +252,6 @@ body:has(.view-home.active) { display: flow-root; }
   letter-spacing: -0.035em;
 }
 .hz-set-top p { font-size: 0.8125rem; }
-.hz-set .settings-card { padding: 18px; border-radius: 18px; }
 @media (min-width: 901px) {
   .hz-set-main { padding-top: 26px; }
 }
@@ -261,7 +259,35 @@ body:has(.view-home.active) { display: flow-root; }
 .nxm-main h2 { font-size: 1.5rem; letter-spacing: -0.03em; margin: 2px 0 10px; }
 .nxm-sec, .nxm-sec-row .nxm-sec { font-size: 1rem; margin: 20px 0 10px; }
 
-/* AI is a full-window app: no dock overlap, no page scroll, no wasted margin. */
+/* AI is a full-window app: no dock overlap, no page scroll, no wasted margin.
+   This block is the single owner of the AI view layout. */
+.view.view-ai {
+  height: 100%;
+  min-height: 0;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+.ai-head {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  gap: 14px; flex-wrap: wrap;
+}
+.ai-head .ghost-btn { flex: none; margin-bottom: 22px; }
+.view-ai .ai-head { margin-bottom: 0; }
+.view-ai .ai-head .ghost-btn { margin-bottom: 0; }
+.ai-wrap {
+  height: 100%;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background: var(--panel);
+  box-shadow: none;
+}
+#ai-frame { width: 100%; height: 100%; border: none; display: block; }
+.ai-wrap:fullscreen { background: var(--bg); }
+.ai-wrap:fullscreen #ai-frame { height: 100vh; height: 100dvh; }
+
 body.ai-immerse { display: flow-root; height: 100vh; height: 100dvh; overflow: hidden; }
 body.ai-immerse .app {
   height: calc(100vh - var(--hzb-h));
@@ -271,20 +297,7 @@ body.ai-immerse .app {
   overflow: hidden;
 }
 body.ai-immerse .main { height: 100%; min-height: 0; }
-body.ai-immerse .view-ai {
-  height: 100%;
-  min-height: 0;
-  max-width: none;
-  margin: 0;
-  padding: 0 !important;
-  overflow: hidden;
-}
-body.ai-immerse .ai-wrap {
-  height: 100% !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-}
+body.ai-immerse .view-ai .view-head { display: none; }
 body.ai-immerse .hz-dock { display: none !important; }
 
 @media (max-width: 720px) {

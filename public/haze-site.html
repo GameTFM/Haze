@@ -97,7 +97,6 @@
   --accent-contrast: #ffffff;
   --glow: rgba(0, 113, 227, 0.12);
   --grid-line: transparent;
-  --side-w: 220px;
   --hz-glow-strength: 0.5;
   --hz-radius: 12px;
   --hz-ui-scale: 1;
@@ -110,7 +109,7 @@
   --hzh-col: 560px;
   --hzh-card: 600px;
   --hz-motion: 1;
-  --hz-side-w: 204px;
+  --hz-side-w: 204px; /* pre-JS default; SIDE_DEFAULT.width in haze-pro.js matches this */
   --hz-side-accent: var(--accent);
   --air-font: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Segoe UI", sans-serif;
   --air-2: color-mix(in srgb, var(--text) 70%, transparent);
@@ -122,9 +121,9 @@
   --air-fill-strong: color-mix(in srgb, var(--text) 8%, transparent);
   --air-glass: color-mix(in srgb, var(--panel) 76%, transparent);
   --air-glass-strong: color-mix(in srgb, var(--panel) 90%, transparent);
-  --air-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px -16px rgba(0, 0, 0, 0.16);
-  --air-shadow: 0 1px 2px rgba(0, 0, 0, 0.035), 0 18px 44px -26px rgba(0, 0, 0, 0.24);
-  --air-shadow-float: 0 2px 6px rgba(0, 0, 0, 0.05), 0 30px 80px -28px rgba(0, 0, 0, 0.32);
+  --air-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --air-shadow: 0 10px 30px -18px rgba(0, 0, 0, 0.18);
+  --air-shadow-float: 0 16px 40px -20px rgba(0, 0, 0, 0.24);
 }
 
 /* ---------------- themes ---------------- */
@@ -758,7 +757,6 @@ html[data-theme^="glass"] .glass-blobs {
 }
 
 .sidebar {
-  width: var(--side-w); flex: 0 0 var(--side-w);
   display: flex; flex-direction: column;
   padding: 22px 14px;
   border-right: 1px solid var(--border);
@@ -1344,7 +1342,7 @@ html[data-theme^="glass"] .hero-quote-text { text-shadow: 0 1px 16px rgba(0, 0, 
 @media (max-width: 760px) {
   .app { flex-direction: column; }
   .sidebar {
-    width: 100%; flex: none; height: auto; position: static;
+    height: auto; position: static;
     flex-direction: row; align-items: center; gap: 10px; padding: 12px 14px;
     border-right: none; border-bottom: 1px solid var(--border);
   }
@@ -1441,13 +1439,6 @@ html[style*="--accent"] .theme-swatch.active { box-shadow: 0 0 0 2px var(--accen
 html.compact .widget { padding: 10px 12px; }
 html.compact .view { padding: 18px 22px 30px; }
 html.compact .hero-clock-time { font-size: 2.6rem; }
-
-/* icons-only sidebar */
-html.icons-sidebar .nav-item span { display: none; }
-html.icons-sidebar .sidebar { width: 64px; }
-html.icons-sidebar .main { margin-left: 64px; }
-html.icons-sidebar .nav-item { justify-content: center; padding: 10px 0; }
-html.icons-sidebar .sidebar-logo { font-size: 1rem; }
 
 /* floating particles */
 #particles-canvas {
@@ -1675,7 +1666,6 @@ html.jump-sidebar .side-jump { display: flex; }
 .side-jump-item:hover {
   background: rgba(255, 255, 255, 0.08); color: var(--text); padding-left: 14px;
 }
-html.icons-sidebar .side-jump-item { font-size: 0.62rem; padding: 5px 4px; text-align: center; }
 
 /* ================= new: opaque mode (solid panels) ================= */
 
@@ -1750,46 +1740,6 @@ html.webgl-tilt .widget {
 .di.open { padding: 10px 20px; }
 .di.open .di-more { max-width: 340px; opacity: 1; }
 .di-small { font-size: 11.5px; color: rgba(255, 255, 255, 0.55); font-weight: 500; }
-
-/* ================= new: ai view (mirrors games/apps) ================= */
-
-.ai-wrap {
-  border: 1px solid var(--border); border-radius: 16px;
-  overflow: hidden; background: var(--bg-elev);
-  box-shadow: 0 0 40px var(--glow);
-}
-#ai-frame { width: 100%; height: calc(100vh - 210px); border: none; display: block; }
-
-.ai-head {
-  display: flex; align-items: flex-end; justify-content: space-between;
-  gap: 14px; flex-wrap: wrap;
-}
-.ai-head .ghost-btn { flex: none; margin-bottom: 22px; }
-
-.ai-wrap:fullscreen {
-  border: none; border-radius: 0; background: var(--bg);
-  box-shadow: none;
-}
-.ai-wrap:fullscreen #ai-frame { height: 100vh; height: 100dvh; }
-
-/* ================= new: ai view fills the whole window except sidebar ================= */
-
-.view-ai { padding-top: 20px; padding-bottom: 0; }
-.view-ai .ai-head { margin-bottom: 0; }
-.view-ai .ai-head .ghost-btn { margin-bottom: 0; }
-.ai-wrap { height: calc(100vh - 120px); border-radius: 16px; }
-#ai-frame { height: 100%; }
-html.compact .ai-wrap { height: calc(100vh - 92px); }
-html.glass-mode .ai-wrap { border-radius: 22px; }
-
-/* AI immersive: keep the haze sidebar, hide the AI heading, chat fills the rest */
-body.ai-immerse .view-ai .view-head { display: none; }
-body.ai-immerse .ai-wrap {
-  height: calc(100vh - 40px);
-  border-radius: 0;
-  border: none;
-}
-body.ai-immerse #ai-frame { height: 100%; }
 
 /* full-bleed views (everything except AI): hide the heading text, fill to edges */
 body.fullbleed .sidebar ~ main .view-head { display: none; }
@@ -2083,13 +2033,11 @@ button.b-custom.active { color: var(--text); background: none; border: none; }
    haze browser shell — home (Games / Music / AI / Chat, no VM, no movies)
    ===================================================================== */
 
-:root { --rail-w: 216px; --rail-line: rgba(255, 255, 255, 0.05); }
+:root { --rail-line: rgba(255, 255, 255, 0.05); }
 
 /* ---------------- left rail ---------------- */
 
 .sidebar {
-  width: var(--rail-w);
-  flex: 0 0 var(--rail-w);
   padding: 14px 14px 8px;
   gap: 0;
   border-right: 1px solid var(--rail-line);
@@ -2378,7 +2326,7 @@ body.rail-collapsed .sidebar { display: none; }
   .app { flex-direction: row; }
   .sidebar {
     position: fixed; inset: 0 auto 0 0; z-index: 90;
-    width: 236px; transform: translateX(-100%);
+    transform: translateX(-100%);
     transition: transform 0.22s ease;
     box-shadow: 0 0 60px rgba(0, 0, 0, 0.6);
   }
@@ -2388,12 +2336,6 @@ body.rail-collapsed .sidebar { display: none; }
   .shell-right .b-online { display: none; }
   .shell-sync { display: none; }
 }
-
-/* the rail keeps its full width — icons-only mode would clip the dock and tabs */
-html.icons-sidebar .sidebar { width: var(--rail-w); }
-html.icons-sidebar .main { margin-left: 0; }
-html.icons-sidebar .side-nav .nav-item span { display: inline; }
-html.icons-sidebar .side-nav .nav-item { justify-content: flex-start; padding: 7px 9px; }
 
 /* ---- proxy chip in the chrome bar + settings card ---- */
 .shell-proxy {
@@ -2572,9 +2514,9 @@ html { --spot-x: 50%; --spot-y: 36%; }
   margin: 24px auto 0;
   align-self: center;
   text-align: left;
-  background: color-mix(in srgb, var(--panel) 82%, transparent);
-  backdrop-filter: blur(18px) saturate(1.16);
-  -webkit-backdrop-filter: blur(18px) saturate(1.16);
+  background: var(--panel);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 .view-home .home-clock-widget[hidden] { display: none; }
 
@@ -2873,9 +2815,9 @@ textarea, [contenteditable="true"] {
   --air-fill-strong: color-mix(in srgb, var(--text) 8%, transparent);
   --air-glass: color-mix(in srgb, var(--panel) 76%, transparent);
   --air-glass-strong: color-mix(in srgb, var(--panel) 90%, transparent);
-  --air-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px -16px rgba(0, 0, 0, 0.16);
-  --air-shadow: 0 1px 2px rgba(0, 0, 0, 0.035), 0 18px 44px -26px rgba(0, 0, 0, 0.24);
-  --air-shadow-float: 0 2px 6px rgba(0, 0, 0, 0.05), 0 30px 80px -28px rgba(0, 0, 0, 0.32);
+  --air-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --air-shadow: 0 10px 30px -18px rgba(0, 0, 0, 0.18);
+  --air-shadow-float: 0 16px 40px -20px rgba(0, 0, 0, 0.24);
 }
 
 body {
@@ -2926,18 +2868,8 @@ html {
   max-width: none;
   margin: 0;
   padding: 0;
-  background:
-    radial-gradient(38% 42% at 12% 4%, color-mix(in srgb, var(--accent) 13%, transparent), transparent 72%),
-    radial-gradient(36% 40% at 88% 6%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 72%),
-    var(--bg);
+  background: var(--bg);
   overflow-x: hidden;
-}
-html[data-theme="lumen"] .view.view-home {
-  background:
-    radial-gradient(38% 44% at 12% 2%, rgba(122, 181, 255, 0.30), transparent 72%),
-    radial-gradient(36% 42% at 88% 4%, rgba(198, 176, 255, 0.26), transparent 72%),
-    radial-gradient(46% 46% at 52% 104%, rgba(255, 204, 180, 0.30), transparent 74%),
-    #f5f5f7;
 }
 html.has-wallpaper .view.view-home { background: transparent; }
 
@@ -2950,7 +2882,8 @@ html.has-wallpaper .view.view-home { background: transparent; }
   justify-content: flex-start;
   padding: clamp(22px, 3.5vh, 40px) 24px 56px;
 }
-.view-home .home-stage > * { animation-duration: 0.65s; }
+.view-home .home-stage > *,
+.view-home .home-stage #sj-form { animation: none; }
 
 /* ---- clock pill ---- */
 
@@ -2962,20 +2895,17 @@ html.has-wallpaper .view.view-home { background: transparent; }
   gap: 6px;
   height: var(--hzh-clock-h);
   margin: 0;
-  padding: 0 10px;
-  border: 1px solid var(--air-line);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--panel) 62%, transparent);
-  backdrop-filter: blur(18px) saturate(1.4);
-  -webkit-backdrop-filter: blur(18px) saturate(1.4);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
 }
 .view-home .hero-clock-time {
   display: inline-flex;
   align-items: baseline;
   gap: 0.25em;
-  font-size: 0.6875rem;
-  font-weight: 600;
+  font-size: 0.75rem;
+  font-weight: 550;
   line-height: 1;
   letter-spacing: -0.005em;
   font-variant-numeric: tabular-nums;
@@ -2983,15 +2913,15 @@ html.has-wallpaper .view.view-home { background: transparent; }
   animation: none;
 }
 .view-home .hero-clock-period {
-  font-size: 0.6875rem;
-  font-weight: 600;
+  font-size: 0.75rem;
+  font-weight: 550;
   letter-spacing: 0.02em;
   color: var(--air-2);
 }
 .view-home .hero-clock-date {
   order: 0;
   margin: 0;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 450;
   line-height: 1;
   letter-spacing: -0.005em;
@@ -3039,18 +2969,14 @@ html.has-wallpaper .view.view-home { background: transparent; }
   height: var(--hzh-icon);
   display: grid;
   place-items: center;
-  border-radius: 13px;
-  background: linear-gradient(150deg, color-mix(in srgb, var(--accent) 58%, #ffffff) 0%, var(--accent) 52%, color-mix(in srgb, var(--accent) 76%, #000000) 100%);
-  box-shadow:
-    0 10px 22px -12px color-mix(in srgb, var(--accent) 62%, transparent),
-    0 1px 2px rgba(0, 0, 0, 0.08),
-    inset 0 1px 0 rgba(255, 255, 255, 0.42),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.12);
+  border-radius: 12px;
+  background: var(--text);
+  box-shadow: none;
 }
 .view-home .home-logo .home-logo-mark {
   width: 24px;
   height: 23px;
-  background: var(--accent-contrast);
+  background: var(--bg);
   opacity: 1;
 }
 .view-home .home-logo .logo-word {
@@ -3085,31 +3011,25 @@ html.has-wallpaper .view.view-home { background: transparent; }
   padding: 0 54px 0 42px;
   border: 1px solid var(--air-line);
   border-radius: 999px;
-  background: color-mix(in srgb, var(--panel) 88%, transparent);
+  background: var(--panel);
   color: var(--text);
   font-family: var(--air-font);
   font-size: 0.875rem;
   font-weight: 450;
   letter-spacing: -0.01em;
   text-align: left;
-  backdrop-filter: blur(24px) saturate(1.5);
-  -webkit-backdrop-filter: blur(24px) saturate(1.5);
-  box-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.04),
-    0 10px 26px -18px rgba(0, 0, 0, 0.28),
-    inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
 }
-html[data-theme="lumen"] .view-home .home-stage #sj-address { background: rgba(255, 255, 255, 0.86); }
 .view-home .home-stage #sj-address::placeholder { color: var(--air-3); }
 .view-home .home-stage #sj-address:hover { border-color: var(--air-line-strong); }
 .view-home .home-stage #sj-form:focus-within #sj-address,
 .view-home .home-stage #sj-address:focus {
-  border-color: color-mix(in srgb, var(--accent) 52%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
   background: var(--panel);
-  box-shadow:
-    0 0 0 3px color-mix(in srgb, var(--accent) 13%, transparent),
-    0 12px 30px -20px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 12%, transparent);
 }
 .view-home .home-stage .sj-ico {
   left: 16px;
@@ -3142,10 +3062,10 @@ html[data-theme="lumen"] .view-home .home-stage #sj-address { background: rgba(2
   padding: 5px;
   border: 1px solid var(--air-line);
   border-radius: 14px;
-  background: color-mix(in srgb, var(--panel) 94%, transparent);
+  background: var(--panel);
   box-shadow: var(--air-shadow-float);
-  backdrop-filter: blur(24px) saturate(1.4);
-  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 .view-home .sj-suggestlist button {
   padding: 8px 11px;
@@ -3192,32 +3112,18 @@ html[data-theme="lumen"] .view-home .home-stage #sj-address { background: rgba(2
   display: grid;
   place-items: center;
   border: 1px solid var(--air-line);
-  border-radius: 13px;
-  background: color-mix(in srgb, var(--panel) 74%, transparent);
+  border-radius: 12px;
+  background: var(--panel);
   color: var(--text);
-  box-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.04),
-    0 8px 18px -12px rgba(0, 0, 0, 0.22),
-    inset 0 1px 0 rgba(255, 255, 255, 0.45);
-  backdrop-filter: blur(18px) saturate(1.4);
-  -webkit-backdrop-filter: blur(18px) saturate(1.4);
-  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.2s ease;
+  box-shadow: none;
+  transition: border-color 0.18s ease, background-color 0.18s ease;
 }
-html[data-theme="lumen"] .view-home .hzb-quick-ico { background: rgba(255, 255, 255, 0.72); }
-.view-home .hzb-quick-ico svg { width: 21px; height: 21px; display: block; }
-.view-home .hzb-quick-btn:hover {
-  color: var(--text);
-  background: transparent;
-  border-color: transparent;
-}
+.view-home .hzb-quick-ico svg { width: 20px; height: 20px; display: block; }
+.view-home .hzb-quick-btn:hover { color: var(--text); }
 .view-home .hzb-quick-btn:hover .hzb-quick-ico {
-  transform: translateY(-3px);
   border-color: var(--air-line-strong);
-  box-shadow:
-    0 10px 20px -13px rgba(0, 0, 0, 0.28),
-    inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  background: var(--panel);
 }
-.view-home .hzb-quick-btn:active .hzb-quick-ico { transform: translateY(-1px) scale(0.97); }
 
 /* ---- quiet protection card ---- */
 
@@ -3227,17 +3133,10 @@ html[data-theme="lumen"] .view-home .hzb-quick-ico { background: rgba(255, 255, 
   margin: 16px auto 0;
   padding: 13px 18px 11px;
   border: 1px solid var(--air-line);
-  border-radius: 18px;
-  background: color-mix(in srgb, var(--panel) 68%, transparent);
-  backdrop-filter: blur(24px) saturate(1.5);
-  -webkit-backdrop-filter: blur(24px) saturate(1.5);
-  box-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.03),
-    0 12px 30px -22px rgba(0, 0, 0, 0.22),
-    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  border-radius: 16px;
+  background: var(--panel);
   text-align: left;
 }
-html[data-theme="lumen"] .view-home .hz-savings { background: rgba(255, 255, 255, 0.64); }
 .hz-savings-head {
   display: flex;
   align-items: baseline;
@@ -3298,18 +3197,6 @@ html[data-theme="lumen"] .view-home .hz-savings { background: rgba(255, 255, 255
   letter-spacing: -0.003em;
   white-space: nowrap;
 }
-.view-home .hz-savings-label::before {
-  content: "";
-  flex: none;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--air-3);
-}
-.view-home .hz-savings-item.is-trackers .hz-savings-label::before { background: #ff9f0a; }
-.view-home .hz-savings-item.is-ads .hz-savings-label::before { background: #ff453a; }
-.view-home .hz-savings-item.is-data .hz-savings-label::before { background: #0a84ff; }
-.view-home .hz-savings-item.is-time .hz-savings-label::before { background: #30d158; }
 .view-home .hz-savings-foot {
   display: flex;
   align-items: center;
@@ -3321,10 +3208,10 @@ html[data-theme="lumen"] .view-home .hz-savings { background: rgba(255, 255, 255
 }
 .view-home .hz-savings-mode,
 .view-home .hz-savings-reset {
-  height: 32px;
-  padding: 0 11px;
+  height: 28px;
+  padding: 0 10px;
   border: 1px solid var(--air-line);
-  border-radius: 999px;
+  border-radius: 8px;
   background: transparent;
   color: var(--air-2);
   font-family: var(--air-font);
@@ -3405,14 +3292,13 @@ html.has-wallpaper .view-home .hz-dash:not([data-open="1"]) {
 .view-home .hz-dash[data-open="1"] {
   padding: 12px;
   border: 1px solid var(--air-line);
-  border-radius: 18px;
-  background: color-mix(in srgb, var(--panel) 72%, transparent);
-  backdrop-filter: blur(24px) saturate(1.5);
-  -webkit-backdrop-filter: blur(24px) saturate(1.5);
-  box-shadow: var(--air-shadow);
+  border-radius: 16px;
+  background: var(--panel);
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   text-align: left;
 }
-html[data-theme="lumen"] .view-home .hz-dash[data-open="1"] { background: rgba(255, 255, 255, 0.72); }
 .view-home .hz-dash[data-open="1"] .hz-dash-toggle { margin-bottom: 6px; }
 .view-home .hz-dash[data-open="1"] .hz-dash-toggle::after { transform: rotate(180deg); }
 .view-home .hz-dash[data-open="1"] .hz-dash-kicker { display: none; }
@@ -3557,6 +3443,7 @@ html[data-theme="lumen"] .view-home .hz-dash[data-open="1"] { background: rgba(2
 .ghost-btn:hover, .upload-btn:hover {
   border-color: var(--air-line-strong);
   background: var(--panel);
+  transform: none;
 }
 .ghost-btn:active, .upload-btn:active { transform: scale(0.98); }
 
@@ -3606,9 +3493,9 @@ input[type="range"] { accent-color: var(--accent); }
   gap: 16px;
   padding: 16px clamp(20px, 3vw, 36px);
   border-bottom: 1px solid var(--air-line);
-  background: color-mix(in srgb, var(--bg) 84%, transparent);
-  backdrop-filter: blur(24px) saturate(1.5);
-  -webkit-backdrop-filter: blur(24px) saturate(1.5);
+  background: var(--bg);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 .nxm-brand { min-width: 140px; }
 .nxm-brand-tx b { font-size: 1.125rem; font-weight: 650; letter-spacing: -0.035em; }
@@ -3621,7 +3508,7 @@ input[type="range"] { accent-color: var(--accent); }
   border-radius: 999px;
   background: var(--air-fill);
 }
-.nxm-search:focus-within { border-color: color-mix(in srgb, var(--accent) 50%, transparent); background: var(--panel); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 10%, transparent); }
+.nxm-search:focus-within { border-color: color-mix(in srgb, var(--accent) 50%, transparent); background: var(--panel); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 12%, transparent); }
 .nxm-search input { color: var(--text); font-size: 0.875rem; }
 .nxm-search kbd { padding: 2px 7px; border: 0; background: transparent; color: var(--air-3); font-family: var(--air-font); font-size: 0.6875rem; }
 .nxm-link { color: var(--air-accent-text); font-size: 0.8125rem; font-weight: 500; }
@@ -3646,10 +3533,10 @@ input[type="range"] { accent-color: var(--accent); }
   font-weight: 500;
 }
 .nxm-nav:hover { background: var(--air-fill); color: var(--text); }
-.nxm-nav.on { border-color: var(--air-line); background: var(--panel); color: var(--text); font-weight: 500; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.045); }
+.nxm-nav.on { background: var(--panel); color: var(--text); font-weight: 500; }
 .nxm-main h2 { margin: 2px 0 14px; color: var(--text); font-size: 1.875rem; font-weight: 650; letter-spacing: -0.04em; line-height: 1.1; }
 .nxm-sec, .nxm-sec-row .nxm-sec { margin: 24px 0 12px; color: var(--text); font-size: 1.0625rem; font-weight: 600; letter-spacing: -0.02em; }
-.nxm-panel { padding: 16px; border: 1px solid var(--air-line); border-radius: 18px; background: color-mix(in srgb, var(--panel) 80%, transparent); }
+.nxm-panel { padding: 16px; border: 1px solid var(--air-line); border-radius: 18px; background: var(--panel); }
 .nxm-panel-head { margin-bottom: 8px; color: var(--text); font-size: 0.875rem; font-weight: 600; }
 .nxm-panel .muted { color: var(--air-2); font-size: 0.8125rem; }
 .nxm-pill { padding: 1px 8px; border: 0; background: var(--air-fill); color: var(--air-2); font-size: 0.6875rem; }
@@ -3657,19 +3544,24 @@ input[type="range"] { accent-color: var(--accent); }
 .nxm-pl { padding: 7px 8px; border-radius: 8px; color: var(--air-2); font-size: 0.8125rem; }
 .nxm-pl:hover { background: var(--air-fill); color: var(--text); }
 .music-cats { gap: 6px; }
-.music-cat { height: 32px; padding: 0 14px; border: 1px solid var(--air-line); background: transparent; color: var(--air-2); font-size: 0.8125rem; }
+.music-cat { height: 32px; padding: 0 14px; border: 1px solid var(--air-line); background: transparent; color: var(--air-2); font-size: 0.8125rem; backdrop-filter: none; -webkit-backdrop-filter: none; transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease; }
 .music-cat:hover { color: var(--text); border-color: var(--air-line-strong); transform: none; }
 .music-cat.active { border-color: var(--text); background: var(--text); color: var(--bg); font-weight: 500; }
 .music-grid { gap: 16px; }
-.music-card { border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.music-card { border: 0; border-radius: 0; background: transparent; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.music-card:hover, .music-card:active { transform: none; }
+.music-card:hover .music-card-cover img { transform: none; filter: saturate(0.92); }
 .music-card-cover { border-radius: 14px; }
+.music-star { background: var(--panel); border-color: var(--air-line); color: var(--air-2); backdrop-filter: none; -webkit-backdrop-filter: none; transition: color 0.15s ease, border-color 0.15s ease; }
+.music-star:hover { transform: none; color: var(--text); border-color: var(--air-line-strong); }
+.music-star.active { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 40%, transparent); }
 .music-card-title { padding: 10px 2px 2px; color: var(--text); font-size: 0.875rem; font-weight: 550; }
 .music-card-sub { padding: 0 2px 4px; color: var(--air-2); font-size: 0.75rem; }
 .music-card-note { padding: 0 2px 8px; color: var(--air-3); font-size: 0.6875rem; }
-.music-track { padding: 9px 12px; border: 1px solid var(--air-line); border-radius: 14px; background: color-mix(in srgb, var(--panel) 80%, transparent); }
+.music-track { padding: 9px 12px; border: 1px solid var(--air-line); border-radius: 14px; background: var(--panel); }
 .music-track:hover { border-color: var(--air-line-strong); transform: none; }
 .music-track img { border-radius: 10px; }
-.music-player { border: 1px solid var(--air-line); border-radius: 18px; background: color-mix(in srgb, var(--panel) 80%, transparent); box-shadow: none; }
+.music-player { border: 1px solid var(--air-line); border-radius: 18px; background: var(--panel); box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
 
 
 /* ---- Chat ---- */
@@ -3678,11 +3570,10 @@ input[type="range"] { accent-color: var(--accent); }
   max-width: 460px;
   margin: 28px auto 0;
   border: 1px solid var(--air-line);
-  border-radius: 24px;
-  background: color-mix(in srgb, var(--panel) 82%, transparent);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  box-shadow: var(--air-shadow);
+  border-radius: 20px;
+  background: var(--panel);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 .chat-auth form { gap: 14px; padding: 28px; }
 .chat-auth h3 { margin-top: 2px; font-size: 1.25rem; font-weight: 650; letter-spacing: -0.025em; }
@@ -3696,17 +3587,16 @@ input[type="range"] { accent-color: var(--accent); }
   color: var(--text);
   font-size: 0.875rem;
 }
-.chat-auth input:focus { border-color: color-mix(in srgb, var(--accent) 55%, transparent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 10%, transparent); }
+.chat-auth input:focus { border-color: color-mix(in srgb, var(--accent) 55%, transparent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 12%, transparent); }
 .chat-auth-actions { gap: 8px; }
 .chat-room {
   height: calc(100vh - var(--hzb-h) - 190px);
   min-height: 440px;
   border: 1px solid var(--air-line);
-  border-radius: 24px;
-  background: color-mix(in srgb, var(--panel) 78%, transparent);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  box-shadow: var(--air-shadow);
+  border-radius: 20px;
+  background: var(--panel);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 .chat-room-head { padding: 14px 18px; border-bottom: 1px solid var(--air-line); }
 .chat-you { color: var(--air-2); font-size: 0.8125rem; }
@@ -3717,18 +3607,18 @@ input[type="range"] { accent-color: var(--accent); }
 .chat-msg-text { font-size: 0.875rem; line-height: 1.45; }
 .chat-compose { gap: 10px; padding: 14px 16px; border-top: 1px solid var(--air-line); }
 .chat-compose input { height: 42px; padding: 0 16px; border: 1px solid transparent; border-radius: 999px; background: var(--air-fill); color: var(--text); font-size: 0.875rem; }
-.chat-compose input:focus { border-color: color-mix(in srgb, var(--accent) 50%, transparent); background: var(--panel); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 10%, transparent); }
+.chat-compose input:focus { border-color: color-mix(in srgb, var(--accent) 50%, transparent); background: var(--panel); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 12%, transparent); }
 
 
-.palette-overlay { background: rgba(0, 0, 0, 0.24); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); padding-top: 16vh; }
+.palette-overlay { background: rgba(0, 0, 0, 0.28); padding-top: 16vh; backdrop-filter: none; -webkit-backdrop-filter: none; }
 .palette {
   width: min(560px, 92vw);
   border: 1px solid var(--air-line);
-  border-radius: 22px;
-  background: color-mix(in srgb, var(--panel) 94%, transparent);
-  backdrop-filter: blur(28px) saturate(1.6);
-  -webkit-backdrop-filter: blur(28px) saturate(1.6);
+  border-radius: 18px;
+  background: var(--panel);
   box-shadow: var(--air-shadow-float);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   overflow: hidden;
 }
 .palette input {
@@ -4468,36 +4358,32 @@ html[data-theme="haze"] .hz-boot-ok { color: #1f7a4d; }
   bottom: max(18px, env(safe-area-inset-bottom));
   gap: 2px;
   max-width: calc(100vw - 20px);
-  padding: 6px;
+  padding: 5px;
   border: 1px solid var(--air-line);
-  border-radius: 22px;
-  background: color-mix(in srgb, var(--panel) 72%, transparent);
-  backdrop-filter: blur(28px) saturate(1.8);
-  -webkit-backdrop-filter: blur(28px) saturate(1.8);
-  box-shadow:
-    0 18px 42px -20px rgba(0, 0, 0, 0.32),
-    0 2px 6px rgba(0, 0, 0, 0.04),
-    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  border-radius: 18px;
+  background: var(--panel);
+  box-shadow: 0 10px 28px -18px rgba(0, 0, 0, 0.2);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
-html[data-theme="lumen"] .hz-dock { background: rgba(255, 255, 255, 0.74); }
 #hz-dock-start { display: none; }
 
 .hz-dock-app {
-  width: 38px;
-  height: 38px;
-  border-radius: 12px;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
   color: var(--air-2);
-  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.16s ease, color 0.16s ease;
+  transition: background-color 0.16s ease, color 0.16s ease;
 }
 .hz-dock-app svg { width: 18px; height: 18px; }
 .hz-dock-glyph { font-family: var(--air-font); font-size: 0.9rem; font-weight: 500; }
 .hz-dock-app:hover {
-  transform: translateY(-3px);
   background: var(--air-fill);
   border-color: transparent;
   color: var(--text);
+  transform: none;
 }
-.hz-dock-app:active { transform: translateY(-1px) scale(0.97); }
+.hz-dock-app:active { transform: none; }
 .hz-dock-app.active {
   background: var(--air-fill-strong);
   border-color: transparent;
@@ -4527,12 +4413,12 @@ html[data-theme="lumen"] .hz-dock { background: rgba(255, 255, 255, 0.74); }
 }
 .hz-dock-sep { height: 20px; margin: 0 4px; background: var(--air-line); }
 
-.hz-sheet { background: rgba(0, 0, 0, 0.28); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+.hz-sheet { background: rgba(0, 0, 0, 0.28); backdrop-filter: none; -webkit-backdrop-filter: none; }
 .hz-sheet-card {
   width: min(680px, 100%);
   padding: 26px;
   border: 1px solid var(--air-line);
-  border-radius: 26px;
+  border-radius: 20px;
   background: var(--panel);
   box-shadow: var(--air-shadow-float);
 }
@@ -4969,8 +4855,7 @@ body.hzb-browsing .app { display: none !important; }
   min-height: calc(100vh - var(--hzb-h));
 }
 
-body.fullbleed .games-wrap,
-body.fullbleed .ai-wrap {
+body.fullbleed .games-wrap {
   height: calc(100vh - var(--hzb-h) - 16px) !important;
 }
 
@@ -4989,8 +4874,7 @@ body.fullbleed .view-terminal { min-height: calc(100vh - var(--hzb-h)); }
   .hzb-ic-btn#hzb-theme { display: none; }
   .hzb-nav button#hzb-fwd { display: none; }
   .hzb-meta { display: none; }
-  body.fullbleed .games-wrap,
-  body.fullbleed .ai-wrap { height: calc(100vh - var(--hzb-h) - 10px) !important; }
+  body.fullbleed .games-wrap { height: calc(100vh - var(--hzb-h) - 10px) !important; }
   .view-terminal .hz-term { height: calc(100vh - var(--hzb-h) - 10px); }
 }
 
@@ -5706,13 +5590,11 @@ html.hz-no-newtab-motion .hzb-tab.is-opening { animation: none !important; }
   padding: 4px 10px 5px;
   gap: 3px;
   border-bottom: 1px solid var(--air-line);
-  background: color-mix(in srgb, var(--bg) 82%, transparent);
-  backdrop-filter: blur(26px) saturate(1.8);
-  -webkit-backdrop-filter: blur(26px) saturate(1.8);
+  background: var(--bg);
   box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
-html[data-theme="lumen"] .hzb-chrome { background: rgba(255, 255, 255, 0.82); }
-html[data-theme="cinema"] .hzb-chrome { background: color-mix(in srgb, var(--bg) 84%, transparent); }
 
 .hzb-tabs-row { height: 27px; gap: 4px; }
 .hzb-toolbar { height: 30px; gap: 5px; }
@@ -5749,7 +5631,6 @@ html[data-theme="cinema"] .hzb-chrome { background: color-mix(in srgb, var(--bg)
   background: var(--panel);
   border-color: var(--air-line);
   color: var(--text);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 4px 12px -8px rgba(0, 0, 0, 0.18);
 }
 .hzb-tab-icon {
   width: 14px;
@@ -5809,20 +5690,20 @@ html[data-theme="cinema"] .hzb-chrome { background: color-mix(in srgb, var(--bg)
   margin: 0 auto;
   gap: 6px;
   padding: 0 4px 0 12px;
-  border: 1px solid transparent;
+  border: 1px solid var(--air-line);
   border-radius: 999px;
-  background: var(--air-fill);
+  background: var(--panel);
   box-shadow: none;
   transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
 }
 .hzb-address:hover {
-  border-color: transparent;
-  background: var(--air-fill-strong);
+  border-color: var(--air-line-strong);
+  background: var(--panel);
 }
 .hzb-address:focus-within {
   border-color: color-mix(in srgb, var(--accent) 55%, transparent);
   background: var(--panel);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 13%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 12%, transparent);
 }
 .hzb-address > svg { display: none; }
 .hzb-address input {
@@ -5885,13 +5766,13 @@ html[data-theme="cinema"] .hzb-chrome { background: color-mix(in srgb, var(--bg)
   padding: 0 12px 0 16px;
   border: 1px solid var(--air-line);
   border-radius: 999px;
-  background: color-mix(in srgb, var(--panel) 80%, transparent);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+  background: var(--panel);
+  box-shadow: none;
 }
 .apps-search:focus-within {
   border-color: color-mix(in srgb, var(--accent) 55%, transparent);
   background: var(--panel);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 11%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 12%, transparent);
 }
 .apps-search svg { width: 17px; height: 17px; color: var(--air-3); }
 .apps-search input { font-size: 0.875rem; }
@@ -5923,7 +5804,6 @@ html[data-theme="cinema"] .hzb-chrome { background: color-mix(in srgb, var(--bg)
 .apps-filter.active {
   background: var(--panel);
   color: var(--text);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 2px 8px -2px rgba(0, 0, 0, 0.08);
 }
 
 .apps-shelf { margin-bottom: 26px; }
@@ -5973,26 +5853,20 @@ html[data-theme="cinema"] .hzb-chrome { background: color-mix(in srgb, var(--bg)
 
 .haze-app {
   border: 1px solid var(--air-line);
-  border-radius: 20px;
-  background: color-mix(in srgb, var(--panel) 76%, transparent);
-  backdrop-filter: blur(16px) saturate(1.3);
-  -webkit-backdrop-filter: blur(16px) saturate(1.3);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.025), 0 10px 26px -22px rgba(0, 0, 0, 0.25);
-  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+  border-radius: 16px;
+  background: var(--panel);
+  transition: border-color 0.18s ease;
 }
 .haze-app::before { display: none; }
-.haze-app:hover {
-  transform: translateY(-2px);
-  border-color: var(--air-line-strong);
-  box-shadow: 0 16px 34px -22px rgba(0, 0, 0, 0.28);
-}
-.haze-app:active { transform: translateY(-1px) scale(0.99); }
-.haze-app.is-pinned { border-color: color-mix(in srgb, var(--accent) 28%, var(--air-line)); }
+.haze-app:hover { border-color: var(--air-line-strong); transform: none; }
+.haze-app:active { transform: none; }
+.haze-app:hover .haze-app-go { transform: none; }
+.haze-app.is-pinned { border-color: var(--air-line-strong); }
 .haze-app-open { align-items: center; gap: 14px; padding: 16px 44px 16px 16px; }
 .haze-app-icon {
   width: 48px;
   height: 48px;
-  border: 1px solid rgba(0, 0, 0, 0.04);
+  border: 0;
   border-radius: 14px;
   background: var(--tone-bg, #f0f0f3);
   color: var(--tone-fg, #48484f);
@@ -6000,7 +5874,7 @@ html[data-theme="cinema"] .hzb-chrome { background: color-mix(in srgb, var(--bg)
   font-size: 1.15rem;
   font-weight: 650;
   letter-spacing: -0.03em;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 1px 2px rgba(0, 0, 0, 0.04);
+  box-shadow: none;
 }
 .tone-violet { --tone-bg: #efeaff; --tone-fg: #6b45d9; background: var(--tone-bg); color: var(--tone-fg); }
 .tone-rose { --tone-bg: #ffeaf0; --tone-fg: #d03567; background: var(--tone-bg); color: var(--tone-fg); }
@@ -6039,16 +5913,16 @@ html[data-theme="cinema"] .hzb-chrome { background: color-mix(in srgb, var(--bg)
 
 /* ---- Games + AI frames ---- */
 
-.view.view-games, .view.view-ai {
+.view.view-games {
   max-width: 1220px;
   margin: 0 auto;
   padding: 38px clamp(22px, 4vw, 56px) 112px;
 }
-.games-wrap, .ai-wrap {
+.games-wrap {
   border: 1px solid var(--air-line);
-  border-radius: 24px;
+  border-radius: 18px;
   background: var(--panel);
-  box-shadow: var(--air-shadow);
+  box-shadow: none;
 }
 .games-head h2, .ai-head h2 { margin-bottom: 8px; font-size: clamp(2rem, 3.6vw, 2.65rem); font-weight: 650; letter-spacing: -0.045em; line-height: 1.05; }
 
@@ -6063,10 +5937,10 @@ html[data-theme="cinema"] .hzb-chrome { background: color-mix(in srgb, var(--bg)
   padding: 0 4px 0 12px;
   border: 1px solid var(--air-line);
   border-radius: 999px;
-  background: color-mix(in srgb, var(--panel) 94%, transparent);
-  backdrop-filter: blur(24px) saturate(1.5);
-  -webkit-backdrop-filter: blur(24px) saturate(1.5);
-  box-shadow: var(--air-shadow-sm);
+  background: var(--panel);
+  box-shadow: var(--air-shadow);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 .hzb-find input {
   width: 180px;
@@ -6102,12 +5976,12 @@ html[data-theme="cinema"] .hzb-chrome { background: color-mix(in srgb, var(--bg)
 .hzb-cloak-menu,
 .hz-page-menu {
   border: 1px solid var(--air-line);
-  background: color-mix(in srgb, var(--panel) 92%, transparent);
-  backdrop-filter: blur(28px) saturate(1.6);
-  -webkit-backdrop-filter: blur(28px) saturate(1.6);
+  background: var(--panel);
   box-shadow: var(--air-shadow-float);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
-.hzb-cloak-menu { border-radius: 22px; padding: 16px; }
+.hzb-cloak-menu { border-radius: 18px; padding: 16px; }
 .hzb-cloak-head b { font-size: 0.9375rem; font-weight: 600; }
 .hzb-cloak-head small { font-size: 0.75rem; color: var(--air-2); }
 .hzb-cloak-live { border-color: var(--air-line); font-family: var(--air-font); font-size: 0.625rem; font-weight: 500; letter-spacing: 0; text-transform: none; }
@@ -6798,12 +6672,12 @@ html[data-theme="cinema"] .hzb-chrome { background: color-mix(in srgb, var(--bg)
 
 /* ---- account ---- */
 
-.hz-account-backdrop { background: rgba(0, 0, 0, 0.3); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+.hz-account-backdrop { background: rgba(0, 0, 0, 0.3); backdrop-filter: none; -webkit-backdrop-filter: none; }
 .hz-account-panel {
   width: min(430px, 100%);
   padding: 30px;
   border: 1px solid var(--air-line);
-  border-radius: 26px;
+  border-radius: 20px;
   background: var(--panel);
   color: var(--text);
   box-shadow: var(--air-shadow-float);
@@ -6832,7 +6706,7 @@ html[data-theme="cinema"] .hzb-chrome { background: color-mix(in srgb, var(--bg)
 .hz-auth-or::before, .hz-auth-or::after { background: var(--air-line); }
 .hz-auth-field { margin-bottom: 10px; color: var(--air-2); font-size: 0.75rem; letter-spacing: 0; }
 .hz-auth-field input { min-height: 44px; padding: 0 14px; border: 1px solid var(--air-line); border-radius: 12px; background: var(--air-fill); color: var(--text); font-size: 0.875rem; }
-.hz-auth-field input:focus { border-color: color-mix(in srgb, var(--accent) 55%, transparent); background: var(--panel); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 10%, transparent); }
+.hz-auth-field input:focus { border-color: color-mix(in srgb, var(--accent) 55%, transparent); background: var(--panel); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 12%, transparent); }
 .hz-auth-continue { min-height: 44px; border-radius: 999px; background: var(--accent); color: var(--accent-contrast); font-size: 0.875rem; font-weight: 600; }
 .hz-auth-switch { margin-top: 14px; color: var(--air-accent-text); font-size: 0.8125rem; font-weight: 500; }
 .hz-account-note { color: var(--air-3); font-size: 0.75rem; line-height: 1.5; }
@@ -7893,7 +7767,7 @@ html[data-theme="cinema"] .hzb-chrome { background: color-mix(in srgb, var(--bg)
 
 /* ---- Why Haze ---- */
 
-.hz-why-backdrop { background: rgba(0, 0, 0, 0.3); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+.hz-why-backdrop { background: rgba(0, 0, 0, 0.3); backdrop-filter: none; -webkit-backdrop-filter: none; }
 .hz-why {
   width: min(940px, 100%);
   max-height: calc(100dvh - 32px);
@@ -7917,8 +7791,8 @@ html[data-theme="cinema"] .hzb-chrome { background: color-mix(in srgb, var(--bg)
 .hz-why-stat { gap: 5px; padding: 6px 11px; border: 1px solid var(--air-line); border-radius: 999px; background: var(--air-fill); color: var(--air-2); font-family: var(--air-font); font-size: 0.75rem; }
 .hz-why-stat b { color: var(--text); font-size: 0.75rem; font-weight: 600; }
 .hz-why-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
-.hz-why-card { min-height: 0; padding: 12px; border: 1px solid transparent; border-radius: 16px; background: color-mix(in srgb, var(--text) 3.5%, transparent); transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease; }
-.hz-why-card:hover { border-color: var(--air-line); background: var(--air-fill); transform: translateY(-2px); }
+.hz-why-card { min-height: 0; padding: 12px; border: 1px solid transparent; border-radius: 16px; background: color-mix(in srgb, var(--text) 3.5%, transparent); transition: background-color 0.18s ease, border-color 0.18s ease; }
+.hz-why-card:hover { border-color: var(--air-line); background: var(--air-fill); }
 .hz-why-card .ic { display: grid; place-items: center; width: 24px; height: 24px; margin-bottom: 7px; border-radius: 8px; background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--air-accent-text); font-family: var(--air-font); font-size: 0.72rem; line-height: 1; }
 .hz-why-card strong { font-size: 0.8125rem; font-weight: 600; letter-spacing: -0.01em; }
 .hz-why-card span { margin-top: 3px; color: var(--air-2); font-size: 0.75rem; line-height: 1.4; }
@@ -7939,14 +7813,22 @@ html[data-theme="cinema"] .hzb-chrome { background: color-mix(in srgb, var(--bg)
   right: 14px;
   width: min(392px, calc(100vw - 28px));
   border: 1px solid var(--air-line);
-  border-radius: 24px;
-  background: color-mix(in srgb, var(--panel) 94%, transparent);
-  backdrop-filter: blur(28px) saturate(1.6);
-  -webkit-backdrop-filter: blur(28px) saturate(1.6);
+  border-radius: 18px;
+  background: var(--panel);
   box-shadow: var(--air-shadow-float);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
-.hz-cp-head { padding: 15px 16px 13px; border-bottom: 1px solid var(--air-line); }
-.hz-cp-orb { width: 30px; height: 30px; border-radius: 10px; background: linear-gradient(150deg, color-mix(in srgb, var(--accent) 60%, #fff), var(--accent)); box-shadow: none; }
+.hz-cp-head {
+  padding: 14px 16px 12px;
+  border-bottom: 1px solid var(--air-line);
+  background: var(--panel);
+}
+.hz-cp-title { padding: 4px 2px; background: none; box-shadow: none; }
+.hz-cp-title strong { color: var(--text); font-weight: 600; }
+.hz-cp-head .hz-cp-mini { color: var(--air-2); }
+.hz-cp-head .hz-cp-mini:hover { background: var(--air-fill); color: var(--text); }
+.hz-cp-orb { width: 30px; height: 30px; border-radius: 10px; background: var(--accent); box-shadow: none; }
 .hz-cp-title { font-size: 0.875rem; font-weight: 600; }
 .hz-cp-mini { width: 30px; height: 30px; border-radius: 9px; color: var(--air-2); font-size: 0.95rem; }
 .hz-cp-mini:hover { border-color: transparent; background: var(--air-fill); color: var(--text); }
@@ -7973,7 +7855,7 @@ html[data-theme="cinema"] .hzb-chrome { background: color-mix(in srgb, var(--bg)
 .hz-cp-sugg:hover { color: var(--text); border-color: var(--air-line-strong); }
 .hz-cp-composer { padding: 0 14px 13px; }
 .hz-cp-input-wrap { border: 1px solid var(--air-line); border-radius: 16px; background: var(--air-fill); padding: 8px 8px 8px 12px; }
-.hz-cp-input-wrap:focus-within { border-color: color-mix(in srgb, var(--accent) 50%, transparent); background: var(--panel); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 9%, transparent); }
+.hz-cp-input-wrap:focus-within { border-color: color-mix(in srgb, var(--accent) 50%, transparent); background: var(--panel); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 11%, transparent); }
 .hz-cp-input { font-size: 0.8125rem; }
 .hz-cp-send { width: 30px; height: 30px; border: 0; border-radius: 50%; background: var(--accent); color: var(--accent-contrast); font-size: 0.8rem; }
 .hz-cp-send:hover { background: color-mix(in srgb, var(--accent) 88%, #ffffff); }
@@ -8792,7 +8674,7 @@ body.mv-open { overflow: hidden; }
   border-color: transparent;
   background: var(--panel);
   color: var(--text);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+  box-shadow: none;
 }
 .mv-tab span { margin-left: 4px; padding: 1px 6px; background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--air-accent-text); font-size: 0.6875rem; }
 .mv-tools { margin-top: 16px; }
@@ -8800,38 +8682,40 @@ body.mv-open { overflow: hidden; }
 .mv-sort:hover { color: var(--text); border-color: var(--air-line-strong); }
 .mv-sort.is-active { color: var(--text); border-color: var(--air-line-strong); background: var(--panel); }
 .mv-grid { gap: 22px 16px; margin-top: 22px; }
+.mv-card { transition: none; }
 .mv-poster {
   border: 1px solid var(--air-line);
   border-radius: 14px;
-  background: linear-gradient(160deg, #eef0f4, #e2e5eb);
-  box-shadow: 0 10px 24px -16px rgba(0, 0, 0, 0.32);
+  background: var(--air-fill);
+  box-shadow: none;
 }
 .mv-card:hover .mv-poster, .mv-card:focus-visible .mv-poster {
   border-color: var(--air-line-strong);
-  box-shadow: 0 18px 34px -18px rgba(0, 0, 0, 0.38);
+  box-shadow: none;
+  transform: none;
 }
 .mv-card-title { color: var(--text); font-size: 0.8125rem; font-weight: 550; line-height: 1.35; }
 .mv-card-year { color: var(--air-3); font-size: 0.75rem; letter-spacing: 0; }
-.mv-badge { padding: 3px 8px; background: rgba(29, 29, 31, 0.72); color: #fff; font-size: 0.625rem; font-weight: 500; letter-spacing: 0; text-transform: none; }
-.mv-rate { padding: 3px 8px; background: rgba(29, 29, 31, 0.76); color: #fff; font-size: 0.6875rem; }
+.mv-badge { padding: 3px 8px; background: rgba(29, 29, 31, 0.72); color: #fff; font-size: 0.625rem; font-weight: 500; letter-spacing: 0; text-transform: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.mv-rate { padding: 3px 8px; background: rgba(29, 29, 31, 0.76); color: #fff; font-size: 0.6875rem; backdrop-filter: none; -webkit-backdrop-filter: none; }
 .mv-fallback { color: var(--air-2); font-size: 0.8125rem; letter-spacing: 0; }
-.mv-remove { background: rgba(29, 29, 31, 0.72); color: #fff; }
+.mv-remove { background: rgba(29, 29, 31, 0.72); color: #fff; backdrop-filter: none; -webkit-backdrop-filter: none; }
 .mv-remove:hover { background: #d70015; }
 .mv-more { height: 38px; padding: 0 20px; border: 1px solid var(--air-line); border-radius: 999px; background: var(--panel); color: var(--text); font-size: 0.8125rem; font-weight: 500; }
 .mv-more:hover { border-color: var(--air-line-strong); background: var(--air-fill); }
 .mv-credit { margin-top: 44px; padding-top: 18px; border-top: 1px solid var(--air-line); color: var(--air-3); font-size: 0.75rem; line-height: 1.6; }
 .mv-status { color: var(--air-2); font-size: 0.8125rem; }
-.mv-empty { border: 1px solid var(--air-line); border-radius: 20px; background: color-mix(in srgb, var(--panel) 60%, transparent); color: var(--air-2); font-size: 0.875rem; }
+.mv-empty { border: 1px solid var(--air-line); border-radius: 20px; background: var(--panel); color: var(--air-2); font-size: 0.875rem; }
 
-.mv-modal-scrim { background: rgba(0, 0, 0, 0.35); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+.mv-modal-scrim { background: rgba(0, 0, 0, 0.35); backdrop-filter: none; -webkit-backdrop-filter: none; }
 .mv-sheet {
   border: 1px solid var(--air-line);
-  border-radius: 24px;
+  border-radius: 20px;
   background: var(--panel);
   box-shadow: var(--air-shadow-float);
 }
 .mv-sheet-body { padding: 26px; }
-.mv-x { border: 1px solid rgba(255, 255, 255, 0.22); background: rgba(29, 29, 31, 0.55); color: #fff; backdrop-filter: blur(10px); }
+.mv-x { border: 1px solid rgba(255, 255, 255, 0.22); background: rgba(29, 29, 31, 0.72); color: #fff; }
 .mv-x:hover { border-color: rgba(255, 255, 255, 0.42); }
 .mv-actions .is-play { background: var(--accent); color: var(--accent-contrast); }
 .mv-actions .is-play:hover { background: color-mix(in srgb, var(--accent) 88%, #ffffff); }
@@ -9254,7 +9138,6 @@ html[data-theme="glass"] .hz-cc-toggle.on i::after { background: #101014; }
 
 .hz-desk-icons {
   position: fixed;
-  left: calc(var(--side-w, 250px) + 22px);
   top: 106px;
   z-index: 4;
   display: none;
@@ -10262,7 +10145,7 @@ body.lab-open {
 .lab-search:focus-within {
   border-color: color-mix(in srgb, var(--accent) 55%, transparent);
   background: var(--panel);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 11%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 12%, transparent);
 }
 .lab-search svg { width: 17px; height: 17px; color: var(--air-3); }
 .lab-search input { font-size: 0.875rem; }
@@ -10273,15 +10156,14 @@ body.lab-open {
   gap: 10px;
   padding: 18px;
   border: 1px solid var(--air-line);
-  border-radius: 20px;
-  background: color-mix(in srgb, var(--panel) 78%, transparent);
-  backdrop-filter: blur(16px) saturate(1.25);
-  -webkit-backdrop-filter: blur(16px) saturate(1.25);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.025), 0 10px 26px -24px rgba(0, 0, 0, 0.25);
-  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+  border-radius: 16px;
+  background: var(--panel);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  transition: border-color 0.18s ease;
 }
 .lab-card::before { display: none; }
-.lab-card:hover { transform: translateY(-2px); border-color: var(--air-line-strong); box-shadow: 0 16px 32px -24px rgba(0, 0, 0, 0.28); }
+.lab-card:hover { border-color: var(--air-line-strong); transform: none; }
 .lab-card-top { gap: 11px; }
 .lab-ico {
   width: 36px;
@@ -10304,9 +10186,9 @@ body.lab-open {
 .view-lab [data-cat="code"] { --lab-tone: #6b45d9; }
 .view-lab [data-cat="time"] { --lab-tone: #d03567; }
 .view-lab [data-cat="system"] { --lab-tone: #0b7f8a; }
-.lab-empty { padding: 50px 20px; border: 1px solid var(--air-line); border-radius: 20px; background: color-mix(in srgb, var(--panel) 55%, transparent); color: var(--air-2); font-size: 0.875rem; }
+.lab-empty { padding: 50px 20px; border: 1px solid var(--air-line); border-radius: 20px; background: var(--panel); color: var(--air-2); font-size: 0.875rem; }
 
-.lab-scrim { background: rgba(0, 0, 0, 0.28); backdrop-filter: blur(8px); }
+.lab-scrim { background: rgba(0, 0, 0, 0.28); backdrop-filter: none; -webkit-backdrop-filter: none; }
 .lab-drawer {
   border-left: 1px solid var(--air-line);
   background: var(--panel);
@@ -10330,9 +10212,320 @@ body.lab-open {
 }
 .lab-input:focus, .lab-area:focus, .lab-select:focus {
   border-color: color-mix(in srgb, var(--accent) 55%, transparent);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 10%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 12%, transparent);
 }
 
+
+</style>
+  <style data-inlined="inspect.css">
+/* ==========================================================================
+   Haze — Inspect element panel (developer view)
+   ========================================================================== */
+
+.hz-inspect {
+  position: fixed;
+  top: 86px;
+  right: 14px;
+  bottom: 96px;
+  z-index: 9500;
+  width: min(460px, calc(100vw - 24px));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--border, rgba(128, 128, 128, 0.25));
+  border-radius: 16px;
+  background: var(--bg-elev, #141416);
+  color: var(--text, #f0f0f2);
+  box-shadow: 0 22px 60px -20px rgba(0, 0, 0, 0.55);
+  font-family: var(--hz-mono, ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace);
+  font-size: 0.72rem;
+}
+.hz-inspect[hidden] { display: none !important; }
+
+.hz-inspect-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border, rgba(128, 128, 128, 0.2));
+  background: color-mix(in srgb, var(--text, #fff) 4%, transparent);
+}
+.hz-inspect-head b { font-size: 0.78rem; letter-spacing: 0.01em; white-space: nowrap; }
+.hz-inspect-head .hz-inspect-tag {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted, #9a9aa2);
+  font-size: 0.62rem;
+}
+.hz-inspect-btn {
+  flex: none;
+  padding: 4px 8px;
+  border: 1px solid var(--border, rgba(128, 128, 128, 0.28));
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text, inherit);
+  font: inherit;
+  font-size: 0.64rem;
+  cursor: pointer;
+}
+.hz-inspect-btn:hover { background: color-mix(in srgb, var(--text, #fff) 8%, transparent); }
+.hz-inspect-btn.is-on {
+  border-color: var(--accent, #0071e3);
+  background: color-mix(in srgb, var(--accent, #0071e3) 22%, transparent);
+  color: var(--text, #fff);
+}
+.hz-inspect-btn[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--accent, #0071e3); }
+
+.hz-inspect-status {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border, rgba(128, 128, 128, 0.16));
+  color: var(--muted, #9a9aa2);
+  font-size: 0.64rem;
+  line-height: 1.45;
+}
+.hz-inspect-status.is-bad { color: #ffb0a8; }
+
+.hz-inspect-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1.05fr) minmax(0, 0.95fr);
+}
+
+.hz-inspect-tree {
+  overflow: auto;
+  padding: 6px 4px;
+  border-bottom: 1px solid var(--border, rgba(128, 128, 128, 0.18));
+}
+.hz-inspect-node {
+  display: block;
+  width: 100%;
+  padding: 2px 8px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text, inherit);
+  font: inherit;
+  font-size: 0.66rem;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.hz-inspect-node:hover { background: color-mix(in srgb, var(--text, #fff) 7%, transparent); }
+.hz-inspect-node.is-sel {
+  background: color-mix(in srgb, var(--accent, #0071e3) 24%, transparent);
+}
+.hz-inspect-node .t { color: #7cc4ff; }
+.hz-inspect-node .a { color: #ffd28a; }
+.hz-inspect-node .v { color: #9be6a8; }
+.hz-inspect-node .c { color: var(--muted, #9a9aa2); }
+
+.hz-inspect-detail {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.hz-inspect-detail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 12px;
+  color: var(--muted, #9a9aa2);
+  font-size: 0.62rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.hz-inspect-code {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 0 12px 10px;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font: inherit;
+  font-size: 0.66rem;
+  line-height: 1.5;
+  color: var(--text, inherit);
+}
+
+.hz-inspect-console {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--border, rgba(128, 128, 128, 0.2));
+  background: color-mix(in srgb, var(--text, #fff) 3%, transparent);
+}
+.hz-inspect-console span { color: var(--accent, #4da3ff); font-weight: 700; }
+.hz-inspect-console input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--text, inherit);
+  font: inherit;
+  font-size: 0.7rem;
+}
+.hz-inspect-console-out {
+  max-height: 92px;
+  margin: 0;
+  padding: 0 12px 10px;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font: inherit;
+  font-size: 0.64rem;
+  line-height: 1.5;
+  color: var(--muted, #b6b6bd);
+  background: color-mix(in srgb, var(--text, #fff) 3%, transparent);
+}
+.hz-inspect-console-out:empty { display: none; }
+
+@media (max-width: 620px) {
+  .hz-inspect { top: 74px; bottom: 84px; right: 8px; width: calc(100vw - 16px); }
+}
+
+</style>
+  <style data-inlined="lock.css">
+/* ==========================================================================
+   Haze — optional password lock (local screen lock)
+   ========================================================================== */
+
+html.haze-locked,
+html.haze-locked body {
+  overflow: hidden !important;
+}
+
+.hz-lock {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: color-mix(in srgb, var(--bg, #f5f5f7) 82%, transparent);
+  -webkit-backdrop-filter: blur(26px) saturate(1.1);
+  backdrop-filter: blur(26px) saturate(1.1);
+  overflow: auto;
+}
+.hz-lock[hidden] { display: none !important; }
+
+.hz-lock-card {
+  width: min(360px, 100%);
+  padding: 28px 26px 22px;
+  border: 1px solid var(--border, rgba(0, 0, 0, 0.09));
+  border-radius: 22px;
+  background: var(--bg-elev, #fff);
+  color: var(--text, #1d1d1f);
+  box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.45);
+  text-align: center;
+  font-family: var(--air-font, -apple-system, "Segoe UI", sans-serif);
+}
+
+.hz-lock-mark {
+  display: inline-block;
+  margin-bottom: 14px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text, #000) 7%, transparent);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.hz-lock-card h2 {
+  margin: 0 0 6px;
+  font-size: 1.32rem;
+  letter-spacing: -0.02em;
+}
+
+.hz-lock-card p {
+  margin: 0 0 16px;
+  color: var(--muted, #6e6e73);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.hz-lock-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hz-lock-input {
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--border, rgba(0, 0, 0, 0.12));
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--text, #000) 4%, transparent);
+  color: var(--text, inherit);
+  font: inherit;
+  font-size: 0.92rem;
+  outline: none;
+}
+.hz-lock-input:focus {
+  border-color: var(--accent, #0071e3);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent, #0071e3) 22%, transparent);
+}
+
+.hz-lock-submit {
+  height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--accent, #0071e3);
+  color: var(--accent-contrast, #fff);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+.hz-lock-submit:hover { filter: brightness(1.06); }
+.hz-lock-submit:focus-visible { outline: 2px solid var(--accent, #0071e3); outline-offset: 2px; }
+
+.hz-lock-err {
+  min-height: 1.2em;
+  margin: 10px 0 4px !important;
+  color: #d03567 !important;
+  font-size: 0.76rem !important;
+}
+.hz-lock-card.is-shake { animation: hz-lock-shake 0.32s ease; }
+@keyframes hz-lock-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+
+.hz-lock-forgot {
+  border: 0;
+  background: transparent;
+  color: var(--muted, #6e6e73);
+  font: inherit;
+  font-size: 0.72rem;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.hz-lock-forgot:hover { color: var(--text, inherit); }
+
+.hz-lock-note {
+  margin: 12px 0 0 !important;
+  font-size: 0.66rem !important;
+  opacity: 0.75;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hz-lock-card.is-shake { animation: none; }
+}
 
 </style>
   <style data-inlined="haze-pro.css">
@@ -10367,7 +10560,7 @@ html {
   left: 0;
   bottom: 0;
   z-index: 1100;
-  width: var(--hz-side-w, 204px);
+  width: var(--hz-side-w);
   display: none;
   flex-direction: column;
   padding: 12px 10px 10px;
@@ -10382,7 +10575,7 @@ html {
 }
 
 body.hz-side-on .hz-side { display: flex; }
-body.hz-side-on .app { margin-left: var(--hz-side-w, 204px); }
+body.hz-side-on .app { margin-left: var(--hz-side-w); }
 body.hzb-browsing .hz-side { display: none; }
 body.hzb-browsing.hz-side-browse .hz-side,
 body.hzb-browsing.hz-side-drawer .hz-side { display: flex; }
@@ -11762,12 +11955,11 @@ html[data-theme="amoled"] .hz-dash {
     width: min(278px, 84vw);
     z-index: 1600;
     transform: translateX(-104%);
-    box-shadow: 30px 0 80px -30px rgba(0, 0, 0, 0.9);
+    box-shadow: 0 16px 40px -20px rgba(0, 0, 0, 0.35);
     transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
   }
   body.hz-side-drawer .hz-side { display: flex; transform: none; }
   body.hz-side-drawer .hz-side-scrim { opacity: 1; pointer-events: auto; }
-  body.hz-side-icons .hz-side { width: min(278px, 84vw); }
   body.hz-side-icons .hz-side-item span,
   body.hz-side-icons .hz-side-word,
   body.hz-side-icons .hz-side-foot { display: flex; }
@@ -11878,14 +12070,12 @@ html[data-theme="amoled"] .hz-dash {
    ========================================================================== */
 
 .hz-side {
-  width: var(--hz-side-w, 204px);
   padding: 10px 8px 9px;
   border-right: 1px solid var(--air-line);
-  background: color-mix(in srgb, var(--bg) 60%, var(--panel));
-  backdrop-filter: blur(26px) saturate(1.5);
-  -webkit-backdrop-filter: blur(26px) saturate(1.5);
+  background: var(--bg);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
-html[data-theme="lumen"] .hz-side { background: rgba(248, 248, 250, 0.74); }
 .hz-side-brand { display: none; }
 .hz-side-nav { gap: 1px; padding-top: 2px; }
 .hz-side-item {
@@ -11898,19 +12088,17 @@ html[data-theme="lumen"] .hz-side { background: rgba(248, 248, 250, 0.74); }
   font-size: 0.78rem;
   font-weight: 500;
   letter-spacing: -0.003em;
-  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 .hz-side-item svg { width: 16px; height: 16px; color: var(--air-3); }
 .hz-side-item:hover { background: var(--air-fill); color: var(--text); }
 .hz-side-item.is-active {
-  border-color: var(--air-line);
+  border-color: transparent;
   background: var(--panel);
   color: var(--text);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.045);
 }
 .hz-side-item.is-active::before { display: none; }
 .hz-side-item.is-active svg { color: var(--accent); }
-html[data-theme="lumen"] .hz-side-item.is-active { background: #ffffff; }
 
 .hz-side-foot {
   padding: 9px 6px 2px;
@@ -11947,7 +12135,7 @@ body.hz-side-icons .hz-side-item.is-active::before {
   body.hz-side-on:has(.view-settings.active) .app { margin-left: 0; }
 }
 
-.hz-side-scrim { background: rgba(0, 0, 0, 0.3); backdrop-filter: blur(4px); }
+.hz-side-scrim { background: rgba(0, 0, 0, 0.28); backdrop-filter: none; -webkit-backdrop-filter: none; }
 
 .hzb-secure { width: 16px; color: #34c759; }
 .hzb-secure svg { width: 14px; height: 14px; }
@@ -12029,7 +12217,6 @@ body.hz-side-icons .hz-side-item.is-active::before {
 .hz-lib-tab.is-active {
   background: var(--panel);
   color: var(--text);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
 }
 .hz-lib-tab.is-active span { background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--air-accent-text); }
 
@@ -12045,7 +12232,7 @@ body.hz-side-icons .hz-side-item.is-active::before {
 .hz-lib-search:focus-within {
   border-color: color-mix(in srgb, var(--accent) 55%, transparent);
   background: var(--panel);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 11%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 12%, transparent);
 }
 .hz-lib-search svg { width: 16px; height: 16px; color: var(--air-3); }
 .hz-lib-search input { font-size: 0.875rem; }
@@ -12088,11 +12275,11 @@ body.hz-side-icons .hz-side-item.is-active::before {
 .hz-lib-group-head b { color: var(--text); font-size: 0.8125rem; font-weight: 600; }
 .hz-lib-rows {
   border: 1px solid var(--air-line);
-  border-radius: 18px;
-  background: color-mix(in srgb, var(--panel) 78%, transparent);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.025), 0 12px 30px -26px rgba(0, 0, 0, 0.25);
+  border-radius: 16px;
+  background: var(--panel);
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 .hz-lib-row {
   min-height: 56px;
@@ -12119,8 +12306,7 @@ body.hz-side-icons .hz-side-item.is-active::before {
 .hz-lib-row-actions button:hover {
   color: var(--text);
   border: 0;
-  background: var(--panel);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  background: var(--air-fill);
 }
 .hz-lib-empty {
   min-height: 230px;
@@ -12181,11 +12367,10 @@ body.hz-side-icons .hz-side-item.is-active::before {
   gap: 12px;
   padding: 22px 14px 14px;
   border-right: 1px solid var(--air-line);
-  background: color-mix(in srgb, var(--panel) 58%, transparent);
-  backdrop-filter: blur(24px) saturate(1.4);
-  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  background: var(--bg);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
-html[data-theme="lumen"] .hz-set-side { background: rgba(250, 250, 252, 0.74); }
 .hz-set-brand { align-items: baseline; gap: 6px; padding: 0 8px 6px; }
 .hz-set-brand span { font-size: 1.25rem; font-weight: 650; letter-spacing: -0.045em; }
 .hz-set-brand b { color: var(--air-2); font-size: 1.25rem; font-weight: 450; letter-spacing: -0.04em; }
@@ -12207,7 +12392,7 @@ html[data-theme="lumen"] .hz-set-side { background: rgba(250, 250, 252, 0.74); }
 .hz-set-search:focus-within {
   border-color: color-mix(in srgb, var(--accent) 45%, transparent);
   background: var(--panel);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 10%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 12%, transparent);
 }
 .hz-set-search svg { width: 15px; height: 15px; color: var(--air-3); }
 .hz-set-search input { font-size: 0.8125rem; }
@@ -12228,13 +12413,11 @@ html[data-theme="lumen"] .hz-set-side { background: rgba(250, 250, 252, 0.74); }
 .hz-set-nav-item svg { width: 16px; height: 16px; color: var(--air-3); }
 .hz-set-nav-item:hover { background: var(--air-fill); color: var(--text); }
 .hz-set-nav-item.is-active {
-  border-color: var(--air-line);
+  border-color: transparent;
   background: var(--panel);
   color: var(--text);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.045);
 }
 .hz-set-nav-item.is-active svg { color: var(--accent); }
-html[data-theme="lumen"] .hz-set-nav-item.is-active { background: #ffffff; }
 .hz-set-side-foot {
   padding: 12px 8px 2px;
   border-top: 1px solid var(--air-line);
@@ -12289,13 +12472,13 @@ html[data-theme="lumen"] .hz-set-nav-item.is-active { background: #ffffff; }
 
 .hz-set .settings-card {
   min-width: 0;
-  padding: 22px;
+  padding: 18px;
   border: 1px solid var(--air-line);
-  border-radius: 22px;
-  background: color-mix(in srgb, var(--panel) 84%, transparent);
-  backdrop-filter: blur(16px) saturate(1.25);
-  -webkit-backdrop-filter: blur(16px) saturate(1.25);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.025), 0 14px 34px -30px rgba(0, 0, 0, 0.2);
+  border-radius: 16px;
+  background: var(--panel);
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   transition: border-color 0.16s ease;
 }
 .hz-set .settings-card:hover { transform: none; border-color: var(--air-line); }
@@ -12343,7 +12526,7 @@ html[data-theme="lumen"] .hz-set-nav-item.is-active { background: #ffffff; }
 .hz-field select:focus {
   border-color: color-mix(in srgb, var(--accent) 55%, transparent);
   background: var(--panel);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 10%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 12%, transparent);
 }
 .hz-set .settings-card input[type="color"],
 .hz-field input[type="color"] { height: 38px; padding: 3px; border: 1px solid var(--air-line); border-radius: 10px; background: var(--panel); }
@@ -12416,7 +12599,7 @@ html[data-theme="lumen"] .hz-set-nav-item.is-active { background: #ffffff; }
 }
 .hz-toggle input:checked,
 .hz-set .widget-toggle input:checked,
-.settings-card .widget-toggle input:checked { background: #34c759; border-color: transparent; }
+.settings-card .widget-toggle input:checked { background: var(--accent); border-color: transparent; }
 .hz-toggle input:checked::after,
 .hz-set .widget-toggle input:checked::after,
 .settings-card .widget-toggle input:checked::after { transform: translateX(16px); background: #ffffff; }
@@ -12455,6 +12638,7 @@ html[data-theme="lumen"] .hz-set-nav-item.is-active { background: #ffffff; }
 .hz-accent-row { gap: 8px; margin-bottom: 12px; }
 .hz-accent-dot { width: 24px; height: 24px; box-shadow: 0 0 0 1px var(--air-line); }
 .hz-accent-dot.is-active { box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--dot); border-color: transparent; }
+.hz-accent-dot:hover { transform: none; }
 .hz-accent-pick { width: 24px; height: 24px; border-color: var(--air-line-strong); }
 .hz-accent-reset { height: 24px; padding: 0 9px; border: 1px solid var(--air-line); border-radius: 999px; font-family: var(--air-font); font-size: 0.6875rem; }
 
@@ -12472,7 +12656,7 @@ html[data-theme="lumen"] .hz-set-nav-item.is-active { background: #ffffff; }
   color: var(--air-2);
   font-family: var(--air-font);
   font-size: 0.75rem;
-  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
 }
 .hz-set .settings-card .theme-swatch .swatch,
 .theme-swatch .swatch {
@@ -12482,7 +12666,7 @@ html[data-theme="lumen"] .hz-set-nav-item.is-active { background: #ffffff; }
   border-radius: 10px;
 }
 .theme-swatch span { color: var(--air-2); font-size: 0.75rem; text-align: left; }
-.theme-swatch:hover { border-color: var(--air-line-strong); transform: translateY(-1px); }
+.theme-swatch:hover { border-color: var(--air-line-strong); }
 .theme-swatch.active,
 .hz-set .settings-card .theme-swatch.active {
   border-color: var(--accent);
@@ -12529,10 +12713,10 @@ html[data-theme="lumen"] .hz-set-nav-item.is-active { background: #ffffff; }
 
 .hz-tab-menu {
   border: 1px solid var(--air-line);
-  background: color-mix(in srgb, var(--panel) 92%, transparent);
-  backdrop-filter: blur(28px) saturate(1.6);
-  -webkit-backdrop-filter: blur(28px) saturate(1.6);
+  background: var(--panel);
   box-shadow: var(--air-shadow-float);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   border-radius: 16px;
   padding: 6px;
 }
@@ -12543,14 +12727,15 @@ html[data-theme="lumen"] .hz-set-nav-item.is-active { background: #ffffff; }
 .hz-gx-panel,
 .hz-modal-card {
   border: 1px solid var(--air-line);
-  background: color-mix(in srgb, var(--panel) 92%, transparent);
-  backdrop-filter: blur(28px) saturate(1.6);
-  -webkit-backdrop-filter: blur(28px) saturate(1.6);
+  background: var(--panel);
   box-shadow: var(--air-shadow-float);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
+.hz-gx-scrim { background: rgba(0, 0, 0, 0.28); backdrop-filter: none; -webkit-backdrop-filter: none; }
 .hz-gx-panel {
   border-left: 1px solid var(--air-line);
-  background: color-mix(in srgb, var(--panel) 94%, transparent);
+  background: var(--panel);
   color: var(--text);
 }
 .hz-gx-head { padding: 20px 18px 16px; border-bottom: 1px solid var(--air-line); }
@@ -12581,7 +12766,7 @@ html[data-theme="lumen"] .hz-set-nav-item.is-active { background: #ffffff; }
 .hz-gx-toggle small { font-size: 0.6875rem; color: var(--air-3); }
 .hz-gx-toggle i { width: 34px; height: 20px; }
 .hz-gx-toggle i::after { width: 16px; height: 16px; top: 1px; left: 1px; }
-.hz-gx-toggle.on i { background: #34c759; border-color: transparent; }
+.hz-gx-toggle.on i { background: var(--accent); border-color: transparent; }
 .hz-gx-toggle.on i::after { transform: translateX(14px); background: #fff; }
 .hz-gx-themes { gap: 6px; }
 .hz-gx-theme { padding: 5px; border-radius: 10px; font-family: var(--air-font); font-size: 0.6875rem; }
@@ -12589,8 +12774,8 @@ html[data-theme="lumen"] .hz-set-nav-item.is-active { background: #ffffff; }
 .hz-gx-actions button { min-height: 34px; border: 1px solid var(--air-line); border-radius: 10px; background: var(--panel); font-family: var(--air-font); font-size: 0.75rem; font-weight: 500; }
 .hz-gx-foot { border-top-color: var(--air-line); font-family: var(--air-font); font-size: 0.6875rem; letter-spacing: 0; text-transform: none; }
 
-.hz-modal-card { border-radius: 24px; padding: 22px; background: var(--panel); color: var(--text); }
-.hz-modal-overlay { background: rgba(0, 0, 0, 0.3); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+.hz-modal-card { border-radius: 20px; padding: 22px; background: var(--panel); color: var(--text); }
+.hz-modal-overlay { background: rgba(0, 0, 0, 0.28); backdrop-filter: none; -webkit-backdrop-filter: none; }
 .hz-modal-head h3 { font-size: 1rem; font-weight: 600; }
 .hz-modal-head p { color: var(--air-2); font-size: 0.8125rem; }
 
@@ -12636,10 +12821,9 @@ body:has(.view-home.active) { display: flow-root; }
 }
 
 @media (max-width: 900px) {
-  .view.view-apps, .view.view-lab, .view.view-library, .view.view-games, .view.view-ai, .view.view-chat {
+  .view.view-apps, .view.view-lab, .view.view-library, .view.view-games, .view.view-chat {
     padding: 26px 18px 108px;
   }
-  .view.view-ai { padding-top: 16px; padding-bottom: 0; }
   .hz-set { grid-template-columns: minmax(0, 1fr); width: 100%; height: auto; min-height: calc(100vh - var(--hzb-h)); }
   .hz-set-main { min-width: 0; }
   .hz-set-side {
@@ -12691,7 +12875,7 @@ body:has(.view-home.active) { display: flow-root; }
   .hzb-address { padding: 0 3px 0 10px; }
   .hzb-address input { font-size: 0.72rem; }
 
-  .view.view-apps, .view.view-lab, .view.view-library, .view.view-games, .view.view-ai, .view.view-chat {
+  .view.view-apps, .view.view-lab, .view.view-library, .view.view-games, .view.view-chat {
     padding: 22px 16px 104px;
   }
   .apps-toolbar { gap: 8px; margin-bottom: 18px; }
@@ -12799,7 +12983,7 @@ body:has(.view-home.active) { display: flow-root; }
   .hz-why-grid { grid-template-columns: 1fr; }
   .apps-count { display: none; }
   .lab-stat { display: none; }
-  .view.view-apps, .view.view-lab, .view.view-library, .view.view-games, .view.view-ai, .view.view-chat { padding-left: 14px; padding-right: 14px; }
+  .view.view-apps, .view.view-lab, .view.view-library, .view.view-games, .view.view-chat { padding-left: 14px; padding-right: 14px; }
   .view.view-home .home-stage { padding-left: 14px; padding-right: 14px; }
 }
 
@@ -12851,7 +13035,6 @@ body:has(.view-home.active) { display: flow-root; }
   letter-spacing: -0.035em;
 }
 .hz-set-top p { font-size: 0.8125rem; }
-.hz-set .settings-card { padding: 18px; border-radius: 18px; }
 @media (min-width: 901px) {
   .hz-set-main { padding-top: 26px; }
 }
@@ -12859,7 +13042,35 @@ body:has(.view-home.active) { display: flow-root; }
 .nxm-main h2 { font-size: 1.5rem; letter-spacing: -0.03em; margin: 2px 0 10px; }
 .nxm-sec, .nxm-sec-row .nxm-sec { font-size: 1rem; margin: 20px 0 10px; }
 
-/* AI is a full-window app: no dock overlap, no page scroll, no wasted margin. */
+/* AI is a full-window app: no dock overlap, no page scroll, no wasted margin.
+   This block is the single owner of the AI view layout. */
+.view.view-ai {
+  height: 100%;
+  min-height: 0;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+.ai-head {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  gap: 14px; flex-wrap: wrap;
+}
+.ai-head .ghost-btn { flex: none; margin-bottom: 22px; }
+.view-ai .ai-head { margin-bottom: 0; }
+.view-ai .ai-head .ghost-btn { margin-bottom: 0; }
+.ai-wrap {
+  height: 100%;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background: var(--panel);
+  box-shadow: none;
+}
+#ai-frame { width: 100%; height: 100%; border: none; display: block; }
+.ai-wrap:fullscreen { background: var(--bg); }
+.ai-wrap:fullscreen #ai-frame { height: 100vh; height: 100dvh; }
+
 body.ai-immerse { display: flow-root; height: 100vh; height: 100dvh; overflow: hidden; }
 body.ai-immerse .app {
   height: calc(100vh - var(--hzb-h));
@@ -12869,20 +13080,7 @@ body.ai-immerse .app {
   overflow: hidden;
 }
 body.ai-immerse .main { height: 100%; min-height: 0; }
-body.ai-immerse .view-ai {
-  height: 100%;
-  min-height: 0;
-  max-width: none;
-  margin: 0;
-  padding: 0 !important;
-  overflow: hidden;
-}
-body.ai-immerse .ai-wrap {
-  height: 100% !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-}
+body.ai-immerse .view-ai .view-head { display: none; }
 body.ai-immerse .hz-dock { display: none !important; }
 
 @media (max-width: 720px) {
@@ -17638,6 +17836,8 @@ function paletteCommands() {
     { label: "View local history", run: () => $haze("history-view-btn").click() },
     { label: "Download notes as .txt", run: () => $haze("notes-export-btn").click() },
     { label: "Export settings", run: () => $haze("export-data-btn").click() },
+    { label: "Lock Haze", run: () => window.hazeLock?.lock?.() },
+    { label: "Inspect element", run: () => window.hazeInspect?.open?.() },
     { label: "Panic (cloaked redirect)", run: () => window.location.replace("https://classroom.google.com/") },
   ];
   const s = loadSettings();
@@ -19539,7 +19739,8 @@ $haze("history-clear-btn")?.addEventListener("click", async () => {
     menu.append(
       hazeMenuItem("Find in page", "Ctrl+F", false, hazeFindOpen),
       hazeMenuItem(hazeReaderOn() ? "Exit reading view" : "Reading view", "", false, hazeReaderToggle),
-      saveItem
+      saveItem,
+      hazeMenuItem("Inspect element", "", false, () => window.hazeInspect?.open?.())
     );
     const sep = document.createElement("div");
     sep.className = "hz-page-menu-sep";
@@ -19927,6 +20128,15 @@ window.hazeOSBridge = {
     { id: "github", name: "GitHub", glyph: "◧", kind: "web", url: "https://github.com", tone: "slate", desc: "Code, releases and the haze source." },
     { id: "reddit", name: "Reddit", glyph: "◍", kind: "web", url: "https://www.reddit.com", tone: "amber", desc: "Communities, threads and the front page." },
   ];
+
+  /* Extra web apps (web-apps.js). */
+  const seenAppIds = new Set(APPS.map((app) => app.id));
+  const extraWebApps = Array.isArray(window.HAZE_WEB_APPS) ? window.HAZE_WEB_APPS : [];
+  for (const app of extraWebApps) {
+    if (!app || app.hidden || !app.id || !app.url || seenAppIds.has(app.id)) continue;
+    seenAppIds.add(app.id);
+    APPS.push(app);
+  }
 
   const appById = new Map(APPS.map((app) => [app.id, app]));
   const PIN_KEY = "haze-app-pins-v1";
@@ -21427,6 +21637,7 @@ if (!window.__HAZE_LOCAL_EDITION__) {
     "```",
     "Allowed types: open_url (http or https only), open_view (home, apps, games, movies, music, ai, chat, settings, terminal, lab, library), new_tab, close_tab, search (query), and local.",
     'A local action looks like {"type":"local","action":"open_app","app":"notepad","label":"Open Notepad"}. Local actions are limited to open_url, open_app (notepad, calculator, explorer, settings, terminal), open_folder (downloads, desktop, documents) and lock.',
+    "Haze has its own assistant called Haze AI. When the user asks for ChatGPT or another OpenAI chat, open Haze AI with {\"type\":\"open_view\",\"view\":\"ai\",\"label\":\"Open Haze AI\"} instead of an outside URL.",
     "Only propose an action the user explicitly asked for. Use only a URL the user gave or a well-known site they named. Never say the action is already done; the user confirms it."
   ].join("\n");
 
@@ -21447,9 +21658,21 @@ if (!window.__HAZE_LOCAL_EDITION__) {
     roblox: "https://www.roblox.com/",
     wikipedia: "https://www.wikipedia.org/",
     netflix: "https://www.netflix.com/",
-    chatgpt: "https://chatgpt.com/",
     duckduckgo: "https://duckduckgo.com/",
   };
+
+  /* ChatGPT asks open Haze's own assistant instead of an outside site. */
+  const HAZE_AI_ALIASES = { chatgpt: true, "chat gpt": true, gpt: true, openai: true, "haze ai": true, hazeai: true };
+  function isChatGptUrl(url) {
+    try {
+      return /(^|\.)(chatgpt\.com|chat\.openai\.com)$/i.test(new URL(url).hostname);
+    } catch {
+      return false;
+    }
+  }
+  function openHazeAi(label) {
+    return { type: "open_view", view: "ai", label: clean(label, 60) || "Open Haze AI" };
+  }
 
   const ACTION_VIEWS = {
     home: "home",
@@ -22231,6 +22454,7 @@ if (!window.__HAZE_LOCAL_EDITION__) {
     const type = clean(raw.type, 24).toLowerCase();
     if (type === "open_url") {
       const url = httpUrl(raw.url);
+      if (url && isChatGptUrl(url)) return openHazeAi("Open Haze AI");
       return url ? { type, url, label: clean(raw.label, 60) || "Open link" } : null;
     }
     if (type === "open_view") {
@@ -22247,6 +22471,7 @@ if (!window.__HAZE_LOCAL_EDITION__) {
       const action = clean(raw.action, 24).toLowerCase();
       if (action === "open_url") {
         const url = httpUrl(raw.url);
+        if (url && isChatGptUrl(url)) return openHazeAi("Open Haze AI");
         return url ? { type, action, url, label: clean(raw.label, 60) || "Open link on laptop" } : null;
       }
       if (action === "open_app") {
@@ -22294,6 +22519,7 @@ if (!window.__HAZE_LOCAL_EDITION__) {
         .replace(/\s+on\s+(?:my|this)\s+laptop$/, "")
         .replace(/\s+(?:in a new tab|in a tab|for me|please)$/, "")
         .trim();
+      if (HAZE_AI_ALIASES[target]) return openHazeAi("Open Haze AI");
       if (ACTION_VIEWS[target]) return { type: "open_view", view: ACTION_VIEWS[target], label: "Open " + target };
       if (ACTION_APPS[target]) return { type: "local", action: "open_app", app: target, label: "Open " + ACTION_APPS[target] };
       if (ACTION_SITES[target]) return { type: "open_url", url: ACTION_SITES[target], label: "Open " + target };
@@ -22984,6 +23210,70 @@ window.HAZE_OPENFLIX = [
     license: "pdm",
     licenseUrl: "https://creativecommons.org/publicdomain/mark/1.0/",
   },
+];
+
+</script>
+  <script data-inlined="web-apps.js">
+/* ==========================================================================
+   Haze web app shortcuts — extra tiles for the Apps page
+   --------------------------------------------------------------------------
+   Each entry opens through the Haze proxy via window.hazeBrowser.openUrl, the
+   same way as the built-in web apps. Edit this list to add or remove tiles.
+
+   Left out on purpose:
+     - apps with broken or missing links (WhatsApp, Snapchat, Instagram,
+       Proton Mail, Spotify, ChatGPT);
+     - apps Haze already ships (YouTube, Discord, Twitch, Wikipedia, GitHub);
+     - duplicate Discord login entries;
+     - piracy sites (FMovies, HD Today, Flix HQ, Movie Web), cheat pages and
+       AI-detector spam.
+   ========================================================================== */
+
+window.HAZE_WEB_APPS = [
+  { id: "amazon", name: "Amazon", glyph: "a", kind: "web", url: "https://amazon.com/", tone: "amber", desc: "Shop the Amazon store through the Haze proxy." },
+  { id: "steam", name: "Steam", glyph: "♨", kind: "web", url: "https://store.steampowered.com/", tone: "blue", desc: "Browse the Steam store. Use GeForce NOW to play." },
+  { id: "geforce-now", name: "GeForce NOW", glyph: "GF", kind: "web", url: "https://play.geforcenow.com", tone: "green", desc: "Stream PC games from NVIDIA's cloud gaming service." },
+  { id: "luna", name: "Amazon Luna", glyph: "☾", kind: "web", url: "https://luna.amazon.com/", tone: "violet", desc: "Amazon's cloud gaming service, opened in a proxied tab." },
+  { id: "nowgg", name: "Now.GG", glyph: "N", kind: "web", url: "https://now.gg", tone: "cyan", desc: "Play mobile games in the cloud, no download needed." },
+  { id: "nowgg-me", name: "Now.GG (NowGG.me)", glyph: "N", kind: "web", url: "https://nowgg.me", tone: "cyan", desc: "A second Now.GG address." },
+  { id: "guilded", name: "Guilded", glyph: "G", kind: "web", url: "https://www.guilded.gg/", tone: "violet", desc: "Chat and communities for gaming groups." },
+  { id: "messenger", name: "Messenger", glyph: "M", kind: "web", url: "https://messenger.com/", tone: "blue", desc: "Message friends from the web." },
+  { id: "telegram", name: "Telegram", glyph: "✈", kind: "web", url: "https://web.telegram.org/", tone: "cyan", desc: "Telegram chats in a proxied browser tab." },
+  { id: "twitter", name: "Twitter (X)", glyph: "𝕏", kind: "web", url: "https://twitter.com", tone: "slate", desc: "The X social feed, opened through Haze." },
+  { id: "tiktok", name: "TikTok", glyph: "♪", kind: "web", url: "https://tiktok.com", tone: "slate", desc: "Short videos, opened in a proxied tab." },
+  { id: "tumblr", name: "Tumblr", glyph: "t", kind: "web", url: "https://tumblr.com/", tone: "blue", desc: "Blogs, art and fandoms." },
+  { id: "pinterest", name: "Pinterest", glyph: "P", kind: "web", url: "https://pinterest.com", tone: "rose", desc: "Boards and ideas in a proxied tab." },
+  { id: "wattpad", name: "Wattpad", glyph: "W", kind: "web", url: "https://www.wattpad.com/", tone: "amber", desc: "Read and share stories online." },
+  { id: "spacehey", name: "SpaceHey", glyph: "SH", kind: "web", url: "https://www.spacehey.com", tone: "cyan", desc: "A retro social network." },
+  { id: "scratch", name: "Scratch", glyph: "Sc", kind: "web", url: "https://scratch.mit.edu", tone: "amber", desc: "Make and share block-coded projects." },
+  { id: "chess", name: "Chess.com", glyph: "♞", kind: "web", url: "https://www.chess.com/", tone: "slate", desc: "Play chess online with friends or bots." },
+  { id: "coolmath", name: "Cool Math Games", glyph: "×÷", kind: "web", url: "https://www.coolmathgames.com/", tone: "blue", desc: "Puzzle and brain games for every age." },
+  { id: "poki", name: "Poki", glyph: "Pk", kind: "web", url: "https://poki.com", tone: "violet", desc: "Free browser games for every age." },
+  { id: "y8", name: "Y8 Games", glyph: "Y8", kind: "web", url: "https://y8.com/", tone: "amber", desc: "A big catalog of free browser games." },
+  { id: "gidd", name: "Gidd.io Games", glyph: "Gi", kind: "web", url: "https://gidd.io", tone: "rose", desc: "Quick party games to play with friends." },
+  { id: "newgrounds", name: "Newgrounds", glyph: "NG", kind: "web", url: "https://www.newgrounds.com", tone: "amber", desc: "Games, animation and art from the community." },
+  { id: "gba", name: "GBA Games", glyph: "GB", kind: "web", url: "https://gba.js.org/", tone: "slate", desc: "Game Boy Advance games in the browser." },
+  { id: "buzzfeed", name: "BuzzFeed Quizzes", glyph: "Q", kind: "web", url: "https://www.buzzfeed.com/quizzes", tone: "rose", desc: "Quizzes and pop-culture lists." },
+  { id: "espn", name: "ESPN", glyph: "ES", kind: "web", url: "https://www.espn.com/watch/", tone: "rose", desc: "Sports news and ESPN Watch." },
+  { id: "mlb", name: "MLB", glyph: "⚾", kind: "web", url: "https://mlb.com", tone: "rose", desc: "Baseball scores, news and schedules." },
+  { id: "nfl", name: "NFL", glyph: "NF", kind: "web", url: "https://nfl.com", tone: "slate", desc: "Football news, scores and video." },
+  { id: "nba", name: "NBA", glyph: "NB", kind: "web", url: "https://nba.com", tone: "amber", desc: "Basketball scores, news and highlights." },
+  { id: "premier-league", name: "Premier League", glyph: "PL", kind: "web", url: "https://premierleague.com", tone: "violet", desc: "Fixtures, tables and news." },
+  { id: "goal", name: "GOAL", glyph: "⚽", kind: "web", url: "https://goal.com", tone: "green", desc: "Football news from around the world." },
+  { id: "fifa", name: "FIFA Rosters", glyph: "F", kind: "web", url: "https://fifarosters.com/", tone: "green", desc: "FIFA squad and player ratings data." },
+  { id: "hbomax", name: "HBO Max", glyph: "HB", kind: "web", url: "https://www.hbomax.com/", tone: "violet", desc: "Films and series on HBO Max." },
+  { id: "paramount-plus", name: "Paramount Plus", glyph: "P+", kind: "web", url: "https://paramountplus.com", tone: "blue", desc: "Films, shows and live sports on Paramount+." },
+  { id: "soundcloud", name: "SoundCloud", glyph: "☁", kind: "web", url: "https://soundcloud.com", tone: "amber", desc: "Tracks and mixes from artists everywhere." },
+  { id: "canva", name: "Canva", glyph: "C", kind: "web", url: "https://canva.com", tone: "cyan", desc: "Design posters, slides and social posts." },
+  { id: "pixlr", name: "Pixlr", glyph: "Px", kind: "web", url: "https://pixlr.com/", tone: "cyan", desc: "Edit photos in the browser." },
+  { id: "trello", name: "Trello", glyph: "T", kind: "web", url: "https://trello.com", tone: "blue", desc: "Boards and cards for planning work." },
+  { id: "vs-code", name: "VS Code", glyph: "VS", kind: "web", url: "https://vscode.dev", tone: "blue", desc: "The web build of Visual Studio Code." },
+  { id: "vercel", name: "Vercel", glyph: "▲", kind: "web", url: "https://vercel.com", tone: "slate", desc: "Deploy and manage web projects." },
+  { id: "w3schools", name: "W3Schools", glyph: "W3", kind: "web", url: "https://www.w3schools.com", tone: "green", desc: "Tutorials and references for web code." },
+  { id: "google", name: "Google", glyph: "G", kind: "web", url: "https://google.com", tone: "blue", desc: "Search the web and open Google services." },
+  { id: "gemini", name: "Google Gemini", glyph: "✦", kind: "web", url: "https://gemini.google.com", tone: "blue", desc: "Google's AI assistant in a proxied tab." },
+  { id: "gmail", name: "Gmail", glyph: "✉", kind: "web", url: "https://mail.google.com/", tone: "rose", desc: "Open Google Mail in a proxied tab." },
+  { id: "outlook", name: "Outlook", glyph: "O", kind: "web", url: "https://outlook.live.com/", tone: "blue", desc: "Microsoft mail and calendar on the web." },
 ];
 
 </script>
@@ -24328,6 +24618,7 @@ if (!window.__HAZE_LOCAL_EDITION__) {
     '<button type="button" data-gx-action="settings">All settings</button>' +
     '<button type="button" data-gx-action="history">History</button>' +
     '<button type="button" data-gx-action="downloads">Downloads</button>' +
+    '<button type="button" data-gx-action="lock">Lock Haze</button>' +
     '<button type="button" data-gx-action="reload" class="danger">Reconnect Haze</button>' +
     "</div>" +
     '<p class="hz-gx-note">CPU, RAM and bandwidth are not available to web pages, so they are absent here. Origin latency measures this deployment, not the Wisp tunnel.</p>' +
@@ -24546,6 +24837,11 @@ if (!window.__HAZE_LOCAL_EDITION__) {
       if (name === "downloads") {
         close();
         window.hazeLibrary?.open?.("downloads");
+        return;
+      }
+      if (name === "lock") {
+        close();
+        window.hazeLock?.lock?.();
         return;
       }
       if (name === "reload") {
@@ -26431,6 +26727,879 @@ if (!window.__HAZE_LOCAL_EDITION__) {
 
 }
 </script>
+  <script type="module" data-inlined="inspect.js">
+if (!window.__HAZE_LOCAL_EDITION__) {
+/* ==========================================================================
+   Haze — Inspect element panel
+   --------------------------------------------------------------------------
+   A developer view for the page open in the proxy tab:
+     - a DOM tree of the current page; click any node to see its HTML;
+     - "Pick" highlights the hovered node inside the page and selects it on
+       click;
+     - a console line that runs JavaScript in the page's own context.
+   It works when the page frame is same-origin with Haze, which is the normal
+   case for pages served through the Scramjet or Ultraviolet proxy. A page
+   that blocks access shows a plain note instead.
+   ========================================================================== */
+
+(function initInspect() {
+  "use strict";
+  if (window.hazeInspect) return;
+
+  const MAX_NODES = 420;
+  const MAX_DEPTH = 14;
+  const MAX_HTML = 6000;
+  const HOVER_CLASS = "haze-inspect-hover";
+  const STYLE_ID = "__haze-inspect-style";
+
+  let root = null;
+  let tagEl = null;
+  let pickBtn = null;
+  let statusEl = null;
+  let treeHost = null;
+  let codeHost = null;
+  let consoleInput = null;
+  let consoleOut = null;
+
+  let frameRef = null;
+  let docRef = null;
+  let winRef = null;
+  let boundLoad = null;
+  let picking = false;
+  let hovered = null;
+  let selected = null;
+  let rowButtons = [];
+  let log = [];
+
+  /* ---------------- frame access ---------------- */
+
+  function currentFrame() {
+    return document.getElementById("hzb-embed-frame") || document.getElementById("sj-frame");
+  }
+
+  function resolveFrame() {
+    const frame = currentFrame();
+    if (!frame) return { ok: false, reason: "no-page", frame: null };
+    let doc = null;
+    try {
+      doc = frame.contentDocument;
+    } catch {
+      doc = null;
+    }
+    if (!doc || !doc.documentElement) return { ok: false, reason: "cross-origin", frame };
+    if (frameRef !== frame) bindFrame(frame);
+    frameRef = frame;
+    docRef = doc;
+    winRef = frame.contentWindow || null;
+    return { ok: true, frame, doc, win: winRef };
+  }
+
+  function bindFrame(frame) {
+    if (boundLoad) {
+      try {
+        boundLoad.frame.removeEventListener("load", boundLoad.run);
+      } catch {}
+    }
+    const run = () => {
+      if (!isOpen()) return;
+      stopPicking();
+      renderTree();
+    };
+    frame.addEventListener("load", run);
+    boundLoad = { frame, run };
+  }
+
+  /* ---------------- small helpers ---------------- */
+
+  function el(tag, attrs, text) {
+    const node = document.createElement(tag);
+    for (const [key, value] of Object.entries(attrs || {})) {
+      if (value == null) continue;
+      if (key === "class") node.className = value;
+      else if (key === "onclick") node.addEventListener("click", value);
+      else node.setAttribute(key, value);
+    }
+    if (text != null) node.textContent = text;
+    return node;
+  }
+
+  function escapeHtml(value) {
+    return String(value == null ? "" : value).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  function nodeLabel(node) {
+    let out = "<";
+    out += node.tagName ? node.tagName.toLowerCase() : "node";
+    if (node.id) out += "#" + node.id;
+    const cls = typeof node.className === "string" ? node.className.trim() : "";
+    if (cls) out += "." + cls.split(/\s+/).slice(0, 2).join(".");
+    out += ">";
+    return out;
+  }
+
+  function htmlOf(node) {
+    let html = "";
+    try {
+      html = node.outerHTML || "";
+    } catch {
+      return "(could not read this node)";
+    }
+    if (html.length > MAX_HTML) html = html.slice(0, MAX_HTML) + "\n\n… truncated — use Copy HTML for the full element.";
+    return html;
+  }
+
+  /* ---------------- panel DOM ---------------- */
+
+  function build() {
+    if (root) return;
+    root = el("div", {
+      class: "hz-inspect",
+      id: "hz-inspect",
+      role: "dialog",
+      "aria-label": "Inspect element",
+      hidden: "",
+    });
+
+    const head = el("header", { class: "hz-inspect-head" });
+    head.append(
+      el("b", {}, "Inspect element"),
+      (tagEl = el("span", { class: "hz-inspect-tag" }, "")),
+      (pickBtn = el(
+        "button",
+        { class: "hz-inspect-btn", type: "button", "aria-pressed": "false", title: "Click an element in the page to select it", onclick: togglePicking },
+        "Pick"
+      )),
+      el("button", { class: "hz-inspect-btn", type: "button", title: "Reload the tree from the page", onclick: () => renderTree() }, "↻"),
+      el("button", { class: "hz-inspect-btn", type: "button", title: "Close (Esc)", "aria-label": "Close inspect panel", onclick: close }, "×")
+    );
+
+    statusEl = el("div", { class: "hz-inspect-status", "aria-live": "polite" }, "");
+    treeHost = el("div", { class: "hz-inspect-tree", role: "tree", "aria-label": "Page elements" });
+
+    const detail = el("div", { class: "hz-inspect-detail" });
+    const detailHead = el("div", { class: "hz-inspect-detail-head" });
+    detailHead.append(
+      el("span", {}, "Selected element"),
+      el("button", { class: "hz-inspect-btn", type: "button", title: "Copy this element's HTML", onclick: copySelected }, "Copy HTML")
+    );
+    codeHost = el("pre", { class: "hz-inspect-code", tabindex: "0" }, "Pick an element in the tree or press Pick.");
+    detail.append(detailHead, codeHost);
+
+    const body = el("div", { class: "hz-inspect-body" });
+    body.append(treeHost, detail);
+
+    const form = el("form", { class: "hz-inspect-console", autocomplete: "off" });
+    consoleInput = el("input", {
+      type: "text",
+      placeholder: "Run JavaScript in this page… (Enter)",
+      "aria-label": "Run JavaScript in the page",
+      spellcheck: "false",
+      autocomplete: "off",
+    });
+    form.append(el("span", {}, ">"), consoleInput);
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      runConsole();
+    });
+    consoleOut = el("pre", { class: "hz-inspect-console-out", "aria-live": "polite" }, "");
+
+    root.append(head, statusEl, body, form, consoleOut);
+    document.body.appendChild(root);
+  }
+
+  /* ---------------- tree ---------------- */
+
+  function walk(node, depth, path, rows) {
+    if (!node || node.nodeType !== 1 || rows.length >= MAX_NODES) return;
+    rows.push({ node, depth, path });
+    if (depth >= MAX_DEPTH) return;
+    const tag = node.tagName ? node.tagName.toLowerCase() : "";
+    if (tag === "script" || tag === "style" || tag === "noscript" || tag === "template") return;
+    const kids = node.children;
+    for (let i = 0; i < kids.length; i += 1) {
+      walk(kids[i], depth + 1, path.concat(i), rows);
+      if (rows.length >= MAX_NODES) return;
+    }
+  }
+
+  function pathOf(node) {
+    if (!docRef || !node || node.nodeType !== 1) return null;
+    const path = [];
+    let current = node;
+    while (current && current !== docRef.documentElement) {
+      const parent = current.parentElement;
+      if (!parent) return null;
+      path.unshift(Array.prototype.indexOf.call(parent.children, current));
+      current = parent;
+    }
+    return current === docRef.documentElement ? path : null;
+  }
+
+  function samePath(a, b) {
+    return Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.every((value, i) => value === b[i]);
+  }
+
+  function markSelected(path) {
+    for (let i = 0; i < rowButtons.length; i += 1) {
+      const button = rowButtons[i];
+      const on = !!path && samePath(button.__path, path);
+      button.classList.toggle("is-sel", on);
+      if (on && typeof button.scrollIntoView === "function") button.scrollIntoView({ block: "nearest" });
+    }
+  }
+
+  function renderTree() {
+    if (!isOpen()) return;
+    const access = resolveFrame();
+    const active = window.hazeBrowser?.active?.() || null;
+    tagEl.textContent = active?.url || (active?.label ? String(active.label) : "");
+    treeHost.textContent = "";
+    rowButtons = [];
+    selected = null;
+    if (!access.ok) {
+      statusEl.className = "hz-inspect-status is-bad";
+      statusEl.textContent =
+        access.reason === "no-page"
+          ? "Open a proxied page in a tab first. Inspect works on the page inside the Haze browser."
+          : "This page cannot be inspected. Haze can only read pages that share its origin (proxied pages). Open the site through the proxy, or use the browser's own DevTools (F12).";
+      codeHost.textContent = "Nothing to inspect.";
+      return;
+    }
+    statusEl.className = "hz-inspect-status";
+    const rows = [];
+    walk(access.doc.documentElement, 0, [], rows);
+    statusEl.textContent =
+      "Click a node to read its HTML, or press Pick to select it in the page. " +
+      rows.length +
+      (rows.length >= MAX_NODES ? "+ nodes (capped)" : " nodes") +
+      ".";
+    const frag = document.createDocumentFragment();
+    for (const row of rows) {
+      const tag = row.node.tagName ? row.node.tagName.toLowerCase() : "node";
+      const button = el("button", {
+        class: "hz-inspect-node",
+        type: "button",
+        role: "treeitem",
+        style: "padding-left:" + (8 + row.depth * 12) + "px",
+        title: nodeLabel(row.node),
+      });
+      const cls = typeof row.node.className === "string" ? row.node.className.trim() : "";
+      button.innerHTML =
+        "<span class='c'>&lt;</span><span class='t'>" +
+        escapeHtml(tag) +
+        "</span>" +
+        (row.node.id ? "<span class='a'>#" + escapeHtml(String(row.node.id)) + "</span>" : "") +
+        (cls
+          ? cls
+              .split(/\s+/)
+              .slice(0, 2)
+              .map((c) => "<span class='a'>." + escapeHtml(c) + "</span>")
+              .join("")
+          : "") +
+        "<span class='c'>&gt;</span>";
+      button.__path = row.path;
+      button.addEventListener("click", () => selectNode(row.node, row.path));
+      rowButtons.push(button);
+      frag.appendChild(button);
+    }
+    treeHost.appendChild(frag);
+    if (!rows.length) {
+      codeHost.textContent = "The page has no elements yet.";
+    } else {
+      selectNode(access.doc.documentElement, []);
+    }
+  }
+
+  function selectNode(node, path) {
+    if (!node) return;
+    selected = node;
+    markSelected(path || null);
+    codeHost.textContent = htmlOf(node);
+  }
+
+  async function copySelected() {
+    if (!selected) {
+      window.hazeToast?.("Nothing selected yet");
+      return;
+    }
+    let html = "";
+    try {
+      html = selected.outerHTML || "";
+    } catch {}
+    try {
+      await navigator.clipboard.writeText(html);
+      window.hazeToast?.("Element HTML copied");
+    } catch {
+      window.hazeToast?.("Copy blocked by the browser");
+    }
+  }
+
+  /* ---------------- picking in the page ---------------- */
+
+  function injectStyle() {
+    if (!docRef) return;
+    let style = docRef.getElementById(STYLE_ID);
+    if (!style) {
+      style = docRef.createElement("style");
+      style.id = STYLE_ID;
+      style.textContent =
+        "." + HOVER_CLASS + "{outline:2px solid #3b82f6 !important;outline-offset:2px !important;background-color:rgba(59,130,246,.14) !important;cursor:crosshair !important;}";
+      (docRef.head || docRef.documentElement).appendChild(style);
+    }
+  }
+
+  function onOver(event) {
+    const target = event.target;
+    if (!target || target.nodeType !== 1) return;
+    if (hovered && hovered !== target && hovered.classList) hovered.classList.remove(HOVER_CLASS);
+    hovered = target;
+    if (target.classList) target.classList.add(HOVER_CLASS);
+  }
+
+  function onOut(event) {
+    if (!hovered) return;
+    if (event.relatedTarget && hovered.contains && hovered.contains(event.relatedTarget)) return;
+    if (hovered.classList) hovered.classList.remove(HOVER_CLASS);
+    hovered = null;
+  }
+
+  function onClick(event) {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    const target = event.target && event.target.nodeType === 1 ? event.target : null;
+    // Drop the hover highlight first so the copied HTML has no inspector class in it.
+    if (hovered) {
+      try {
+        if (hovered.classList) hovered.classList.remove(HOVER_CLASS);
+      } catch {}
+      hovered = null;
+    }
+    if (target) selectFromPage(target);
+    stopPicking();
+  }
+
+  function onKey(event) {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      stopPicking();
+    }
+  }
+
+  function selectFromPage(node) {
+    selected = node;
+    markSelected(pathOf(node));
+    codeHost.textContent = htmlOf(node);
+  }
+
+  function startPicking() {
+    const access = resolveFrame();
+    if (!access.ok) {
+      window.hazeToast?.("Nothing to inspect on this page");
+      return;
+    }
+    if (picking) return;
+    picking = true;
+    pickBtn.classList.add("is-on");
+    pickBtn.setAttribute("aria-pressed", "true");
+    injectStyle();
+    docRef.addEventListener("mouseover", onOver, true);
+    docRef.addEventListener("mouseout", onOut, true);
+    docRef.addEventListener("click", onClick, true);
+    docRef.addEventListener("keydown", onKey, true);
+    window.hazeToast?.("Pick an element in the page — Esc cancels");
+  }
+
+  function stopPicking() {
+    if (!picking) return;
+    picking = false;
+    if (pickBtn) {
+      pickBtn.classList.remove("is-on");
+      pickBtn.setAttribute("aria-pressed", "false");
+    }
+    if (hovered) {
+      try {
+        if (hovered.classList) hovered.classList.remove(HOVER_CLASS);
+      } catch {}
+      hovered = null;
+    }
+    if (docRef) {
+      try {
+        docRef.removeEventListener("mouseover", onOver, true);
+        docRef.removeEventListener("mouseout", onOut, true);
+        docRef.removeEventListener("click", onClick, true);
+        docRef.removeEventListener("keydown", onKey, true);
+        docRef.getElementById(STYLE_ID)?.remove();
+      } catch {}
+    }
+  }
+
+  function togglePicking() {
+    if (picking) stopPicking();
+    else startPicking();
+  }
+
+  /* ---------------- console ---------------- */
+
+  function logLine(text) {
+    log.push(text);
+    if (log.length > 6) log.shift();
+    consoleOut.textContent = log.join("\n\n");
+    consoleOut.scrollTop = consoleOut.scrollHeight;
+  }
+
+  function runConsole() {
+    const source = consoleInput.value.trim();
+    if (!source) return;
+    consoleInput.value = "";
+    let text = "";
+    try {
+      const access = resolveFrame();
+      if (!access.ok) {
+        text = access.reason === "no-page" ? "Open a page first." : "This page is not readable by Haze (cross-origin).";
+      } else {
+        // Run in the page's own window, like a browser console.
+        const result = access.win.eval(source);
+        if (result === undefined) text = "undefined";
+        else if (typeof result === "string") text = JSON.stringify(result);
+        else {
+          try {
+            text = JSON.stringify(result, null, 2);
+          } catch {
+            text = String(result);
+          }
+        }
+      }
+    } catch (err) {
+      text = "Error: " + (err && err.message ? err.message : String(err));
+    }
+    if (text.length > 1600) text = text.slice(0, 1600) + " …";
+    logLine("> " + source + "\n" + text);
+  }
+
+  /* ---------------- open / close ---------------- */
+
+  function open() {
+    build();
+    root.hidden = false;
+    renderTree();
+  }
+
+  function close() {
+    if (!root || root.hidden) return;
+    stopPicking();
+    root.hidden = true;
+    selected = null;
+  }
+
+  function isOpen() {
+    return !!(root && !root.hidden);
+  }
+
+  window.addEventListener(
+    "keydown",
+    (event) => {
+      if (event.key !== "Escape" || !isOpen()) return;
+      if (picking) {
+        stopPicking();
+      } else {
+        event.preventDefault();
+        event.stopPropagation();
+        close();
+      }
+    },
+    true
+  );
+
+  document.addEventListener("haze:tabs-changed", () => {
+    if (isOpen()) renderTree();
+  });
+
+  window.hazeInspect = { open, close, isOpen };
+})();
+
+}
+</script>
+  <script type="module" data-inlined="lock.js">
+if (!window.__HAZE_LOCAL_EDITION__) {
+/* ==========================================================================
+   Haze — optional password lock
+   --------------------------------------------------------------------------
+   An optional passcode screen for Haze itself. When a password is set and
+   the lock is on, Haze shows a lock screen when it opens
+   (once per browser session) and whenever "Lock now" is pressed.
+
+   How it is stored: a random salt and the SHA-256 hash of the password live
+   in localStorage under "haze-lock-v1". The password itself is never stored.
+   This is a local screen lock for this browser only. It does not encrypt
+   files, history or tabs, and anyone with access to this browser's developer
+   tools can bypass it. "Forgot password?" wipes Haze's local data instead.
+   ========================================================================== */
+
+(function initLock() {
+  "use strict";
+  if (window.hazeLock) return;
+
+  const KEY = "haze-lock-v1";
+  const SESSION_KEY = "haze-lock-session";
+  const MIN_LENGTH = 4;
+
+  let overlay = null;
+  let card = null;
+  let input = null;
+  let errEl = null;
+  let locked = false;
+
+  /* ---------------- storage ---------------- */
+
+  function readRecord() {
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (!raw) return null;
+      const rec = JSON.parse(raw);
+      if (!rec || typeof rec !== "object" || !rec.hash || !rec.salt) return null;
+      return rec;
+    } catch {
+      return null;
+    }
+  }
+
+  function writeRecord(rec) {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(rec));
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  function clearRecord() {
+    try {
+      localStorage.removeItem(KEY);
+    } catch {}
+  }
+
+  function toast(message) {
+    window.hazeToast?.(message);
+  }
+
+  const toHex = (buffer) => Array.from(new Uint8Array(buffer), (b) => b.toString(16).padStart(2, "0")).join("");
+
+  function randomSalt() {
+    const bytes = new Uint8Array(16);
+    crypto.getRandomValues(bytes);
+    return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  async function hashPassword(password, salt) {
+    if (!window.crypto?.subtle) throw new Error("Web Crypto is not available on this page. Open Haze over HTTPS or localhost.");
+    const data = new TextEncoder().encode(salt + ":" + password);
+    const digest = await crypto.subtle.digest("SHA-256", data);
+    return toHex(digest);
+  }
+
+  /* ---------------- lock overlay ---------------- */
+
+  function buildOverlay() {
+    if (overlay) return;
+    overlay = document.createElement("div");
+    overlay.id = "hz-lock";
+    overlay.className = "hz-lock";
+    overlay.hidden = true;
+
+    card = document.createElement("div");
+    card.className = "hz-lock-card";
+    card.setAttribute("role", "dialog");
+    card.setAttribute("aria-modal", "true");
+    card.setAttribute("aria-label", "Haze is locked");
+
+    const mark = document.createElement("span");
+    mark.className = "hz-lock-mark";
+    mark.textContent = "Haze";
+
+    const title = document.createElement("h2");
+    title.textContent = "Haze is locked";
+
+    const sub = document.createElement("p");
+    sub.textContent = "Enter your password to continue.";
+
+    const form = document.createElement("form");
+    form.className = "hz-lock-form";
+    form.autocomplete = "off";
+
+    input = document.createElement("input");
+    input.type = "password";
+    input.className = "hz-lock-input";
+    input.id = "hz-lock-input";
+    input.placeholder = "Password";
+    input.setAttribute("aria-label", "Password");
+    input.autocomplete = "current-password";
+    input.maxLength = 128;
+
+    const submit = document.createElement("button");
+    submit.type = "submit";
+    submit.className = "hz-lock-submit";
+    submit.textContent = "Unlock";
+
+    form.append(input, submit);
+
+    errEl = document.createElement("p");
+    errEl.className = "hz-lock-err";
+    errEl.id = "hz-lock-err";
+    errEl.setAttribute("aria-live", "assertive");
+
+    const forgot = document.createElement("button");
+    forgot.type = "button";
+    forgot.className = "hz-lock-forgot";
+    forgot.id = "hz-lock-forgot";
+    forgot.textContent = "Forgot password? Wipe Haze data on this device";
+    forgot.addEventListener("click", () => {
+      try {
+        localStorage.clear();
+        sessionStorage.clear();
+      } catch {}
+      try {
+        window.location.reload();
+      } catch {}
+    });
+
+    const note = document.createElement("p");
+    note.className = "hz-lock-note";
+    note.textContent = "This is a local screen lock for this browser. It does not encrypt your data.";
+
+    card.append(mark, title, sub, form, errEl, forgot, note);
+    overlay.appendChild(card);
+    document.body.appendChild(overlay);
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const rec = readRecord();
+      if (!rec) {
+        hideOverlay();
+        return;
+      }
+      const attempt = input.value;
+      if (!attempt) {
+        errEl.textContent = "Type your password.";
+        input.focus();
+        return;
+      }
+      try {
+        const hash = await hashPassword(attempt, rec.salt);
+        if (hash !== rec.hash) {
+          errEl.textContent = "Wrong password. Try again.";
+          card.classList.remove("is-shake");
+          void card.offsetWidth;
+          card.classList.add("is-shake");
+          input.select();
+          return;
+        }
+      } catch (err) {
+        errEl.textContent = err && err.message ? err.message : "Could not check the password.";
+        return;
+      }
+      input.value = "";
+      errEl.textContent = "";
+      try {
+        sessionStorage.setItem(SESSION_KEY, "1");
+      } catch {}
+      hideOverlay();
+      toast("Unlocked");
+    });
+  }
+
+  function showOverlay() {
+    buildOverlay();
+    locked = true;
+    overlay.hidden = false;
+    document.documentElement.classList.add("haze-locked");
+    try {
+      sessionStorage.removeItem(SESSION_KEY);
+    } catch {}
+    errEl.textContent = "";
+    input.value = "";
+    setTimeout(() => input.focus({ preventScroll: true }), 40);
+  }
+
+  function hideOverlay() {
+    locked = false;
+    if (overlay) overlay.hidden = true;
+    document.documentElement.classList.remove("haze-locked");
+  }
+
+  function lock() {
+    const rec = readRecord();
+    if (!rec) {
+      toast("Set a password in Settings → Privacy & data first");
+      return false;
+    }
+    showOverlay();
+    return true;
+  }
+
+  function isLocked() {
+    return locked;
+  }
+
+  /* ---------------- settings card ---------------- */
+
+  function settingsHost() {
+    return document.getElementById("lock-card");
+  }
+
+  let statusEl = null;
+  let toggleEl = null;
+  let newInput = null;
+  let confirmInput = null;
+  let saveBtn = null;
+  let nowBtn = null;
+  let clearBtn = null;
+
+  function paintSettings() {
+    if (!statusEl) return;
+    const rec = readRecord();
+    if (!rec) {
+      statusEl.textContent = "No password set. The lock is off.";
+      if (toggleEl) toggleEl.checked = false;
+      if (clearBtn) clearBtn.hidden = true;
+      if (nowBtn) nowBtn.textContent = "Lock now";
+      return;
+    }
+    const on = !!rec.enabled && rec.onStart !== false;
+    statusEl.textContent = on
+      ? "Password set. Haze locks when it opens (once per browser session, and with Lock now)."
+      : "Password set, but the lock is off. Turn on “Lock when Haze opens” or press Lock now.";
+    if (toggleEl) toggleEl.checked = on;
+    if (clearBtn) clearBtn.hidden = false;
+  }
+
+  function wireSettings() {
+    const host = settingsHost();
+    if (!host) return;
+    statusEl = document.getElementById("lock-status");
+    toggleEl = document.getElementById("lock-enabled-toggle");
+    newInput = document.getElementById("lock-new");
+    confirmInput = document.getElementById("lock-confirm");
+    saveBtn = document.getElementById("lock-save");
+    nowBtn = document.getElementById("lock-now");
+    clearBtn = document.getElementById("lock-clear");
+
+    saveBtn?.addEventListener("click", async () => {
+      const pw = newInput.value;
+      const again = confirmInput.value;
+      if (pw.length < MIN_LENGTH) {
+        statusEl.textContent = "Use at least " + MIN_LENGTH + " characters.";
+        newInput.focus();
+        return;
+      }
+      if (pw !== again) {
+        statusEl.textContent = "The two passwords do not match.";
+        confirmInput.focus();
+        return;
+      }
+      try {
+        const salt = randomSalt();
+        const hash = await hashPassword(pw, salt);
+        const ok = writeRecord({ enabled: true, onStart: true, salt, hash, v: 1 });
+        if (!ok) {
+          statusEl.textContent = "Could not save the password — browser storage is full or blocked.";
+          return;
+        }
+        try {
+          sessionStorage.setItem(SESSION_KEY, "1");
+        } catch {}
+        newInput.value = "";
+        confirmInput.value = "";
+        paintSettings();
+        toast("Password set. Haze will lock when it opens next time.");
+      } catch (err) {
+        statusEl.textContent = err && err.message ? err.message : "Could not set the password.";
+      }
+    });
+
+    toggleEl?.addEventListener("change", () => {
+      const rec = readRecord();
+      if (!rec) {
+        toggleEl.checked = false;
+        statusEl.textContent = "Set a password first.";
+        toast("Set a password first");
+        return;
+      }
+      rec.enabled = toggleEl.checked;
+      rec.onStart = toggleEl.checked;
+      writeRecord(rec);
+      if (toggleEl.checked) {
+        try {
+          sessionStorage.removeItem(SESSION_KEY);
+        } catch {}
+      }
+      paintSettings();
+      toast(toggleEl.checked ? "Lock when Haze opens: on" : "Lock when Haze opens: off");
+    });
+
+    nowBtn?.addEventListener("click", () => {
+      const rec = readRecord();
+      if (!rec) {
+        statusEl.textContent = "Set a password first.";
+        toast("Set a password first");
+        newInput?.focus();
+        return;
+      }
+      lock();
+    });
+
+    clearBtn?.addEventListener("click", () => {
+      clearRecord();
+      try {
+        sessionStorage.removeItem(SESSION_KEY);
+      } catch {}
+      paintSettings();
+      toast("Password removed");
+    });
+
+    paintSettings();
+  }
+
+  /* ---------------- keep shortcuts out while locked ---------------- */
+
+  window.addEventListener(
+    "keydown",
+    (event) => {
+      if (!locked) return;
+      const target = event.target;
+      if (target && overlay && overlay.contains(target)) return;
+      event.stopPropagation();
+      if (event.key !== "Tab") event.preventDefault();
+    },
+    true
+  );
+
+  /* ---------------- start ---------------- */
+
+  function start() {
+    buildOverlay();
+    wireSettings();
+    const rec = readRecord();
+    if (!rec || !rec.enabled || rec.onStart === false) return;
+    let unlockedThisSession = false;
+    try {
+      unlockedThisSession = sessionStorage.getItem(SESSION_KEY) === "1";
+    } catch {}
+    if (!unlockedThisSession) showOverlay();
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start, { once: true });
+  else start();
+
+  window.hazeLock = {
+    lock,
+    isLocked,
+    hasPassword: () => !!readRecord(),
+  };
+})();
+
+}
+</script>
   <script type="module" data-inlined="vm.js">
 if (!window.__HAZE_LOCAL_EDITION__) {
 /* ==========================================================================
@@ -27766,6 +28935,9 @@ if (!window.__HAZE_LOCAL_EDITION__) {
     themes: { label: "Themes", icon: "palette" },
     appearance: { label: "Appearance", icon: "sun" },
   };
+  const SIDE_MIN = 176;
+  const SIDE_MAX = 288;
+  /* width default matches :root --hz-side-w in index.css (pre-JS paint) */
   const SIDE_DEFAULT = {
     width: 204,
     mode: "full",
@@ -27798,7 +28970,7 @@ if (!window.__HAZE_LOCAL_EDITION__) {
     config.order = [...new Set(config.order.filter((id) => SIDE_ITEMS[id]))];
     for (const id of SIDE_DEFAULT.order) if (!config.order.includes(id)) config.order.push(id);
     if (!Array.isArray(config.itemsHidden)) config.itemsHidden = [];
-    config.width = Math.max(176, Math.min(288, Number(config.width) || 204));
+    config.width = Math.max(SIDE_MIN, Math.min(SIDE_MAX, Number(config.width) || SIDE_DEFAULT.width));
     config.mode = config.mode === "icons" ? "icons" : "full";
     return config;
   }
@@ -28197,7 +29369,7 @@ if (!window.__HAZE_LOCAL_EDITION__) {
           "Collapse to icons, resize the rail, reorder items and hide what you do not use.",
           '<div class="hz-segment-row"><span class="hz-segment-label">Mode</span><div class="hz-segment" id="hz-side-mode">' +
             '<button type="button" data-side-mode="full">Full</button><button type="button" data-side-mode="icons">Icons only</button></div></div>' +
-            '<label class="hz-field"><span>Width <b id="hz-side-width-label">204px</b></span><input id="hz-side-width" type="range" min="176" max="288" step="4" value="204" /></label>' +
+            '<label class="hz-field"><span>Width <b id="hz-side-width-label">' + SIDE_DEFAULT.width + 'px</b></span><input id="hz-side-width" type="range" min="' + SIDE_MIN + '" max="' + SIDE_MAX + '" step="4" value="' + SIDE_DEFAULT.width + '" /></label>' +
             '<label class="hz-field hz-field-inline"><span>Sidebar accent</span><input id="hz-side-accent" type="color" value="#ff3b4e" /><button type="button" class="ghost-btn" data-side-accent-reset>Use theme</button></label>' +
             '<div class="hz-side-items" id="hz-side-items"></div>' +
             '<p class="muted hz-note">Use the arrows to reorder. Hiding an item only hides the rail link; the app still works.</p>',
@@ -31383,7 +32555,7 @@ html[data-haze-local] body > #hz-local:not([hidden]) { display: block !important
           <div>
             <span class="apps-kicker"><i aria-hidden="true"></i>haze://apps</span>
             <h2>Apps</h2>
-            <p class="muted">Everything built into Haze, plus a few hand-picked escapes from the web. Pin what you use and pick up where you left off.</p>
+            <p class="muted">Everything built into Haze, plus hand-picked escapes from the web — YouTube, Discord, GeForce NOW and more. Pin what you use and pick up where you left off.</p>
           </div>
           <div class="apps-count" aria-live="polite"><b id="haze-apps-count">0</b><span>apps</span></div>
         </div>
@@ -35116,6 +36288,17 @@ button { -webkit-tap-highlight-color: transparent; }
                   <option value="https://x.com">X (Twitter)</option>
                   <option value="https://instagram.com">Instagram</option>
                   <option value="https://www.roblox.com">Roblox</option>
+                  <option value="https://play.geforcenow.com">GeForce NOW</option>
+                  <option value="https://luna.amazon.com/">Amazon Luna</option>
+                  <option value="https://now.gg">Now.GG</option>
+                  <option value="https://gemini.google.com">Google Gemini</option>
+                  <option value="https://mail.google.com/">Gmail</option>
+                  <option value="https://canva.com">Canva</option>
+                  <option value="https://web.telegram.org/">Telegram</option>
+                  <option value="https://pinterest.com">Pinterest</option>
+                  <option value="https://soundcloud.com">SoundCloud</option>
+                  <option value="https://www.newgrounds.com">Newgrounds</option>
+                  <option value="https://vscode.dev">VS Code</option>
                 </select>
               </label>
               <button id="quick-jump-go" class="ghost-btn" type="button">Go</button>
@@ -35147,6 +36330,23 @@ button { -webkit-tap-highlight-color: transparent; }
             <div class="cloak-custom-row">
               <button id="wipe-btn" class="ghost-btn" type="button">Wipe everything</button>
             </div>
+          </div>
+
+          <div class="settings-card" id="lock-card">
+            <h3>Password lock</h3>
+            <p class="muted">Optional. Ask for a password when Haze opens on this device, or lock it with one tap. The password stays in this browser as a salted hash.</p>
+            <p class="muted" id="lock-status" aria-live="polite">No password set. The lock is off.</p>
+            <label class="widget-toggle"><input id="lock-enabled-toggle" type="checkbox" /> Lock when Haze opens</label>
+            <div class="cloak-custom-row">
+              <input id="lock-new" type="password" placeholder="New password (4+ characters)" autocomplete="new-password" maxlength="64" />
+              <input id="lock-confirm" type="password" placeholder="Repeat password" autocomplete="new-password" maxlength="64" />
+            </div>
+            <div class="cloak-custom-row">
+              <button id="lock-save" class="ghost-btn" type="button">Set password</button>
+              <button id="lock-now" class="ghost-btn" type="button">Lock now</button>
+              <button id="lock-clear" class="ghost-btn" type="button" hidden>Remove password</button>
+            </div>
+            <p class="muted">A local screen lock only. Anyone with this browser's developer tools can bypass it, and it does not encrypt your data. Forgot the password? The lock screen has a wipe option.</p>
           </div>
 
           <div class="settings-card" id="cloak-card">

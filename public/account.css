@@ -505,12 +505,12 @@
 
 /* ---- account ---- */
 
-.hz-account-backdrop { background: rgba(0, 0, 0, 0.3); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+.hz-account-backdrop { background: rgba(0, 0, 0, 0.3); backdrop-filter: none; -webkit-backdrop-filter: none; }
 .hz-account-panel {
   width: min(430px, 100%);
   padding: 30px;
   border: 1px solid var(--air-line);
-  border-radius: 26px;
+  border-radius: 20px;
   background: var(--panel);
   color: var(--text);
   box-shadow: var(--air-shadow-float);
@@ -539,7 +539,7 @@
 .hz-auth-or::before, .hz-auth-or::after { background: var(--air-line); }
 .hz-auth-field { margin-bottom: 10px; color: var(--air-2); font-size: 0.75rem; letter-spacing: 0; }
 .hz-auth-field input { min-height: 44px; padding: 0 14px; border: 1px solid var(--air-line); border-radius: 12px; background: var(--air-fill); color: var(--text); font-size: 0.875rem; }
-.hz-auth-field input:focus { border-color: color-mix(in srgb, var(--accent) 55%, transparent); background: var(--panel); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 10%, transparent); }
+.hz-auth-field input:focus { border-color: color-mix(in srgb, var(--accent) 55%, transparent); background: var(--panel); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 12%, transparent); }
 .hz-auth-continue { min-height: 44px; border-radius: 999px; background: var(--accent); color: var(--accent-contrast); font-size: 0.875rem; font-weight: 600; }
 .hz-auth-switch { margin-top: 14px; color: var(--air-accent-text); font-size: 0.8125rem; font-weight: 500; }
 .hz-account-note { color: var(--air-3); font-size: 0.75rem; line-height: 1.5; }

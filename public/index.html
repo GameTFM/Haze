@@ -24,6 +24,8 @@
   <link rel="stylesheet" href="movies.css" />
   <link rel="stylesheet" href="control.css" />
   <link rel="stylesheet" href="lab.css" />
+  <link rel="stylesheet" href="inspect.css" />
+  <link rel="stylesheet" href="lock.css" />
   <link rel="stylesheet" href="haze-pro.css" />
   <link rel="stylesheet" href="haze-refine.css" />
   <script src="search.js" defer></script>
@@ -32,9 +34,12 @@
   <script type="module" src="os.js"></script>
   <script type="module" src="copilot.js"></script>
   <script src="openflix-catalog.js"></script>
+  <script src="web-apps.js"></script>
   <script type="module" src="movies.js"></script>
   <script type="module" src="control.js"></script>
   <script type="module" src="lab.js"></script>
+  <script type="module" src="inspect.js"></script>
+  <script type="module" src="lock.js"></script>
   <script type="module" src="vm.js"></script>
   <script type="module" src="haze-pro.js"></script>
 </head>
@@ -628,7 +633,7 @@
           <div>
             <span class="apps-kicker"><i aria-hidden="true"></i>haze://apps</span>
             <h2>Apps</h2>
-            <p class="muted">Everything built into Haze, plus a few hand-picked escapes from the web. Pin what you use and pick up where you left off.</p>
+            <p class="muted">Everything built into Haze, plus hand-picked escapes from the web — YouTube, Discord, GeForce NOW and more. Pin what you use and pick up where you left off.</p>
           </div>
           <div class="apps-count" aria-live="polite"><b id="haze-apps-count">0</b><span>apps</span></div>
         </div>
@@ -1070,6 +1075,17 @@
                   <option value="https://x.com">X (Twitter)</option>
                   <option value="https://instagram.com">Instagram</option>
                   <option value="https://www.roblox.com">Roblox</option>
+                  <option value="https://play.geforcenow.com">GeForce NOW</option>
+                  <option value="https://luna.amazon.com/">Amazon Luna</option>
+                  <option value="https://now.gg">Now.GG</option>
+                  <option value="https://gemini.google.com">Google Gemini</option>
+                  <option value="https://mail.google.com/">Gmail</option>
+                  <option value="https://canva.com">Canva</option>
+                  <option value="https://web.telegram.org/">Telegram</option>
+                  <option value="https://pinterest.com">Pinterest</option>
+                  <option value="https://soundcloud.com">SoundCloud</option>
+                  <option value="https://www.newgrounds.com">Newgrounds</option>
+                  <option value="https://vscode.dev">VS Code</option>
                 </select>
               </label>
               <button id="quick-jump-go" class="ghost-btn" type="button">Go</button>
@@ -1101,6 +1117,23 @@
             <div class="cloak-custom-row">
               <button id="wipe-btn" class="ghost-btn" type="button">Wipe everything</button>
             </div>
+          </div>
+
+          <div class="settings-card" id="lock-card">
+            <h3>Password lock</h3>
+            <p class="muted">Optional. Ask for a password when Haze opens on this device, or lock it with one tap. The password stays in this browser as a salted hash.</p>
+            <p class="muted" id="lock-status" aria-live="polite">No password set. The lock is off.</p>
+            <label class="widget-toggle"><input id="lock-enabled-toggle" type="checkbox" /> Lock when Haze opens</label>
+            <div class="cloak-custom-row">
+              <input id="lock-new" type="password" placeholder="New password (4+ characters)" autocomplete="new-password" maxlength="64" />
+              <input id="lock-confirm" type="password" placeholder="Repeat password" autocomplete="new-password" maxlength="64" />
+            </div>
+            <div class="cloak-custom-row">
+              <button id="lock-save" class="ghost-btn" type="button">Set password</button>
+              <button id="lock-now" class="ghost-btn" type="button">Lock now</button>
+              <button id="lock-clear" class="ghost-btn" type="button" hidden>Remove password</button>
+            </div>
+            <p class="muted">A local screen lock only. Anyone with this browser's developer tools can bypass it, and it does not encrypt your data. Forgot the password? The lock screen has a wipe option.</p>
           </div>
 
           <div class="settings-card" id="cloak-card">

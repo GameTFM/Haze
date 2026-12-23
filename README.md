@@ -79,7 +79,8 @@ One click — pick a host. Railway, Render, Koyeb, DigitalOcean, Heroku, and Goo
 
 - **Dual proxy engines** — Scramjet v2.1 (default) and Ultraviolet, switchable in Settings; switching marks an intentional switch and reloads Haze without a worker-claim loop.
 - **Address bar** doubles as a search box; 5 search engines (Brave default, Google, DuckDuckGo, Bing, Startpage) with engine-aware placeholders.
-- **Quick jump** dropdown (Settings → Browsing): YouTube, Discord, Spotify, TikTok, Twitch, Reddit, X, Instagram, Roblox — one click launches it through the proxy.
+- **Quick jump** dropdown (Settings → Browsing): YouTube, Discord, Spotify, TikTok, Twitch, Reddit, X, Instagram, Roblox, GeForce NOW, Amazon Luna, Now.GG, Google Gemini, Gmail, Canva, Telegram, Pinterest, SoundCloud, Newgrounds and VS Code — one click launches it through the proxy.
+- **Apps** view also lists extra web apps from `public/web-apps.js`: GeForce NOW, Amazon Luna, Now.GG, Steam, Google Gemini, Canva, VS Code and more. Edit that file to add or remove tiles.
 - **Sidebar jump list** — the sidebar grows a "jump" section with the big sites (toggleable).
 - **Open searches in a real new tab** (toggle), **custom new-tab page** (home / blank / any URL) with fresh-tab detection.
 - **Local history** (opt-in) with viewer modal, one-click relaunch, and clear; **custom pinned shortcuts** on the home screen with shuffle + "Surprise me" random pin.

@@ -160,6 +160,7 @@
     "```",
     "Allowed types: open_url (http or https only), open_view (home, apps, games, movies, music, ai, chat, settings, terminal, lab, library), new_tab, close_tab, search (query), and local.",
     'A local action looks like {"type":"local","action":"open_app","app":"notepad","label":"Open Notepad"}. Local actions are limited to open_url, open_app (notepad, calculator, explorer, settings, terminal), open_folder (downloads, desktop, documents) and lock.',
+    "Haze has its own assistant called Haze AI. When the user asks for ChatGPT or another OpenAI chat, open Haze AI with {\"type\":\"open_view\",\"view\":\"ai\",\"label\":\"Open Haze AI\"} instead of an outside URL.",
     "Only propose an action the user explicitly asked for. Use only a URL the user gave or a well-known site they named. Never say the action is already done; the user confirms it."
   ].join("\n");
 
@@ -180,9 +181,21 @@
     roblox: "https://www.roblox.com/",
     wikipedia: "https://www.wikipedia.org/",
     netflix: "https://www.netflix.com/",
-    chatgpt: "https://chatgpt.com/",
     duckduckgo: "https://duckduckgo.com/",
   };
+
+  /* ChatGPT asks open Haze's own assistant instead of an outside site. */
+  const HAZE_AI_ALIASES = { chatgpt: true, "chat gpt": true, gpt: true, openai: true, "haze ai": true, hazeai: true };
+  function isChatGptUrl(url) {
+    try {
+      return /(^|\.)(chatgpt\.com|chat\.openai\.com)$/i.test(new URL(url).hostname);
+    } catch {
+      return false;
+    }
+  }
+  function openHazeAi(label) {
+    return { type: "open_view", view: "ai", label: clean(label, 60) || "Open Haze AI" };
+  }
 
   const ACTION_VIEWS = {
     home: "home",
@@ -964,6 +977,7 @@
     const type = clean(raw.type, 24).toLowerCase();
     if (type === "open_url") {
       const url = httpUrl(raw.url);
+      if (url && isChatGptUrl(url)) return openHazeAi("Open Haze AI");
       return url ? { type, url, label: clean(raw.label, 60) || "Open link" } : null;
     }
     if (type === "open_view") {
@@ -980,6 +994,7 @@
       const action = clean(raw.action, 24).toLowerCase();
       if (action === "open_url") {
         const url = httpUrl(raw.url);
+        if (url && isChatGptUrl(url)) return openHazeAi("Open Haze AI");
         return url ? { type, action, url, label: clean(raw.label, 60) || "Open link on laptop" } : null;
       }
       if (action === "open_app") {
@@ -1027,6 +1042,7 @@
         .replace(/\s+on\s+(?:my|this)\s+laptop$/, "")
         .replace(/\s+(?:in a new tab|in a tab|for me|please)$/, "")
         .trim();
+      if (HAZE_AI_ALIASES[target]) return openHazeAi("Open Haze AI");
       if (ACTION_VIEWS[target]) return { type: "open_view", view: ACTION_VIEWS[target], label: "Open " + target };
       if (ACTION_APPS[target]) return { type: "local", action: "open_app", app: target, label: "Open " + ACTION_APPS[target] };
       if (ACTION_SITES[target]) return { type: "open_url", url: ACTION_SITES[target], label: "Open " + target };

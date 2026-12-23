@@ -4701,6 +4701,8 @@ function paletteCommands() {
     { label: "View local history", run: () => $haze("history-view-btn").click() },
     { label: "Download notes as .txt", run: () => $haze("notes-export-btn").click() },
     { label: "Export settings", run: () => $haze("export-data-btn").click() },
+    { label: "Lock Haze", run: () => window.hazeLock?.lock?.() },
+    { label: "Inspect element", run: () => window.hazeInspect?.open?.() },
     { label: "Panic (cloaked redirect)", run: () => window.location.replace("https://classroom.google.com/") },
   ];
   const s = loadSettings();
@@ -6602,7 +6604,8 @@ $haze("history-clear-btn")?.addEventListener("click", async () => {
     menu.append(
       hazeMenuItem("Find in page", "Ctrl+F", false, hazeFindOpen),
       hazeMenuItem(hazeReaderOn() ? "Exit reading view" : "Reading view", "", false, hazeReaderToggle),
-      saveItem
+      saveItem,
+      hazeMenuItem("Inspect element", "", false, () => window.hazeInspect?.open?.())
     );
     const sep = document.createElement("div");
     sep.className = "hz-page-menu-sep";
@@ -6990,6 +6993,15 @@ window.hazeOSBridge = {
     { id: "github", name: "GitHub", glyph: "◧", kind: "web", url: "https://github.com", tone: "slate", desc: "Code, releases and the haze source." },
     { id: "reddit", name: "Reddit", glyph: "◍", kind: "web", url: "https://www.reddit.com", tone: "amber", desc: "Communities, threads and the front page." },
   ];
+
+  /* Extra web apps (web-apps.js). */
+  const seenAppIds = new Set(APPS.map((app) => app.id));
+  const extraWebApps = Array.isArray(window.HAZE_WEB_APPS) ? window.HAZE_WEB_APPS : [];
+  for (const app of extraWebApps) {
+    if (!app || app.hidden || !app.id || !app.url || seenAppIds.has(app.id)) continue;
+    seenAppIds.add(app.id);
+    APPS.push(app);
+  }
 
   const appById = new Map(APPS.map((app) => [app.id, app]));
   const PIN_KEY = "haze-app-pins-v1";

@@ -158,6 +158,7 @@
     '<button type="button" data-gx-action="settings">All settings</button>' +
     '<button type="button" data-gx-action="history">History</button>' +
     '<button type="button" data-gx-action="downloads">Downloads</button>' +
+    '<button type="button" data-gx-action="lock">Lock Haze</button>' +
     '<button type="button" data-gx-action="reload" class="danger">Reconnect Haze</button>' +
     "</div>" +
     '<p class="hz-gx-note">CPU, RAM and bandwidth are not available to web pages, so they are absent here. Origin latency measures this deployment, not the Wisp tunnel.</p>' +
@@ -376,6 +377,11 @@
       if (name === "downloads") {
         close();
         window.hazeLibrary?.open?.("downloads");
+        return;
+      }
+      if (name === "lock") {
+        close();
+        window.hazeLock?.lock?.();
         return;
       }
       if (name === "reload") {
