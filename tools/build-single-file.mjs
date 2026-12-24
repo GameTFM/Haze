@@ -243,6 +243,9 @@ function inlineLinks(html) {
     if (!href) return tag;
     const rel = (tag.match(/\brel=["']?([^"'\s>]+)/i)?.[1] ?? "").toLowerCase();
     const isIcon = rel === "icon" || rel === "shortcut";
+    // Install metadata stays on the live site. A saved copy cannot be installed
+    // as an app, and the live pages carry the manifest and touch icon themselves.
+    if (rel === "manifest" || rel === "apple-touch-icon") return "";
     if (rel !== "stylesheet" && !isIcon) return tag; // audited at the end
 
     const file = localFile(href[1]);
@@ -669,7 +672,19 @@ const LOCAL_EDITION_SCRIPT = `<script data-inlined="haze-local">
 
   /* a file:// page can never own a service worker, whatever globals exist */
   var httpish = location.protocol === "http:" || location.protocol === "https:";
-  if (!httpish || !engineReady()) show();
+  if (!httpish) {
+    show();
+    return;
+  }
+  if (engineReady()) return;
+
+  /* The proxy engine scripts load after first paint. A served copy that lacks
+     them calls this from index.js when the script load fails; a copy whose UI
+     never boots falls back to the screen below. */
+  window.__hazeShowLocalScreen = show;
+  setTimeout(function () {
+    if (!window.__HAZE_APP_LOADED__ && !engineReady() && !(window.$haze && window.$haze.ready)) show();
+  }, 12000);
 })();
 </script>`;
 

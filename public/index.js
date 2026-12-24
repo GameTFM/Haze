@@ -3654,6 +3654,9 @@ function ensureEngineScripts(engine) {
     })
     .catch((err) => {
       engineScriptsPromise = null;
+      try {
+        window.__hazeShowLocalScreen?.();
+      } catch {}
       throw err;
     });
   return engineScriptsPromise;
@@ -7067,13 +7070,26 @@ window.hazeOSBridge = {
   const recentsGrid = document.getElementById("haze-apps-recents-grid");
   const recentsClear = document.getElementById("haze-apps-recents-clear");
 
-  /* The Apps page shows only the web app catalogue (web-apps.js). Built-in
-     views like Home, Lab, Games and Settings stay in the sidebar and palette. */
+  /* The Apps page shows the UseInterstellar/Interstellar app library
+     (web-apps.js) plus custom apps the user adds. Built-in views like Home,
+     Lab, Games and Settings stay in the sidebar and palette. */
+  const CUSTOM_KEY = "haze-custom-apps-v1";
   const seenAppIds = new Set();
   const APPS = [];
+  function readCustomApps() {
+    try {
+      const stored = JSON.parse(localStorage.getItem(CUSTOM_KEY) || "[]");
+      if (!Array.isArray(stored)) return [];
+      return stored.filter((app) => app && app.id && app.name && app.url);
+    } catch {
+      return [];
+    }
+  }
+  let customApps = readCustomApps();
   const catalogueApps = Array.isArray(window.HAZE_WEB_APPS) ? window.HAZE_WEB_APPS : [];
-  for (const app of catalogueApps) {
-    if (!app || app.hidden || !app.id || (!app.url && !app.view) || seenAppIds.has(app.id)) continue;
+  for (const app of [...catalogueApps, ...customApps]) {
+    if (!app || app.hidden || !app.id || seenAppIds.has(app.id)) continue;
+    if (!app.url && !app.view && app.kind !== "create" && !app.error) continue;
     seenAppIds.add(app.id);
     APPS.push(app);
   }
@@ -7115,9 +7131,13 @@ window.hazeOSBridge = {
   let pins = readStoredIds(PIN_KEY, APPS.length);
   let recents = readStoredIds(RECENT_KEY, MAX_RECENTS);
 
+  const escapeHtml = (value) =>
+    String(value ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+
   function routeFor(app) {
     if (app.view) return "haze://" + app.view;
     if (app.kind === "web") return "web app";
+    if (app.kind === "create") return "custom app";
     if (app.kind === "tools") return "haze://" + app.action;
     return "haze://" + app.view;
   }
@@ -7126,14 +7146,15 @@ window.hazeOSBridge = {
     if (activeFilter !== "all" && !(app.groups || []).includes(activeFilter)) return false;
     const needle = query.trim().toLowerCase();
     if (!needle) return true;
-    const haystack = (app.name + " " + app.desc + " " + routeFor(app)).toLowerCase();
+    const haystack = (app.name + " " + (app.desc || "") + " " + routeFor(app)).toLowerCase();
     return haystack.includes(needle);
   }
 
   function createCard(app, source) {
     const isPinned = pins.includes(app.id);
+    const off = !!app.error && !app.url;
     const card = document.createElement("article");
-    card.className = "haze-app" + (isPinned ? " is-pinned" : "");
+    card.className = "haze-app" + (isPinned ? " is-pinned" : "") + (off ? " is-off" : "");
     card.dataset.app = app.id;
     card.dataset.source = source;
 
@@ -7141,10 +7162,13 @@ window.hazeOSBridge = {
     open.type = "button";
     open.className = "haze-app-open";
     open.dataset.appOpen = app.id;
-    open.setAttribute("aria-label", "Open " + app.name + " — " + routeFor(app));
+    open.setAttribute("aria-label", off ? app.name + " — not working right now" : "Open " + app.name + " — " + routeFor(app));
+    const icon = app.icon
+      ? '<span class="haze-app-icon has-icon" data-icon="' + escapeHtml(app.icon) + '" aria-hidden="true"></span>'
+      : '<span class="haze-app-icon tone-' + escapeHtml(app.tone || "slate") + '" aria-hidden="true">' + escapeHtml(app.glyph || "↗") + "</span>";
     open.innerHTML =
-      '<span class="haze-app-icon tone-' + app.tone + '" aria-hidden="true">' + app.glyph + "</span>" +
-      '<span class="haze-app-copy"><b>' + app.name + "</b><small>" + app.desc + '</small><code>' + routeFor(app) + "</code></span>" +
+      icon +
+      '<span class="haze-app-copy"><b>' + escapeHtml(app.name) + "</b><small>" + escapeHtml(app.desc || "") + '</small><code>' + escapeHtml(routeFor(app)) + "</code></span>" +
       '<span class="haze-app-go" aria-hidden="true">&#8599;</span>';
 
     const pin = document.createElement("button");
@@ -7208,8 +7232,65 @@ window.hazeOSBridge = {
     library?.querySelector('[data-pin-app="' + id + '"]')?.focus({ preventScroll: true });
   }
 
+  function saveCustomApps() {
+    try {
+      localStorage.setItem(CUSTOM_KEY, JSON.stringify(customApps));
+    } catch {}
+  }
+
+  /* The Interstellar "Create Custom App" tile: ask for a name and a link, then
+     add the app to the list and pin it. Custom apps stay in this browser. */
+  function createCustomApp() {
+    const title = (window.prompt("App name:") || "").trim();
+    if (!title) return;
+    let url = (window.prompt("App link (for example https://example.com):") || "").trim();
+    if (!url) return;
+    if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(url)) url = "https://" + url;
+    try {
+      const parsed = new URL(url);
+      if (parsed.protocol !== "http:" && parsed.protocol !== "https:") throw new Error("bad link");
+    } catch {
+      hazeToast("That link is not valid.");
+      return;
+    }
+    const app = {
+      id: "custom-" + Date.now().toString(36),
+      name: "[Custom] " + title,
+      kind: "web",
+      url,
+      icon: "custom",
+      glyph: "＋",
+      tone: "cyan",
+      desc: "Your custom app.",
+      groups: ["tools"],
+      custom: true,
+    };
+    customApps.push(app);
+    saveCustomApps();
+    APPS.push(app);
+    appById.set(app.id, app);
+    seenAppIds.add(app.id);
+    pins = [app.id, ...pins.filter((item) => item !== app.id)];
+    saveIds(PIN_KEY, pins);
+    // show the new tile right away, even if a filter or search hid it
+    activeFilter = "all";
+    query = "";
+    if (search) search.value = "";
+    render();
+    hazeToast(app.name + " added to Pinned");
+  }
+
   function launchApp(app) {
     if (!app) return;
+    if (app.kind === "create") {
+      createCustomApp();
+      return;
+    }
+    if (app.error && !app.url) {
+      hazeToast(app.note || app.name + " is not working in the proxy right now.", 4200);
+      return;
+    }
+    if (app.note) hazeToast(app.note, 5200);
     recordRecent(app.id);
     if (app.view) {
       window.hazeBrowser?.go?.(app.view);
@@ -7288,3 +7369,7 @@ window.hazeOSBridge = {
 
   render();
 })();
+
+/* the UI booted; a served single-file copy uses this to skip its local screen
+   (the proxy engine scripts load after first paint, so they are not checked here) */
+window.__HAZE_APP_LOADED__ = true;

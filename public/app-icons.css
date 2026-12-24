@@ -1,0 +1,89 @@
+/* App icons from UseInterstellar/Interstellar (public/app-icons/).
+   Loaded after browser.css so each tile shows its real Interstellar icon.
+   The single-file build inlines every url() below as a data URI. */
+
+.haze-app-icon.has-icon {
+  background: var(--air-fill) center / cover no-repeat;
+  color: transparent;
+  font-size: 0;
+}
+
+.haze-app-icon[data-icon="request"] { background-image: url("app-icons/request.webp"); }
+.haze-app-icon[data-icon="custom"] { background-image: url("app-icons/custom.webp"); }
+.haze-app-icon[data-icon="amazon"] { background-image: url("app-icons/amazon.webp"); }
+.haze-app-icon[data-icon="steam"] { background-image: url("app-icons/steam.webp"); }
+.haze-app-icon[data-icon="buzzfeed"] { background-image: url("app-icons/buzzfeed.webp"); }
+.haze-app-icon[data-icon="guilded"] { background-image: url("app-icons/guilded.webp"); }
+.haze-app-icon[data-icon="android"] { background-image: url("app-icons/android.webp"); }
+.haze-app-icon[data-icon="temu"] { background-image: url("app-icons/temu.webp"); }
+.haze-app-icon[data-icon="aptoide"] { background-image: url("app-icons/aptoide.webp"); }
+.haze-app-icon[data-icon="scratch"] { background-image: url("app-icons/scratch.webp"); }
+.haze-app-icon[data-icon="chess"] { background-image: url("app-icons/chess.webp"); }
+.haze-app-icon[data-icon="coolmath"] { background-image: url("app-icons/coolmath.webp"); }
+.haze-app-icon[data-icon="dc"] { background-image: url("app-icons/dc.jpg"); }
+.haze-app-icon[data-icon="espn"] { background-image: url("app-icons/espn.webp"); }
+.haze-app-icon[data-icon="fifa"] { background-image: url("app-icons/fifa.webp"); }
+.haze-app-icon[data-icon="firefox"] { background-image: url("app-icons/firefox.webp"); }
+.haze-app-icon[data-icon="flixhq"] { background-image: url("app-icons/flixhq.webp"); }
+.haze-app-icon[data-icon="geforce-now"] { background-image: url("app-icons/geforce-now.webp"); }
+.haze-app-icon[data-icon="github"] { background-image: url("app-icons/github.webp"); }
+.haze-app-icon[data-icon="google"] { background-image: url("app-icons/google.webp"); }
+.haze-app-icon[data-icon="hbo"] { background-image: url("app-icons/hbo.webp"); }
+.haze-app-icon[data-icon="messenger"] { background-image: url("app-icons/messenger.webp"); }
+.haze-app-icon[data-icon="mlb"] { background-image: url("app-icons/mlb.webp"); }
+.haze-app-icon[data-icon="nfl"] { background-image: url("app-icons/nfl.webp"); }
+.haze-app-icon[data-icon="nba"] { background-image: url("app-icons/nba.webp"); }
+.haze-app-icon[data-icon="paramount"] { background-image: url("app-icons/paramount.webp"); }
+.haze-app-icon[data-icon="pinterest"] { background-image: url("app-icons/pinterest.webp"); }
+.haze-app-icon[data-icon="pix"] { background-image: url("app-icons/pix.webp"); }
+.haze-app-icon[data-icon="poki"] { background-image: url("app-icons/poki.webp"); }
+.haze-app-icon[data-icon="pl"] { background-image: url("app-icons/pl.webp"); }
+.haze-app-icon[data-icon="soundcloud"] { background-image: url("app-icons/soundcloud.webp"); }
+.haze-app-icon[data-icon="spotify"] { background-image: url("app-icons/spotify.webp"); }
+.haze-app-icon[data-icon="telegram"] { background-image: url("app-icons/telegram.webp"); }
+.haze-app-icon[data-icon="tiktok"] { background-image: url("app-icons/tiktok.webp"); }
+.haze-app-icon[data-icon="fmhy"] { background-image: url("app-icons/fmhy.webp"); }
+.haze-app-icon[data-icon="canva"] { background-image: url("app-icons/canva.webp"); }
+.haze-app-icon[data-icon="wiki"] { background-image: url("app-icons/wiki.webp"); }
+.haze-app-icon[data-icon="goal"] { background-image: url("app-icons/goal.webp"); }
+.haze-app-icon[data-icon="trello"] { background-image: url("app-icons/trello.webp"); }
+.haze-app-icon[data-icon="gidd"] { background-image: url("app-icons/gidd.webp"); }
+.haze-app-icon[data-icon="tumblr"] { background-image: url("app-icons/tumblr.webp"); }
+.haze-app-icon[data-icon="twitch"] { background-image: url("app-icons/twitch.webp"); }
+.haze-app-icon[data-icon="twitter"] { background-image: url("app-icons/twitter.webp"); }
+.haze-app-icon[data-icon="vscode"] { background-image: url("app-icons/vscode.webp"); }
+.haze-app-icon[data-icon="y8"] { background-image: url("app-icons/y8.webp"); }
+.haze-app-icon[data-icon="youtube"] { background-image: url("app-icons/youtube.webp"); }
+.haze-app-icon[data-icon="whatsapp"] { background-image: url("app-icons/whatsapp.webp"); }
+.haze-app-icon[data-icon="wattpad"] { background-image: url("app-icons/wattpad.webp"); }
+.haze-app-icon[data-icon="hd"] { background-image: url("app-icons/hd.webp"); }
+.haze-app-icon[data-icon="now-gg"] { background-image: url("app-icons/now-gg.webp"); }
+.haze-app-icon[data-icon="shuttle"] { background-image: url("app-icons/shuttle.webp"); }
+.haze-app-icon[data-icon="vercel"] { background-image: url("app-icons/vercel.webp"); }
+.haze-app-icon[data-icon="amazon-luna"] { background-image: url("app-icons/amazon-luna.webp"); }
+.haze-app-icon[data-icon="gemini"] { background-image: url("app-icons/gemini.webp"); }
+.haze-app-icon[data-icon="gmail"] { background-image: url("app-icons/gmail.webp"); }
+.haze-app-icon[data-icon="outlook"] { background-image: url("app-icons/outlook.webp"); }
+.haze-app-icon[data-icon="snap"] { background-image: url("app-icons/snap.webp"); }
+.haze-app-icon[data-icon="w3schools"] { background-image: url("app-icons/w3schools.webp"); }
+.haze-app-icon[data-icon="newgrounds"] { background-image: url("app-icons/newgrounds.webp"); }
+.haze-app-icon[data-icon="insta"] { background-image: url("app-icons/insta.webp"); }
+.haze-app-icon[data-icon="proton"] { background-image: url("app-icons/proton.webp"); }
+.haze-app-icon[data-icon="spacehey"] { background-image: url("app-icons/spacehey.png"); }
+.haze-app-icon[data-icon="fm"] { background-image: url("app-icons/fm.png"); }
+.haze-app-icon[data-icon="mw"] { background-image: url("app-icons/mw.png"); }
+.haze-app-icon[data-icon="gba"] { background-image: url("app-icons/gba.png"); }
+.haze-app-icon[data-icon="gz"] { background-image: url("app-icons/gz.webp"); }
+.haze-app-icon[data-icon="zg"] { background-image: url("app-icons/zg.webp"); }
+.haze-app-icon[data-icon="gpt"] { background-image: url("app-icons/gpt.jpg"); }
+.haze-app-icon[data-icon="cl"] { background-image: url("app-icons/cl.jpg"); }
+.haze-app-icon[data-icon="wr"] { background-image: url("app-icons/wr.png"); }
+.haze-app-icon[data-icon="qb"] { background-image: url("app-icons/qb.jpg"); }
+.haze-app-icon[data-icon="km"] { background-image: url("app-icons/km.webp"); }
+.haze-app-icon[data-icon="ng"] { background-image: url("app-icons/ng.jpg"); }
+.haze-app-icon[data-icon="gm"] { background-image: url("app-icons/gm.png"); }
+.haze-app-icon[data-icon="pdn"] { background-image: url("app-icons/pdn.png"); }
+.haze-app-icon[data-icon="bl"] { background-image: url("app-icons/bl.webp"); }
+.haze-app-icon[data-icon="ep"] { background-image: url("app-icons/ep.png"); }
+.haze-app-icon[data-icon="da"] { background-image: url("app-icons/da.webp"); }
+.haze-app-icon[data-icon="ta"] { background-image: url("app-icons/ta.webp"); }

@@ -1448,6 +1448,8 @@ html.hz-no-newtab-motion .hzb-tab.is-opening { animation: none !important; }
 .tone-blue { --tone-bg: #e8f1ff; --tone-fg: #0b5fd2; background: var(--tone-bg); color: var(--tone-fg); }
 .tone-green { --tone-bg: #e5f8ed; --tone-fg: #12834a; background: var(--tone-bg); color: var(--tone-fg); }
 .tone-slate { --tone-bg: #f0f0f3; --tone-fg: #48484f; background: var(--tone-bg); color: var(--tone-fg); }
+.haze-app.is-off { opacity: 0.58; }
+.haze-app.is-off .haze-app-copy b { color: var(--air-2); }
 
 .haze-app-copy { gap: 3px; }
 .haze-app-copy b { font-size: 0.875rem; font-weight: 600; letter-spacing: -0.015em; }

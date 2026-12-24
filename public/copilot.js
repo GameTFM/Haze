@@ -327,7 +327,7 @@
       if (!root) return [];
       return [...root.querySelectorAll(".apps-card, [data-app]")]
         .map((node) => clean(
-          node.querySelector(".apps-name, .apps-card-name, strong, h3")?.textContent ||
+          node.querySelector(".haze-app-copy b, .apps-name, .apps-card-name, strong, h3")?.textContent ||
           node.getAttribute("aria-label") ||
           node.textContent,
           54
@@ -1341,7 +1341,7 @@
 
   function updateWhyStats() {
     const tabs = document.querySelectorAll(".hzb-tab").length;
-    const apps = $("haze-apps-count")?.textContent || String(document.querySelectorAll("#haze-apps-grid .apps-card").length || 0);
+    const apps = $("haze-apps-count")?.textContent || String(document.querySelectorAll("#haze-apps-grid .haze-app").length || 0);
     const blocked = $("hzb-shield-count")?.textContent || "0";
     const set = (id, value) => { const node = $(id); if (node) node.textContent = String(value); };
     set("hz-why-stat-tabs", tabs);

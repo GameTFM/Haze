@@ -5,6 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no" />
   <title>Haze</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#0b0b0d" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
   <script src="haze-config.js" defer></script>
   <!-- proxy engine bundles load only when the proxy starts, so the UI paints first -->
   <link rel="stylesheet" href="index.css" />
@@ -20,6 +25,8 @@
   <link rel="stylesheet" href="lock.css" />
   <link rel="stylesheet" href="haze-pro.css" />
   <link rel="stylesheet" href="haze-refine.css" />
+  <link rel="stylesheet" href="app-icons.css" />
+  <link rel="stylesheet" href="install.css" />
   <script src="search.js" defer></script>
   <script type="module" src="index.js"></script>
   <script type="module" src="account.js"></script>
@@ -34,6 +41,7 @@
   <script type="module" src="lock.js"></script>
   <script type="module" src="vm.js"></script>
   <script type="module" src="haze-pro.js"></script>
+  <script type="module" src="install.js"></script>
 </head>
 <body>
   <div class="hz-boot" id="hz-boot" role="status" aria-live="polite">
@@ -267,6 +275,35 @@
     </form>
   </div>
 
+  <div class="hz-get-backdrop" id="hz-get-backdrop" hidden>
+    <section class="hz-get" role="dialog" aria-modal="true" aria-labelledby="hz-get-title" aria-describedby="hz-get-lede">
+      <button class="hz-get-x" id="hz-get-close" type="button" aria-label="Close install panel">&times;</button>
+      <span class="hz-get-kicker">Haze for ChromeOS</span>
+      <div class="hz-get-head">
+        <span class="hz-get-appicon" aria-hidden="true"><span class="hz-logo-mark hz-get-mark"></span></span>
+        <div>
+          <h2 id="hz-get-title">Haze, as an app.</h2>
+          <p class="hz-get-lede" id="hz-get-lede">Install Haze on your Chromebook. It opens in its own window, with a Launcher icon and a spot on the shelf. Same Haze, no browser tabs around it.</p>
+        </div>
+      </div>
+      <div class="hz-get-row">
+        <span class="hz-get-state" id="hz-get-state" data-state="idle" aria-live="polite">Not installed</span>
+        <span class="hz-get-meta">ChromeOS &middot; Chrome &middot; Edge</span>
+      </div>
+      <ol class="hz-get-steps" id="hz-get-steps">
+        <li><b>Open Haze in Chrome.</b><span>On a Chromebook, Chrome puts an Install icon at the right end of the address bar.</span></li>
+        <li><b>Click Install Haze app.</b><span>Chrome opens its install screen. Choose Pin to shelf, then Install.</span></li>
+        <li><b>Launch it like any app.</b><span>Haze opens in its own window from Launcher, the shelf and search.</span></li>
+      </ol>
+      <p class="hz-get-hint" id="hz-get-hint">Chrome has not offered its install screen on this page yet. Click the Install icon at the right end of the address bar, or open the Chrome menu &rarr; Cast, save and share &rarr; Install page as app&hellip;</p>
+      <div class="hz-get-actions">
+        <button class="hz-get-primary" id="hz-get-install" type="button">Install Haze app</button>
+        <span class="hz-get-note" id="hz-get-note" role="status"></span>
+      </div>
+      <p class="hz-get-foot">No installer file to download: ChromeOS installs web apps straight from Chrome. <span id="hz-get-where"></span></p>
+    </section>
+  </div>
+
   <div class="hz-why-backdrop" id="hz-why-backdrop" hidden>
     <section class="hz-why" role="dialog" aria-modal="true" aria-labelledby="hz-why-title">
       <button class="hz-why-x" id="hz-why-close" type="button" aria-label="Close Why Haze">&times;</button>
@@ -334,11 +371,17 @@
             <span class="logo-word">Haze</span>
           </h1>
           <p class="home-tagline">A calmer way to browse.</p>
-          <button class="hz-why-link" id="hz-why-open" type="button" title="See what makes Haze different">
-            <span class="spark" aria-hidden="true">✦</span>
-            Why Haze
-            <span class="arrow" aria-hidden="true">↗</span>
-          </button>
+          <div class="home-links">
+            <button class="hz-why-link" id="hz-why-open" type="button" title="See what makes Haze different">
+              <span class="spark" aria-hidden="true">✦</span>
+              Why Haze
+              <span class="arrow" aria-hidden="true">↗</span>
+            </button>
+            <button class="hz-why-link hz-get-link" id="hz-get-open" type="button" title="Install Haze as an app on ChromeOS">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10.5"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M5 19.5h14"/></svg>
+              Get the app
+            </button>
+          </div>
           <p class="greeting" id="greeting" hidden></p>
           <div class="hero-quote" id="hero-quote" hidden>
             <span class="hero-quote-text" id="hero-quote-text"></span>
@@ -625,7 +668,7 @@
           <div>
             <span class="apps-kicker"><i aria-hidden="true"></i>haze://apps</span>
             <h2>Apps</h2>
-            <p class="muted">Hand-picked web apps that open through the Haze proxy — GeForce NOW, YouTube, TikTok and more. Pin what you use and pick up where you left off.</p>
+            <p class="muted">The Interstellar app library, opened through the Haze proxy — Amazon, Steam, Discord, GeForce NOW, Now.GG, YouTube and more. Pin what you use and pick up where you left off.</p>
           </div>
           <div class="apps-count" aria-live="polite"><b id="haze-apps-count">0</b><span>apps</span></div>
         </div>

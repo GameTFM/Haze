@@ -27,6 +27,16 @@ node server.js    # needs Node 18+
 
 Opens at **http://localhost:8000**
 
+## Install as an app (ChromeOS, Chrome, Edge)
+
+Haze is a web app, so ChromeOS installs it straight from Chrome as a real app. There is no separate installer file to download: Chrome does the install.
+
+1. Open Haze in Chrome on the Chromebook (or any Chrome or Edge desktop).
+2. Click **Get the app** on the home screen, then **Install Haze app**. Chrome also shows an **Install** icon at the right end of the address bar; the menu path is **More → Cast, save, and share → Install page as app…**.
+3. Choose **Pin to shelf**, then **Install**. Haze opens in its own window and shows up in Launcher, the shelf and search.
+
+The install comes from `public/manifest.webmanifest` (`display: standalone`, `start_url: /`, `scope: /`) and the icons in `public/icons/` (192 px and 512 px, plus maskable versions, made from `public/haze-icon.svg`). Chrome 112+ does not need a second service worker for installs; the root worker belongs to the proxy engine. App shortcuts in the manifest use `/?open=apps|games|music|ai`, and `/?install=1` opens the install panel. The single-file build leaves the manifest and touch-icon links out, and hides **Get the app**, because a saved copy cannot be installed as an app.
+
 ## Deploy
 
 One click — pick a host. Railway, Render, Koyeb, DigitalOcean, Heroku, and Google Cloud Run run the full Node backend (proxy + wisp + APIs). Vercel, Netlify, and Cloudflare Pages serve the UI + stateless APIs; point `haze-wisp-url` at a Node backend to enable browsing there (see [DEPLOY.md](DEPLOY.md)).
@@ -60,6 +70,7 @@ One click — pick a host. Railway, Render, Koyeb, DigitalOcean, Heroku, and Goo
 | ---- | ------- |
 | `server.js` | Express static server + wisp websocket endpoint |
 | `public/` | The Haze UI (sidebar, themes, games, music, chat, widgets) |
+| `public/manifest.webmanifest`, `public/icons/` | Web app manifest and app icons for installing Haze on ChromeOS / Chrome / Edge |
 | `public/games.html` | Haze Games — searchable library UI (836 games) |
 | `/games/zones.json` | Catalog passthrough for the gn-math `zones.json` (836 games) |
 | `/games/play/:file` | Game wrapper passthrough — fixes jsDelivr's `text/plain` content-type, filenames validated against the catalog |
@@ -80,7 +91,7 @@ One click — pick a host. Railway, Render, Koyeb, DigitalOcean, Heroku, and Goo
 - **Dual proxy engines** — Scramjet v2.1 (default) and Ultraviolet, switchable in Settings; switching marks an intentional switch and reloads Haze without a worker-claim loop.
 - **Address bar** doubles as a search box; 5 search engines (Brave default, Google, DuckDuckGo, Bing, Startpage) with engine-aware placeholders.
 - **Quick jump** dropdown (Settings → Browsing): YouTube, Discord, Spotify, TikTok, Twitch, Reddit, X, Instagram, Roblox, GeForce NOW, Amazon Luna, Now.GG, Google Gemini, Gmail, Canva, Telegram, Pinterest, SoundCloud, Newgrounds and VS Code — one click launches it through the proxy.
-- **Apps** view shows only the web app library in `public/web-apps.js`: GeForce NOW, Amazon Luna, Now.GG, Steam, Google Gemini, Canva, VS Code and more, with Games / Streaming / Social / AI / Tools filters. Built-in views stay in the sidebar and command palette. Edit that file to add or remove tiles.
+- **Apps** view shows the UseInterstellar/Interstellar app library in `public/web-apps.js`: all 84 tiles from Interstellar's `static/assets/json/apps.json`, with Interstellar's names, primary links and icons (`public/app-icons/`). Its categories are mapped to Haze's Games / Streaming / Social / AI / Tools filters. It includes Amazon, Steam, Discord, GeForce NOW, Now.GG, YouTube, ChatGPT, the entries Interstellar marks as not working, Request An App and Create Custom App. Built-in views stay in the sidebar and command palette. Edit that file to add or remove tiles.
 - **Sidebar jump list** — the sidebar grows a "jump" section with the big sites (toggleable).
 - **Open searches in a real new tab** (toggle), **custom new-tab page** (home / blank / any URL) with fresh-tab detection.
 - **Local history** (opt-in) with viewer modal, one-click relaunch, and clear; **custom pinned shortcuts** on the home screen with shuffle + "Surprise me" random pin.
@@ -103,8 +114,8 @@ One click — pick a host. Railway, Render, Koyeb, DigitalOcean, Heroku, and Goo
 
 ### Apps
 
-- **25,000+ app tiles** (from the bundled `apps.json` catalog — 25,010 unique domains, porn/ad domains pre-filtered): phone home-screen-style wall of squircle icons with the app name always printed under each icon — floating pill nav (logo · favorites-only · reset · search · sort), favorites ★ on hover, floating bottom **page-dot pill** (iOS-style dots with ‹ › arrows, 120 per page, current page persisted).
-- Launching an app opens it **through the Haze proxy** (games-style pane with exit button); favorites (★ per tile, favorites-only mode) and **recently opened** (14 chips) are tracked locally. Search filters the whole catalog live; the accent mirrors your Haze Settings accent. Also in the command palette, with a "Open a random app" command.
+- **The Interstellar app library** — 84 tiles generated from UseInterstellar/Interstellar's `apps.json`, with the Interstellar names, links and icons: Amazon, Steam, Discord, GeForce NOW, Now.GG, Android and Aptoide through Now.GG, YouTube, Twitch, ChatGPT, Google Gemini, movie and AI-tool sites, and more. Interstellar's "not working" entries stay listed (dimmed) with their note; Request An App opens Interstellar's form; Create Custom App adds your own link as a pinned tile, kept in this browser.
+- **Apps page** — grid of cards with real app icons, name, short text and a pin button. Pinned and Recents shelves sit above the list. Search filters live, with Games / Streaming / Social / AI / Tools filters (Interstellar categories mapped to them). Launching an app opens it **through the Haze proxy**.
 
 ### Games
 
